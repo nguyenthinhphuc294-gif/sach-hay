@@ -10,3 +10,6 @@ coverage/
 /public/assets/aistudio/
 php-mvc/storage/
 php-mvc/.sachhay-admin.hash*
+
+.php-runtime/
+.php-*/

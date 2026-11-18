@@ -153,6 +153,8 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     <?php if ($flash): ?><p class="notice" role="status"><?= $e($flash) ?></p><?php endif; ?>
     <?php require __DIR__ . '/' . $view . '.php'; ?>
 </main>
+<?php if ($view !== 'admin-login') require __DIR__ . '/chatbox.php'; ?>
+<?php if (in_array($view, ['home','books','flash-sale'], true)) require __DIR__ . '/book-preview.php'; ?>
 <?php require __DIR__ . '/footer.php'; ?>
 <?php endif; ?>
 </body>

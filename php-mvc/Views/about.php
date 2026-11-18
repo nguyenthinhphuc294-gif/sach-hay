@@ -1,8 +1,7 @@
-<section class="hero about-hero">
-    <div class="hero-copy"><p class="eyebrow">NHÀ SÁCH SÁCH HAY</p><h1>Về chúng tôi &amp; Liên hệ</h1>
-        <p>Sách Hay là nhà sách trực tuyến dành cho những ai thích đọc và muốn tìm một cuốn sách hợp với mình. Từ văn học, truyện tranh đến sách thiếu nhi và kỹ năng, chúng tôi muốn việc chọn sách trở thành một phần thú vị trong ngày của bạn.</p></div>
-    <img src="/media/bookshop.webp" alt="Không gian nhà sách">
-</section>
+<section class="about-pear">
+    <iframe src="/pear-scene/index.html" title="Trải nghiệm 3D Pear" style="display:block;width:100%;height:78vh;border:0;border-radius:16px" loading="eager"></iframe>
+    <div class="panel"><p class="eyebrow">NHÀ SÁCH SÁCH HAY</p><h1>Về chúng tôi &amp; Liên hệ</h1>
+        <p>Sách Hay là nhà sách trực tuyến dành cho những ai thích đọc và muốn tìm một cuốn sách hợp với mình. Từ văn học, truyện tranh đến sách thiếu nhi và kỹ năng, chúng tôi muốn việc chọn sách trở thành một phần thú vị trong ngày của bạn.</p></div></section>
 <section class="panel form-grid">
     <div><h2>Tầm nhìn</h2><p>Trở thành nơi bạn có thể quay lại mỗi khi cần tìm cuốn sách tiếp theo cho mình hoặc cho người thân.</p></div>
     <div><h2>Sứ mệnh</h2><p>Giúp bạn dễ tìm sách phù hợp, hiểu rõ mình đang mua gì và có nơi để hỏi khi cần hỗ trợ.</p></div>
@@ -29,7 +28,7 @@
             src="https://maps.google.com/maps?q=Ph%C6%B0%E1%BB%9Bc%20T%C3%A2n%2C%20Bien%20Hoa%2C%20Dong%20Nai&amp;output=embed"></iframe>
     </section>
     <section class="panel">
-        <h2>Gửi tin nhắn cho Sách Hay</h2>
+        <h2 id="support-contact">Gửi tin nhắn cho Sách Hay</h2>
         <p>Hãy để lại email để cửa hàng có thể phản hồi bạn.</p>
         <form action="/contact" method="post" class="stack">
             <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">

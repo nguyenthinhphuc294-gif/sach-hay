@@ -201,7 +201,9 @@ final class PageController
                 $id = Http::text($data['book'] ?? null, 80);
                 $quantity = $action === 'remove' ? 0 : filter_var($data['quantity'] ?? null, FILTER_VALIDATE_INT);
                 if ($quantity === false || $quantity < 0 || $quantity > 99) Http::invalid('Số lượng phải từ 0 đến 99.');
-                if ($action === 'add') $quantity += $_SESSION['cart'][$id] ?? 0;
+                $buyNow = $action === 'add' && ($data['buy_now'] ?? '') === '1';
+                if ($buyNow && $quantity < 1) Http::invalid('Vui lòng chọn số lượng.');
+                if ($action === 'add' && !$buyNow) $quantity += $_SESSION['cart'][$id] ?? 0;
                 if ($quantity === 0) {
                     unset($_SESSION['cart'][$id], $_SESSION['purchase']);
                     if (isset($_SESSION['selected_items'])) {
@@ -219,6 +221,7 @@ final class PageController
                 if (!isset($_SESSION['cart'][$id]) && count($_SESSION['cart'] ?? []) >= 30) Http::invalid('Giỏ hàng tối đa 30 tựa sách.');
                                 $_SESSION['cart'][$id] = $quantity;
                 unset($_SESSION['purchase']);
+                if ($buyNow) $this->redirect('/checkout?selected=' . rawurlencode($id));
                 $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
                     || str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
                 if ($isAjax) {
