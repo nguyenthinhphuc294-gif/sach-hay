@@ -55,8 +55,38 @@ final class PageController
             $category = $this->query('category', 160);
             $sort = $this->query('sort', 20);
             $home = $path === '/';
-            $result = $this->catalog->browse($query, $category, $sort, $this->page());
+            $priceRange = $this->query('price', 20);
+            $minRaw = $this->query('min_price', 12);
+            $maxRaw = $this->query('max_price', 12);
+            $minPrice = $minRaw !== '' && ctype_digit($minRaw) ? (int) $minRaw : null;
+            $maxPrice = $maxRaw !== '' && ctype_digit($maxRaw) ? (int) $maxRaw : null;
+            if ($minPrice === null && $maxPrice === null && $priceRange !== '') {
+                [$minPrice, $maxPrice] = match ($priceRange) {
+                    'under-50k' => [0, 50000],
+                    '50k-100k' => [50000, 100000],
+                    '100k-200k' => [100000, 200000],
+                    'over-200k' => [200000, null],
+                    default => [null, null],
+                };
+            }
+            $discountOnly = $this->query('discount', 4) === '1';
+            $inStockOnly = $this->query('in_stock', 4) === '1';
+            $publisher = $this->query('publisher', 160);
+            $perPageRaw = (int) $this->query('per_page', 4);
+            $perPage = !$home ? (in_array($perPageRaw, [12, 16, 24, 36], true) ? $perPageRaw : 16) : 12;
+
+            $extra = $home ? [] : [
+                'minPrice' => $minPrice,
+                'maxPrice' => $maxPrice,
+                'discount' => $discountOnly,
+                'inStock' => $inStockOnly,
+                'publisher' => $publisher,
+                'perPage' => $perPage,
+            ];
+            $result = $this->catalog->browse($query, $category, $sort, $this->page(), $extra);
             $categories = $this->catalog->categories();
+            $categoryCounts = $home ? [] : $this->catalog->categoryCounts();
+            $catalogSummary = $home ? [] : $this->catalog->catalogSummary($category, $query);
             $homeShelves = [];
             $ranking = [];
             if ($home) {
@@ -70,14 +100,25 @@ final class PageController
                         'books'=>array_slice($this->catalog->browse('', $label)['books'], 0, 5)];
                 }
             }
-            $this->render('books', $home ? 'Nhà sách trực tuyến' : 'Danh mục sách',
-                $result + compact('home','category','sort','categories','homeShelves','ranking') + ['q'=>$query]);
+            $pageTitle = $home ? 'Nhà sách trực tuyến' : ($sort === 'sale' ? 'Flash Sale Giờ Vàng' : ($category ? $category . ' | Tất cả sách' : 'Tất cả sách'));
+            $this->render('books', $pageTitle,
+                $result + compact('home','category','sort','categories','homeShelves','ranking','categoryCounts','catalogSummary','priceRange','minPrice','maxPrice','discountOnly','inStockOnly','publisher','perPage') + ['q'=>$query]);
             return;
         }
         if (preg_match('~^/books/([a-zA-Z0-9_-]{1,80})$~D', $path, $match)) {
             $book = $this->catalog->book($match[1]);
             if (!$book) $this->notFound();
-            $this->render('book', $book['title'], ['book'=>$book,'details'=>Catalog::details($book)]);
+            $details = Catalog::details($book);
+            $relatedBooks = $this->catalog->related((string)($details['categoryName'] ?? ''), $book['id'], 5);
+            $promoVouchers = $this->db->run(
+                "SELECT code, kind, value, minimum, cap FROM vouchers WHERE active=1 ORDER BY CASE WHEN kind='shipping' THEN 1 WHEN kind='percentage' THEN 2 ELSE 3 END, value DESC LIMIT 4"
+            )->fetchAll();
+            $this->render('book', $book['title'], [
+                'book' => $book,
+                'details' => $details,
+                'relatedBooks' => $relatedBooks,
+                'promoVouchers' => $promoVouchers,
+            ]);
             return;
         }
         switch ($path) {

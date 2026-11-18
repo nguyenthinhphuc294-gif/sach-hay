@@ -193,7 +193,9 @@ document.addEventListener('submit', async event => {
     if (!formAction.endsWith('/cart')) return;
 
     event.preventDefault();
-    const button = form.querySelector('button');
+    const button = event.submitter instanceof HTMLButtonElement
+        ? event.submitter
+        : form.querySelector('button[type="submit"], button:not([type="button"]):not([type="reset"])');
     const originalText = button ? button.innerHTML : '';
     if (button) button.disabled = true;
 

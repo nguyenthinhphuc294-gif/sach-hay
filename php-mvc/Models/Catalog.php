@@ -18,7 +18,31 @@ final class Catalog
         return $this->db->one('SELECT * FROM books WHERE id=? AND active=1', [$id]);
     }
 
-    public function browse(string $query = '', string $category = '', string $sort = '', int $page = 1): array
+    public function related(string $category, string $excludeId, int $limit = 5): array
+    {
+        if ($category === '') {
+            return $this->db->run(
+                'SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books WHERE active=1 AND id!=? ORDER BY sold_count DESC, id DESC LIMIT ?',
+                [$excludeId, $limit]
+            )->fetchAll();
+        }
+        $rows = $this->db->run(
+            "SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books WHERE active=1 AND id!=? AND json_extract(catalog,'$.categoryName')=? ORDER BY sold_count DESC, id DESC LIMIT ?",
+            [$excludeId, $category, $limit]
+        )->fetchAll();
+        if (count($rows) < $limit) {
+            $seen = array_merge([$excludeId], array_column($rows, 'id'));
+            $placeholders = implode(',', array_fill(0, count($seen), '?'));
+            $extra = $this->db->run(
+                "SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books WHERE active=1 AND id NOT IN ($placeholders) ORDER BY sold_count DESC, id DESC LIMIT ?",
+                array_merge($seen, [$limit - count($rows)])
+            )->fetchAll();
+            $rows = array_merge($rows, $extra);
+        }
+        return $rows;
+    }
+
+    public function browse(string $query = '', string $category = '', string $sort = '', int $page = 1, array $extra = []): array
     {
         $filters = ['active=1'];
         $args = [];
@@ -30,24 +54,82 @@ final class Catalog
             $filters[] = "json_extract(catalog,'$.categoryName')=?";
             $args[] = $category;
         }
-        if ($sort === 'sale') $filters[] = "json_extract(catalog,'$.originalPrice')>price";
+        if ($sort === 'sale' || !empty($extra['discount'])) {
+            $filters[] = "json_extract(catalog,'$.originalPrice')>price";
+        }
+        if (!empty($extra['inStock'])) {
+            $filters[] = "stock>0";
+        }
+        if (isset($extra['minPrice']) && $extra['minPrice'] !== null) {
+            $filters[] = "price>=?";
+            $args[] = (int) $extra['minPrice'];
+        }
+        if (isset($extra['maxPrice']) && $extra['maxPrice'] !== null) {
+            $filters[] = "price<=?";
+            $args[] = (int) $extra['maxPrice'];
+        }
+        if (!empty($extra['publisher'])) {
+            $filters[] = "json_extract(catalog,'$.publisher')=?";
+            $args[] = (string) $extra['publisher'];
+        }
         $where = implode(' AND ', $filters);
         $order = match ($sort) {
             'price' => 'price ASC', 'price-desc' => 'price DESC', 'title' => 'title ASC',
             'popular' => 'sold_count DESC', default => 'created_at DESC',
         };
-        $total = $this->db->one("SELECT COUNT(*) AS total FROM books WHERE $where", $args)['total'];
-        $pages = max(1, (int) ceil($total / 12));
+        $perPage = in_array((int) ($extra['perPage'] ?? 12), [12, 16, 24, 36], true) ? (int) ($extra['perPage'] ?? 12) : 12;
+        $total = (int) $this->db->one("SELECT COUNT(*) AS total FROM books WHERE $where", $args)['total'];
+        $pages = max(1, (int) ceil($total / $perPage));
         $page = min(max(1, $page), $pages);
+        $offset = ($page - 1) * $perPage;
         $books = $this->db->run("SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
-            WHERE $where ORDER BY $order,id LIMIT 12 OFFSET ?", [...$args, ($page - 1) * 12])->fetchAll();
-        return compact('books', 'pages', 'page');
+            WHERE $where ORDER BY $order,id LIMIT $perPage OFFSET ?", [...$args, $offset])->fetchAll();
+        $from = $total > 0 ? $offset + 1 : 0;
+        $to = min($total, $offset + count($books));
+        return compact('books', 'pages', 'page', 'total', 'perPage', 'from', 'to');
     }
 
     public function categories(): array
     {
         return $this->db->run("SELECT DISTINCT json_extract(catalog,'$.categoryName') AS name FROM books
             WHERE active=1 AND catalog IS NOT NULL ORDER BY name")->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function categoryCounts(): array
+    {
+        return $this->db->run("SELECT json_extract(catalog,'$.categoryName') AS name, COUNT(*) AS count
+            FROM books WHERE active=1 AND catalog IS NOT NULL
+            GROUP BY name ORDER BY name")->fetchAll();
+    }
+
+    public function catalogSummary(string $category = '', string $query = ''): array
+    {
+        $filters = ['active=1', 'catalog IS NOT NULL'];
+        $args = [];
+        if ($query !== '') {
+            $filters[] = "instr(sachhay_lower(title || ' ' || coalesce(catalog,'')), sachhay_lower(?))>0";
+            $args[] = $query;
+        }
+        if ($category !== '') {
+            $filters[] = "json_extract(catalog,'$.categoryName')=?";
+            $args[] = $category;
+        }
+        $where = implode(' AND ', $filters);
+        $stats = $this->db->one("SELECT COUNT(*) AS totalScope,
+            SUM(CASE WHEN json_extract(catalog,'$.originalPrice')>price THEN 1 ELSE 0 END) AS saleCount,
+            SUM(CASE WHEN stock>0 THEN 1 ELSE 0 END) AS inStockCount
+            FROM books WHERE $where", $args);
+        $totalAll = (int) $this->db->one("SELECT COUNT(*) AS c FROM books WHERE active=1 AND catalog IS NOT NULL")['c'];
+        $publishers = $this->db->run("SELECT json_extract(catalog,'$.publisher') AS name, COUNT(*) AS count
+            FROM books WHERE $where AND coalesce(json_extract(catalog,'$.publisher'), '') != ''
+            GROUP BY name ORDER BY count DESC, name ASC LIMIT 8", $args)->fetchAll();
+        return [
+            'totalAll' => $totalAll,
+            'totalScope' => (int) ($stats['totalScope'] ?? 0),
+            'saleCount' => (int) ($stats['saleCount'] ?? 0),
+            'inStockCount' => (int) ($stats['inStockCount'] ?? 0),
+            'publishers' => $publishers,
+        ];
     }
 
     public static function details(array $book): array
