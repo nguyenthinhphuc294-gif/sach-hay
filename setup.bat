@@ -24,6 +24,11 @@ try {
         }
     }
     Set-Location -LiteralPath $root
+    $envFile = Join-Path $root '.env'
+    $envExample = Join-Path $root '.env.example'
+    if (!(Test-Path -LiteralPath $envFile) -and (Test-Path -LiteralPath $envExample)) {
+        Copy-Item -LiteralPath $envExample -Destination $envFile
+    }
     $runtime = Join-Path $root '.php-runtime'
     $php = Join-Path $runtime 'php.exe'
     if (!(Test-Path -LiteralPath $php)) {
@@ -31,7 +36,7 @@ try {
         if ($systemPhp) {
             $modules = & $systemPhp.Source -m
             & $systemPhp.Source -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'
-            if ($LASTEXITCODE -eq 0 -and !(@('pdo_sqlite','mbstring','gd','session') | Where-Object { $modules -notcontains $_ })) { $php = $systemPhp.Source }
+            if ($LASTEXITCODE -eq 0 -and !(@('pdo_sqlite','mbstring','gd','session','curl','openssl') | Where-Object { $modules -notcontains $_ })) { $php = $systemPhp.Source }
         }
     }
     if (!(Test-Path -LiteralPath $php)) {
