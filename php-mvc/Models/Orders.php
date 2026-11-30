@@ -7,10 +7,10 @@ final class Orders
 
     public static function bank(): ?array
     {
-        $number = (string) getenv('VIETQR_ACCOUNT_NUMBER');
-        $name = trim((string) getenv('VIETQR_ACCOUNT_NAME'));
-        $template = getenv('VIETQR_TEMPLATE') ?: 'compact2';
-        if (getenv('VIETQR_BANK_BIN') !== '970457' || !preg_match('/^\d{6,19}$/D', $number)
+        $number = Env::get('VIETQR_ACCOUNT_NUMBER');
+        $name = Env::get('VIETQR_ACCOUNT_NAME');
+        $template = Env::get('VIETQR_TEMPLATE', 'compact2');
+        if (Env::get('VIETQR_BANK_BIN') !== '970457' || !preg_match('/^\d{6,19}$/D', $number)
             || $name === '' || mb_strlen($name) > 100 || !preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $template)
             || strlen(self::sepaySecret()) < 24) return null;
         return ['bankBin'=>'970457','bankName'=>'Woori Bank','accountNumber'=>$number,'accountName'=>$name,'template'=>$template];
@@ -18,7 +18,7 @@ final class Orders
 
     public static function sepaySecret(): string
     {
-        return trim((string) getenv('SEPAY_WEBHOOK_SECRET'));
+        return Env::get('SEPAY_WEBHOOK_SECRET');
     }
 
     public static function input(array $data, bool $order): array

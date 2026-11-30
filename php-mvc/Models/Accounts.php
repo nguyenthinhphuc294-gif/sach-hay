@@ -7,8 +7,10 @@ final class Accounts
 
     public static function adminAuthorized(): bool
     {
-        if ((!Http::secure() && PHP_SAPI !== 'cli-server') || !isset($_COOKIE['SachHayAdmin'])) return false;
-        $file = getenv('SACHHAY_ADMIN_HASH_FILE') ?: dirname(__DIR__, 2) . '/.sachhay-admin.hash';
+        $reqHost = strtolower(explode(':', Http::requestHost())[0]);
+        $isLocalLoopbackHost = in_array($reqHost, ['127.0.0.1', 'localhost', '::1'], true);
+        if ((!Http::secure() && !$isLocalLoopbackHost) || !isset($_COOKIE['SachHayAdmin'])) return false;
+        $file = Env::get('SACHHAY_ADMIN_HASH_FILE') ?: dirname(__DIR__, 2) . '/.sachhay-admin.hash';
         if (!is_readable($file)) return false;
         $hash = trim((string) file_get_contents($file));
         if ($hash === '') return false;
@@ -23,7 +25,7 @@ final class Accounts
         if (!@session_start(['read_and_close'=>true, 'use_strict_mode'=>true, 'use_only_cookies'=>true])) {
             if ($previousActive) {
                 session_name($previousName);
-                @session_start();
+                @session_start(['use_strict_mode'=>true, 'use_only_cookies'=>true, 'cookie_httponly'=>true, 'cookie_secure'=>Http::secure(), 'cookie_samesite'=>'Lax']);
             }
             return false;
         }
@@ -33,7 +35,7 @@ final class Accounts
 
         if ($previousActive) {
             session_name($previousName);
-            @session_start();
+            @session_start(['use_strict_mode'=>true, 'use_only_cookies'=>true, 'cookie_httponly'=>true, 'cookie_secure'=>Http::secure(), 'cookie_samesite'=>'Lax']);
         }
 
         return $authorized;
@@ -50,7 +52,7 @@ final class Accounts
 
     public function limit(string $action, int $seconds, int $maximum): void
     {
-        $key = hash('sha256', $action . ':' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+        $key = hash('sha256', $action . ':' . Http::clientIp());
         $now = time();
         $allowed = $this->db->write(function () use ($key, $now, $seconds, $maximum): bool {
             $this->db->run('DELETE FROM request_limits WHERE expires_at<=?', [$now]);

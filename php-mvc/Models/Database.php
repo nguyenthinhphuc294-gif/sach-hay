@@ -5,7 +5,7 @@ final class Database extends PDO
 {
     public function __construct()
     {
-        $file = getenv('SACHHAY_DB_FILE') ?: dirname(__DIR__) . '/storage/sachhay.sqlite';
+        $file = Env::get('SACHHAY_DB_FILE') ?: dirname(__DIR__) . '/storage/sachhay.sqlite';
         $directory = dirname($file);
         if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
             throw new RuntimeException('Cannot create private database directory');
@@ -15,6 +15,7 @@ final class Database extends PDO
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
         $this->exec('PRAGMA busy_timeout=5000');
+        $this->exec('PRAGMA journal_mode=WAL');
         $this->exec('PRAGMA foreign_keys=ON');
         $this->sqliteCreateFunction('sachhay_lower', static fn(string $value): string => mb_strtolower($value, 'UTF-8'), 1);
         $ready = $this->one("SELECT name FROM sqlite_master WHERE name='schema_ready'");
