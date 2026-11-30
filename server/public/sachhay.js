@@ -132,20 +132,100 @@ if (hero) {
     }, 5000);
 }
 
-const showcase = document.querySelector('[data-showcase]');
-if (showcase && !motion.matches) {
-    const slides = Array.from(showcase.querySelectorAll('img'));
-    let index = 0;
-    setInterval(() => {
-        if (document.hidden) return;
-        slides[index].hidden = true;
-        index = (index + 1) % slides.length;
-        slides[index].hidden = false;
-    }, 2000);
+const pearRunway = document.getElementById('sachhay-pear-runway');
+const pearSticky = document.getElementById('sachhay-pear-sticky');
+const pearFrame = document.getElementById('sachhay-intro-frame');
+const mainAfterPear = document.querySelector('.main-after-pear');
+if (pearRunway && pearSticky && pearFrame) {
+    // Requirement:
+    // 1. Always start at y = 0 on every "/" visit & F5 reload (NO sessionStorage/localStorage/cookie).
+    // 2. Full-bleed 100% width directly underneath <header class="site-header">.
+    // 3. Driven by the user's own manual scroll (wheel / touch / scrollbar), NEVER auto-scrolling!
+    // 4. At the end of the animation runway, smoothly fades into the Sách Hay homepage below.
+    const siteHeader = document.querySelector('.site-header');
+    let promoNotified = false;
+    let rafPending = false;
+
+    function updateHeaderHeightVar() {
+        if (!siteHeader) return;
+        const isSticky = window.getComputedStyle(siteHeader).position === 'sticky';
+        const h = isSticky ? Math.round(siteHeader.getBoundingClientRect().height) : 0;
+        document.documentElement.style.setProperty('--sh-header-h', h + 'px');
+    }
+
+    function syncPearRunway() {
+        rafPending = false;
+        const rect = pearRunway.getBoundingClientRect();
+        const stickyH = pearSticky.offsetHeight || window.innerHeight;
+        const headerOffset = (siteHeader && window.getComputedStyle(siteHeader).position === 'sticky')
+            ? siteHeader.getBoundingClientRect().height
+            : 0;
+        const totalTravel = Math.max(1, pearRunway.offsetHeight - stickyH);
+        const scrolledIntoRunway = Math.max(0, headerOffset - rect.top);
+
+        // First 95% of runway drives 0% -> 100% of the pear-scene animation;
+        // Final 5% cross-fades smoothly into the Sách Hay bookstore content below.
+        const animSpan = totalTravel * 0.95;
+        const fadeSpan = Math.max(1, totalTravel - animSpan);
+        const animProgress = Math.max(0, Math.min(1, scrolledIntoRunway / animSpan));
+        const fadeOut = scrolledIntoRunway <= animSpan
+            ? 0
+            : Math.max(0, Math.min(1, (scrolledIntoRunway - animSpan) / fadeSpan));
+
+        pearSticky.style.opacity = (1 - fadeOut * 0.92).toFixed(3);
+        if (mainAfterPear) {
+            mainAfterPear.style.opacity = scrolledIntoRunway < animSpan * 0.92
+                ? '0.25'
+                : '1';
+        }
+
+        if (pearFrame.contentWindow) {
+            pearFrame.contentWindow.postMessage({
+                type: 'pear-sync-scroll',
+                progress: animProgress
+            }, window.location.origin);
+        }
+
+        if (!promoNotified && scrolledIntoRunway >= totalTravel) {
+            promoNotified = true;
+            window.dispatchEvent(new CustomEvent('sachhay:splash-finished'));
+        }
+    }
+
+    function requestSync() {
+        if (!rafPending) {
+            rafPending = true;
+            window.requestAnimationFrame(syncPearRunway);
+        }
+    }
+
+    updateHeaderHeightVar();
+    window.scrollTo(0, 0);
+    window.addEventListener('resize', () => {
+        updateHeaderHeightVar();
+        requestSync();
+    }, { passive: true });
+    window.addEventListener('scroll', requestSync, { passive: true });
+    pearFrame.addEventListener('load', requestSync);
+
+    window.addEventListener('pointermove', e => {
+        if (!pearFrame.contentWindow) return;
+        const r = pearSticky.getBoundingClientRect();
+        if (e.clientY >= r.top && e.clientY <= r.bottom) {
+            pearFrame.contentWindow.postMessage({
+                type: 'pear-sync-pointer',
+                x: e.clientX - r.left,
+                y: e.clientY - r.top
+            }, window.location.origin);
+        }
+    }, { passive: true });
+
+    requestSync();
 }
 
 const promo = document.querySelector('[data-promo]');
-if (promo && !motion.matches) {
+function openPromoModalIfEligible() {
+    if (!promo || motion.matches) return;
     const video = promo.querySelector('video');
     const key = 'sachhay-promo-dismissed-at';
     let closedAt = 0;
@@ -159,6 +239,15 @@ if (promo && !motion.matches) {
             video.pause();
             try { localStorage.setItem(key, String(Date.now())); } catch {}
         });
+    }
+}
+if (promo && !motion.matches) {
+    if (pearRunway) {
+        window.addEventListener('sachhay:splash-finished', () => {
+            setTimeout(openPromoModalIfEligible, 400);
+        }, { once: true });
+    } else {
+        openPromoModalIfEligible();
     }
 }
 
@@ -257,7 +346,13 @@ function showToast(text) {
         toast.className = 'sachhay-toast';
         document.body.appendChild(toast);
     }
-    toast.innerHTML = '<span class="toast-icon">✓</span> <span>' + text + '</span>';
+    toast.textContent = '';
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'toast-icon';
+    iconSpan.textContent = '✓';
+    const textSpan = document.createElement('span');
+    textSpan.textContent = String(text || '');
+    toast.append(iconSpan, ' ', textSpan);
     toast.classList.add('show');
     clearTimeout(toast._timer);
     toast._timer = setTimeout(() => {
@@ -403,3 +498,31 @@ function filterNotifCategory(cat, btn) {
         }
     });
 }
+
+// ==========================================================================
+// HOMEPAGE CATEGORY BENTO GRID — ONE-TIME SCROLL REVEAL
+// ==========================================================================
+(function () {
+    const bentoSection = document.querySelector('[data-cat-bento]');
+    if (!bentoSection) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+        bentoSection.classList.add('is-inview', 'is-settled');
+        return;
+    }
+
+    bentoSection.classList.add('cat-bento-reveal-ready');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            bentoSection.classList.add('is-inview');
+            observer.unobserve(bentoSection);
+            setTimeout(() => {
+                bentoSection.classList.add('is-settled');
+            }, 820);
+        });
+    }, { threshold: 0.12 });
+
+    observer.observe(bentoSection);
+})();

@@ -1,5 +1,7 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
+  RewriteRule \.(sqlite|sqlite3|db|sql|env|log|bak|old|ini|bat|cmd|ps1|sh|cjs|hash|attempts|yml|yaml)$ - [F,L,NC]
   RewriteRule ^api/admin-session\.php$ - [L]
   RewriteRule ^api(?:/|$) index.php [L]
   RewriteRule ^$ index.php [L]

@@ -1,0 +1,766 @@
+/* ==========================================================================
+   SÁCH HAY ADMIN WORKSPACE — INTERACTION, SVG CHART & MANAGEMENT LOGIC
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    const PLACEHOLDER_COVER = "data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27140%27 viewBox=%270 0 100 140%27%3E%3Crect width=%27100%27 height=%27140%27 rx=%276%27 fill=%27%23efece6%27/%3E%3Cpath d=%27M32 44h36v52H32z%27 fill=%27none%27 stroke=%27%23999287%27 stroke-width=%272%27/%3E%3Cpath d=%27M39 56h22M39 65h15%27 stroke=%27%23999287%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3C/svg%3E";
+
+    window.handleAdminCoverError = function (img) {
+        if (!img) return;
+        img.onerror = null;
+        img.src = PLACEHOLDER_COVER;
+    };
+
+    const prefersReducedMotion = () =>
+        Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    const formatNumberVi = (n) => Math.round(Number(n) || 0).toLocaleString('vi-VN');
+    const formatMoneyVi = (n) => formatNumberVi(n) + ' ₫';
+
+    /* ----------------------------------------------------------------------
+       1. MOBILE SIDEBAR DRAWER
+       ---------------------------------------------------------------------- */
+    function setSidebarOpen(open) {
+        const sidebar = document.getElementById('adminSidebar');
+        const backdrop = document.getElementById('adminSidebarBackdrop');
+        const toggleBtn = document.getElementById('adminMenuToggle');
+        if (!sidebar) return;
+
+        sidebar.classList.toggle('is-open', open);
+        if (backdrop) backdrop.classList.toggle('is-open', open);
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    window.toggleAdminSidebar = function (forceState) {
+        const sidebar = document.getElementById('adminSidebar');
+        if (!sidebar) return;
+        const next = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('is-open');
+        setSidebarOpen(next);
+    };
+
+    /* ----------------------------------------------------------------------
+       2. SECTION NAVIGATION & QUICK ACTION JUMPS
+       ---------------------------------------------------------------------- */
+    const SECTION_TITLES = {
+        dashboard: 'Bảng điều khiển',
+        revenue: 'Báo cáo doanh thu',
+        orders: 'Quản lý đơn hàng',
+        books: 'Kho sản phẩm',
+        vouchers: 'Mã giảm giá',
+        contacts: 'Tin nhắn liên hệ',
+        settings: 'Cấu hình & máy chủ'
+    };
+
+    window.selectAdminSection = function (sectionKey) {
+        if (!SECTION_TITLES[sectionKey]) sectionKey = 'dashboard';
+
+        document.querySelectorAll('.sidebar-item-btn').forEach((btn) => {
+            const active = btn.dataset.nav === sectionKey;
+            btn.classList.toggle('active', active);
+            if (active) {
+                btn.setAttribute('aria-current', 'page');
+            } else {
+                btn.removeAttribute('aria-current');
+            }
+        });
+
+        document.querySelectorAll('.admin-view-pane').forEach((pane) => {
+            pane.classList.toggle('active', pane.id === 'pane-' + sectionKey);
+        });
+
+        const titleEl = document.getElementById('pageTitleText');
+        if (titleEl) {
+            titleEl.textContent = SECTION_TITLES[sectionKey];
+        }
+
+        if (history.replaceState) {
+            history.replaceState(null, '', '#' + sectionKey);
+        }
+
+        setSidebarOpen(false);
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    };
+
+    window.jumpToPendingOrders = function () {
+        window.selectAdminSection('orders');
+        const sel = document.getElementById('orderStatusSelect');
+        if (sel) {
+            sel.value = 'pending';
+            window.filterOrdersByStatus('pending');
+        }
+    };
+
+    window.jumpToLowStockBooks = function (stockState) {
+        window.selectAdminSection('books');
+        const stockSel = document.getElementById('liveStockFilter');
+        const catSel = document.getElementById('liveCategoryFilter');
+        const searchInp = document.getElementById('liveSearchBook');
+        if (searchInp) searchInp.value = '';
+        if (catSel) catSel.value = '';
+        if (stockSel) {
+            stockSel.value = stockState || 'warn';
+            window.handleBookFiltering();
+        }
+    };
+
+    window.restockBook = function (bookData) {
+        window.editBookModalDialog(bookData);
+        setTimeout(() => {
+            const stockInput = document.getElementById('inputStock');
+            if (stockInput) {
+                stockInput.focus();
+                if (typeof stockInput.select === 'function') stockInput.select();
+            }
+        }, 60);
+    };
+
+    /* ----------------------------------------------------------------------
+       3. ONE-TIME COUNT-UP FOR METRICS
+       ---------------------------------------------------------------------- */
+    let hasCountedUp = false;
+    function runMetricsCountUpOnce() {
+        if (hasCountedUp) return;
+        hasCountedUp = true;
+
+        const nodes = document.querySelectorAll('[data-countup]');
+        if (!nodes.length) return;
+
+        const reduced = prefersReducedMotion();
+        nodes.forEach((el) => {
+            const target = Number(el.dataset.countup || 0);
+            const suffix = el.dataset.suffix || '';
+            if (reduced || target === 0) {
+                el.textContent = formatNumberVi(target) + suffix;
+                return;
+            }
+
+            const duration = 580;
+            const start = performance.now();
+            function tick(now) {
+                const progress = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(target * eased);
+                el.textContent = formatNumberVi(current) + suffix;
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    el.textContent = formatNumberVi(target) + suffix;
+                }
+            }
+            requestAnimationFrame(tick);
+        });
+    }
+
+    /* ----------------------------------------------------------------------
+       4. SELF-CONTAINED SVG REVENUE & ORDERS CHART (7 DAYS / 30 DAYS)
+       ---------------------------------------------------------------------- */
+    let chartAnimatedOnce = false;
+
+    function formatShortCurrencyAxis(val) {
+        if (val <= 0) return '0';
+        if (val >= 1000000) {
+            const tr = val / 1000000;
+            return (Number.isInteger(tr) ? tr : tr.toFixed(1).replace('.', ',')) + 'tr';
+        }
+        return Math.round(val / 1000) + 'k';
+    }
+
+    let currentChartDays = 7;
+
+    window.switchDashboardChartRange = function (days) {
+        currentChartDays = days === 30 ? 30 : 7;
+        document.querySelectorAll('[data-chart-range]').forEach((btn) => {
+            const active = Number(btn.dataset.chartRange) === currentChartDays;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        renderDashboardChart(currentChartDays);
+    };
+
+    function renderDashboardChart(days) {
+        const svg = document.getElementById('admRevenueSvg');
+        const emptyOverlay = document.getElementById('admChartEmptyOverlay');
+        const emptyText = document.getElementById('admChartEmptyText');
+        const tooltip = document.getElementById('admChartTooltip');
+        const payload = window.__ADMIN_CHART_DATA || {};
+        const series = days === 30 ? (payload.days30 || []) : (payload.days7 || []);
+
+        if (!svg || !series.length) return;
+        if (tooltip) tooltip.hidden = true;
+
+        const rectW = Math.round(svg.getBoundingClientRect().width || svg.clientWidth || 760);
+        const W = Math.max(300, rectW);
+        const H = 228;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        const padL = 46;
+        const padR = 16;
+        const padT = 16;
+        const padB = 32;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const baseY = padT + plotH;
+
+        const totalOrdersInWindow = series.reduce((sum, d) => sum + (Number(d.orders) || 0), 0);
+        const maxRev = Math.max(0, ...series.map((d) => Number(d.revenue) || 0));
+        const maxOrd = Math.max(1, ...series.map((d) => Number(d.orders) || 0));
+        const yCeil = maxRev > 0 ? Math.ceil(maxRev / 100000) * 100000 : 600000;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        const el = (tag, attrs) => {
+            const node = document.createElementNS(ns, tag);
+            Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, String(v)));
+            return node;
+        };
+
+        // Defs for subtle area gradient
+        const defs = el('defs');
+        const grad = el('linearGradient', { id: 'admRevAreaGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+        grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#c92127', 'stop-opacity': '0.15' }));
+        grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#c92127', 'stop-opacity': '0.0' }));
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        // Horizontal gridlines + Y labels
+        const steps = 3;
+        for (let i = 0; i <= steps; i++) {
+            const ratio = i / steps;
+            const y = Math.round(baseY - ratio * plotH) + 0.5;
+            svg.appendChild(el('line', {
+                x1: padL,
+                y1: y,
+                x2: W - padR,
+                y2: y,
+                stroke: i === 0 ? '#dbd6cc' : '#edeae3',
+                'stroke-width': '1',
+                'stroke-dasharray': i === 0 ? 'none' : '3 3'
+            }));
+
+            const labelVal = totalOrdersInWindow === 0 ? (i * 200000) : Math.round((yCeil * ratio));
+            const txt = el('text', {
+                x: padL - 8,
+                y: y + 4,
+                'text-anchor': 'end',
+                fill: '#999287',
+                'font-size': '11'
+            });
+            txt.textContent = formatShortCurrencyAxis(labelVal);
+            svg.appendChild(txt);
+        }
+
+        const count = series.length;
+        const stepX = count > 1 ? plotW / (count - 1) : plotW;
+
+        // X-axis date labels (thin out automatically on narrow mobile screens)
+        const isNarrowChart = W < 520;
+        series.forEach((pt, idx) => {
+            let showLabel = false;
+            if (days === 7) {
+                showLabel = isNarrowChart ? (idx % 2 === 0) : true;
+            } else {
+                showLabel = isNarrowChart
+                    ? (idx === 0 || idx === count - 1 || idx === 10 || idx === 20)
+                    : (idx === 0 || idx === count - 1 || idx % 5 === 0);
+            }
+            if (!showLabel) return;
+            const x = count > 1 ? padL + idx * stepX : padL + plotW / 2;
+            const t = el('text', {
+                x,
+                y: H - 9,
+                'text-anchor': idx === 0 ? 'start' : (idx === count - 1 ? 'end' : 'middle'),
+                fill: '#857f77',
+                'font-size': '11'
+            });
+            t.textContent = pt.label;
+            svg.appendChild(t);
+        });
+
+        // Empty State: muted background curve + guided callout
+        if (totalOrdersInWindow === 0) {
+            const mutedPoints = series.map((_, idx) => {
+                const x = padL + idx * stepX;
+                const wave = Math.sin((idx / Math.max(1, count - 1)) * Math.PI * 1.6) * 14 + 22;
+                const y = baseY - wave;
+                return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+            }).join(' ');
+
+            svg.appendChild(el('path', {
+                d: mutedPoints,
+                fill: 'none',
+                stroke: '#d8d2c7',
+                'stroke-width': '1.75',
+                'stroke-dasharray': '5 5'
+            }));
+
+            if (emptyText) {
+                emptyText.textContent = days === 30
+                    ? 'Chưa có đơn hàng nào trong 30 ngày qua'
+                    : 'Chưa có đơn hàng nào trong 7 ngày qua';
+            }
+            if (emptyOverlay) emptyOverlay.hidden = false;
+            return;
+        }
+
+        if (emptyOverlay) emptyOverlay.hidden = true;
+
+        // Order volume subtle bars along baseline (max 38% height so revenue line stays clear)
+        const barWidth = days === 30 ? Math.max(6, (plotW / count) * 0.48) : 22;
+        series.forEach((pt, idx) => {
+            const ord = Number(pt.orders) || 0;
+            if (ord <= 0) return;
+            const xCenter = padL + idx * stepX;
+            const barH = Math.max(4, (ord / maxOrd) * (plotH * 0.36));
+            svg.appendChild(el('rect', {
+                x: (xCenter - barWidth / 2).toFixed(1),
+                y: (baseY - barH).toFixed(1),
+                width: barWidth.toFixed(1),
+                height: barH.toFixed(1),
+                rx: '3',
+                fill: '#e3ded4'
+            }));
+        });
+
+        // Revenue coordinates
+        const coords = series.map((pt, idx) => {
+            const x = padL + idx * stepX;
+            const rev = Number(pt.revenue) || 0;
+            const y = baseY - (rev / Math.max(1, yCeil)) * plotH;
+            return { x, y, pt };
+        });
+
+        const lineD = coords.map((c, idx) => `${idx === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+        const areaD = `${lineD} L${coords[coords.length - 1].x.toFixed(1)},${baseY} L${coords[0].x.toFixed(1)},${baseY} Z`;
+
+        svg.appendChild(el('path', { d: areaD, fill: 'url(#admRevAreaGrad)' }));
+
+        const revPath = el('path', {
+            d: lineD,
+            fill: 'none',
+            stroke: '#c92127',
+            'stroke-width': '2.25',
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round'
+        });
+        svg.appendChild(revPath);
+
+        // One-time draw animation
+        if (!chartAnimatedOnce && !prefersReducedMotion() && typeof revPath.getTotalLength === 'function') {
+            chartAnimatedOnce = true;
+            const len = revPath.getTotalLength();
+            revPath.style.strokeDasharray = `${len}`;
+            revPath.style.strokeDashoffset = `${len}`;
+            revPath.getBoundingClientRect();
+            revPath.style.transition = 'stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+            revPath.style.strokeDashoffset = '0';
+        } else {
+            chartAnimatedOnce = true;
+        }
+
+        // Hover guide + points
+        const guideLine = el('line', {
+            x1: padL,
+            y1: padT,
+            x2: padL,
+            y2: baseY,
+            stroke: '#c5bfb4',
+            'stroke-width': '1',
+            'stroke-dasharray': '3 3',
+            opacity: '0'
+        });
+        svg.appendChild(guideLine);
+
+        coords.forEach((c) => {
+            const dot = el('circle', {
+                cx: c.x.toFixed(1),
+                cy: c.y.toFixed(1),
+                r: days === 30 ? '3' : '4',
+                fill: '#ffffff',
+                stroke: '#c92127',
+                'stroke-width': '2'
+            });
+            svg.appendChild(dot);
+
+            const hitW = Math.max(14, plotW / count);
+            const hit = el('rect', {
+                x: (c.x - hitW / 2).toFixed(1),
+                y: padT,
+                width: hitW.toFixed(1),
+                height: plotH,
+                fill: 'transparent',
+                style: 'cursor: pointer;'
+            });
+
+            hit.addEventListener('mouseenter', () => {
+                guideLine.setAttribute('x1', c.x.toFixed(1));
+                guideLine.setAttribute('x2', c.x.toFixed(1));
+                guideLine.setAttribute('opacity', '1');
+                if (tooltip) {
+                    const pctX = (c.x / W) * 100;
+                    tooltip.style.left = `${Math.min(88, Math.max(12, pctX))}%`;
+                    tooltip.innerHTML = `<strong>Ngày ${c.pt.label}</strong><br>Doanh thu: ${formatMoneyVi(c.pt.revenue)} · ${c.pt.orders} đơn`;
+                    tooltip.hidden = false;
+                }
+            });
+
+            hit.addEventListener('mouseleave', () => {
+                guideLine.setAttribute('opacity', '0');
+                if (tooltip) tooltip.hidden = true;
+            });
+
+            svg.appendChild(hit);
+        });
+    }
+
+    /* ----------------------------------------------------------------------
+       5. EXISTING MANAGEMENT FUNCTIONS (REVENUE, BOOKS, ORDERS, VOUCHERS)
+       ---------------------------------------------------------------------- */
+    window.filterRevenueTable = function () {
+        const inp = document.getElementById('searchRevenueOrder');
+        const q = (inp ? inp.value : '').trim().toLowerCase();
+        document.querySelectorAll('.revenue-row-item').forEach((r) => {
+            const code = r.dataset.code || '';
+            const customer = r.dataset.customer || '';
+            r.style.display = (!q || code.includes(q) || customer.includes(q)) ? '' : 'none';
+        });
+    };
+
+    window.exportRevenueToCsv = function () {
+        const rows = document.querySelectorAll('#revenueDataTable tbody tr');
+        let csvContent = '\uFEFF';
+        csvContent += 'Mã đơn hàng,Thời gian đặt,Khách hàng,Hình thức thanh toán,Doanh thu (VNĐ),Trạng thái đơn,Trạng thái thanh toán\n';
+
+        rows.forEach((r) => {
+            const cols = r.querySelectorAll('td');
+            if (cols.length >= 7) {
+                const code = cols[0].innerText.replace(/#/g, '').trim();
+                const date = cols[1].innerText.trim();
+                const customer = cols[2].innerText.replace(/\n/g, ' - ').trim();
+                const method = cols[3].innerText.trim();
+                const amount = cols[4].innerText.replace(/[₫.\s]/g, '').trim();
+                const status = cols[5].innerText.trim();
+                const payment = cols[6].innerText.trim();
+                csvContent += `"${code}","${date}","${customer}","${method}","${amount}","${status}","${payment}"\n`;
+            }
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'Bao_Cao_Doanh_Thu_Sach_Hay_' + new Date().toISOString().slice(0, 10) + '.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    window.handleBookFiltering = function () {
+        const q = (document.getElementById('liveSearchBook')?.value || '').trim().toLowerCase();
+        const cat = document.getElementById('liveCategoryFilter')?.value || '';
+        const stock = document.getElementById('liveStockFilter')?.value || '';
+
+        const rows = document.querySelectorAll('.book-data-row');
+        let matched = 0;
+
+        rows.forEach((r) => {
+            const title = r.dataset.title || '';
+            const author = r.dataset.author || '';
+            const publisher = r.dataset.publisher || '';
+            const isbn = r.dataset.isbn || '';
+            const rowCat = r.dataset.category || '';
+            const rowStock = r.dataset.stockState || '';
+
+            const okQ = !q || title.includes(q) || author.includes(q) || publisher.includes(q) || isbn.includes(q);
+            const okCat = !cat || rowCat === cat;
+            const okStock = !stock || rowStock === stock;
+
+            if (okQ && okCat && okStock) {
+                r.style.display = '';
+                matched++;
+            } else {
+                r.style.display = 'none';
+            }
+        });
+
+        const countEl = document.getElementById('countFilteredBooks');
+        if (countEl) countEl.textContent = String(matched);
+        const emptyEl = document.getElementById('emptySearchNotice');
+        if (emptyEl) emptyEl.style.display = matched === 0 ? 'block' : 'none';
+    };
+
+    window.filterOrdersByStatus = function (st) {
+        document.querySelectorAll('.order-item-card').forEach((it) => {
+            it.style.display = (st === 'all' || it.dataset.orderState === st) ? '' : 'none';
+        });
+    };
+
+    window.openBookModalDialog = function () {
+        const f = document.getElementById('mainBookForm');
+        if (f) f.reset();
+        document.getElementById('modalHeading').textContent = 'Thêm sách mới vào kho';
+        document.getElementById('fieldBookId').value = '';
+        document.getElementById('fieldExpectedStock').value = '';
+        document.getElementById('starCoverMark').style.display = 'inline';
+        document.getElementById('hintCoverEdit').style.display = 'none';
+        document.getElementById('fileCoverInput').required = true;
+        document.getElementById('imgPreviewCover').src = PLACEHOLDER_COVER;
+        document.getElementById('bookModalDialog').classList.add('active');
+    };
+
+    window.editBookModalDialog = function (b) {
+        const f = document.getElementById('mainBookForm');
+        if (f) f.reset();
+        document.getElementById('modalHeading').textContent = 'Chỉnh sửa: ' + (b.title || '');
+        document.getElementById('fieldBookId').value = b.id || '';
+        document.getElementById('fieldExpectedStock').value = b.stock ?? 0;
+
+        document.getElementById('inputTitle').value = b.title || '';
+        document.getElementById('inputAuthor').value = b.author || '';
+        document.getElementById('inputPublisher').value = b.publisher || '';
+        document.getElementById('inputCategory').value = b.categoryName || '';
+        document.getElementById('inputIsbn').value = b.isbn || '';
+        document.getElementById('inputPrice').value = b.price ?? 0;
+        document.getElementById('inputOriginalPrice').value = b.originalPrice ?? b.price ?? 0;
+        document.getElementById('inputStock').value = b.stock ?? 0;
+        document.getElementById('inputDescription').value = b.description || '';
+
+        document.getElementById('starCoverMark').style.display = 'none';
+        document.getElementById('hintCoverEdit').style.display = 'inline';
+        document.getElementById('fileCoverInput').required = false;
+        document.getElementById('imgPreviewCover').src = b.coverImage || PLACEHOLDER_COVER;
+
+        document.getElementById('bookModalDialog').classList.add('active');
+    };
+
+    window.closeBookModalDialog = function () {
+        document.getElementById('bookModalDialog')?.classList.remove('active');
+    };
+
+    window.checkModalBackdrop = function (e) {
+        if (e.target === document.getElementById('bookModalDialog')) {
+            window.closeBookModalDialog();
+        }
+    };
+
+    window.renderLocalCoverPreview = function (inp) {
+        if (inp.files && inp.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('imgPreviewCover').src = e.target.result;
+            };
+            reader.readAsDataURL(inp.files[0]);
+        }
+    };
+
+    // Vouchers
+    let voucherToastTimer = null;
+    function showVoucherToast(msg) {
+        const toast = document.getElementById('voucherToastNotification');
+        const msgEl = document.getElementById('voucherToastMessage');
+        if (!toast || !msgEl) return;
+
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        if (voucherToastTimer) clearTimeout(voucherToastTimer);
+        voucherToastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            showVoucherToast(`Đã sao chép mã "${text}"!`);
+        } catch (_) {}
+        document.body.removeChild(ta);
+    }
+
+    window.copySingleVoucher = function (code) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code)
+                .then(() => showVoucherToast(`Đã sao chép mã "${code}" vào bộ nhớ tạm!`))
+                .catch(() => fallbackCopyText(code));
+        } else {
+            fallbackCopyText(code);
+        }
+    };
+
+    window.copyAllVoucherCodes = function () {
+        const codes = [];
+        document.querySelectorAll('.voucher-data-row').forEach((r) => {
+            if (r.style.display === 'none') return;
+            const c = (r.dataset.code || '').trim().toUpperCase();
+            if (c) codes.push(c);
+        });
+        if (!codes.length) return;
+        const text = codes.join(', ');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => showVoucherToast(`Đã sao chép ${codes.length} mã giảm giá!`))
+                .catch(() => fallbackCopyText(text));
+        } else {
+            fallbackCopyText(text);
+        }
+    };
+
+    let currentVoucherKind = 'all';
+    window.setVoucherKindFilter = function (kind) {
+        currentVoucherKind = kind;
+        document.querySelectorAll('.voucher-filter-pill').forEach((b) => {
+            b.classList.toggle('active', b.dataset.vkind === kind);
+        });
+        window.filterVouchersTable();
+    };
+
+    window.filterVouchersTable = function () {
+        const q = (document.getElementById('liveSearchVoucher')?.value || '').trim().toLowerCase();
+        const minSpendFilter = document.getElementById('voucherMinSpendFilter')?.value || 'all';
+        let matched = 0;
+
+        document.querySelectorAll('.voucher-data-row').forEach((r) => {
+            const code = r.dataset.code || '';
+            const kind = r.dataset.kind || '';
+            const minSpend = parseInt(r.dataset.minimum || '0', 10);
+
+            const okQ = !q || code.includes(q);
+            const okKind = currentVoucherKind === 'all' || kind === currentVoucherKind;
+            let okSpend = true;
+            if (minSpendFilter !== 'all') {
+                const reqMin = parseInt(minSpendFilter, 10);
+                okSpend = reqMin === 0 ? minSpend === 0 : minSpend >= reqMin;
+            }
+
+            if (okQ && okKind && okSpend) {
+                r.style.display = '';
+                matched++;
+            } else {
+                r.style.display = 'none';
+            }
+        });
+
+        const countEl = document.getElementById('countFilteredVouchers');
+        if (countEl) countEl.textContent = String(matched);
+        const emptyEl = document.getElementById('emptyVouchersNotice');
+        if (emptyEl) emptyEl.style.display = matched === 0 ? 'block' : 'none';
+    };
+
+    window.handleVoucherKindChange = function () {
+        const kind = document.getElementById('selectVoucherKind')?.value || 'shipping';
+        const valLabel = document.getElementById('labelVoucherValue');
+        const valInp = document.getElementById('inputVoucherValue');
+        const capBox = document.getElementById('boxVoucherCap');
+        if (!valLabel || !valInp) return;
+
+        if (kind === 'percentage') {
+            valLabel.innerHTML = 'Tỷ lệ chiết khấu (%) <span style="color: #c92127;">*</span>';
+            valInp.placeholder = 'Ví dụ: 15 (giảm 15%)';
+            valInp.max = '100';
+            if (capBox) capBox.style.display = 'block';
+        } else {
+            valLabel.innerHTML = 'Mức giảm (VNĐ) <span style="color: #c92127;">*</span>';
+            valInp.placeholder = kind === 'shipping' ? 'Ví dụ: 25000' : 'Ví dụ: 50000';
+            valInp.removeAttribute('max');
+            if (capBox) capBox.style.display = 'none';
+        }
+    };
+
+    window.openVoucherModal = function () {
+        const f = document.getElementById('mainVoucherForm');
+        if (f) f.reset();
+        document.getElementById('voucherModalHeading').textContent = 'Tạo mã giảm giá mới';
+        const codeInp = document.getElementById('inputVoucherCode');
+        codeInp.readOnly = false;
+        codeInp.style.background = '#ffffff';
+        document.getElementById('inputVoucherValue').value = '';
+        document.getElementById('inputVoucherMinimum').value = 0;
+        document.getElementById('inputVoucherCap').value = '';
+        document.getElementById('inputVoucherMaxUses').value = 1000;
+
+        const nextYear = new Date();
+        nextYear.setFullYear(nextYear.getFullYear() + 1);
+        document.getElementById('inputVoucherValidUntil').value = nextYear.toISOString().slice(0, 10);
+
+        window.handleVoucherKindChange();
+        document.getElementById('voucherModalDialog').classList.add('active');
+    };
+
+    window.openEditVoucherModal = function (v) {
+        const f = document.getElementById('mainVoucherForm');
+        if (f) f.reset();
+        document.getElementById('voucherModalHeading').textContent = 'Chỉnh sửa mã: ' + (v.code || '');
+        const codeInp = document.getElementById('inputVoucherCode');
+        codeInp.value = v.code || '';
+        codeInp.readOnly = true;
+        codeInp.style.background = '#f4f1eb';
+
+        document.getElementById('selectVoucherKind').value = v.kind || 'shipping';
+        document.getElementById('inputVoucherValue').value = v.value ?? '';
+        document.getElementById('inputVoucherMinimum').value = v.minimum ?? 0;
+        document.getElementById('inputVoucherCap').value = v.cap ?? '';
+        document.getElementById('inputVoucherMaxUses').value = v.max_uses ?? 1000;
+
+        if (v.valid_until) {
+            const d = new Date(parseInt(v.valid_until, 10) * 1000);
+            document.getElementById('inputVoucherValidUntil').value = d.toISOString().slice(0, 10);
+        } else {
+            document.getElementById('inputVoucherValidUntil').value = '';
+        }
+
+        window.handleVoucherKindChange();
+        document.getElementById('voucherModalDialog').classList.add('active');
+    };
+
+    window.closeVoucherModalDialog = function () {
+        document.getElementById('voucherModalDialog')?.classList.remove('active');
+    };
+
+    window.checkVoucherModalBackdrop = function (e) {
+        if (e.target === document.getElementById('voucherModalDialog')) {
+            window.closeVoucherModalDialog();
+        }
+    };
+
+    window.confirmDeleteVoucher = function (code) {
+        if (confirm(`Bạn có chắc chắn muốn xóa mã giảm giá "${code}" không?`)) {
+            document.getElementById('deleteVoucherCodeInput').value = code;
+            document.getElementById('deleteVoucherForm').submit();
+        }
+    };
+
+    /* ----------------------------------------------------------------------
+       6. INITIALIZE ON DOM READY & KEYBOARD ESCAPE
+       ---------------------------------------------------------------------- */
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            setSidebarOpen(false);
+            window.closeBookModalDialog();
+            window.closeVoucherModalDialog();
+        }
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            const dashPane = document.getElementById('pane-dashboard');
+            if (dashPane && dashPane.classList.contains('active')) {
+                renderDashboardChart(currentChartDays);
+            }
+        }, 120);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const hash = location.hash.replace('#', '');
+        if (hash && SECTION_TITLES[hash]) {
+            window.selectAdminSection(hash);
+        }
+        runMetricsCountUpOnce();
+        renderDashboardChart(currentChartDays);
+    });
+})();

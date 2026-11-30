@@ -1,0 +1,1321 @@
+/* ==========================================================================
+   TRANG VỀ CHÚNG TÔI & LIÊN HỆ (/about) — SÁCH HAY (v2: Visual & Motion)
+   Phạm vi cô lập trong .about-page — giữ nguyên Header, Nav, Cam kết, Footer
+   ========================================================================== */
+
+html:has(.about-page),
+body:has(.about-page) {
+    overflow-x: clip;
+}
+
+.about-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+    padding-bottom: 0.5rem;
+    color: var(--ink);
+}
+
+/* Hiệu ứng hiện dần & trượt nhẹ khi cuộn tới (IntersectionObserver 1 lần) */
+.about-reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Breadcrumb */
+.about-crumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+.about-crumb a {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.about-crumb a:hover {
+    color: var(--red);
+    text-decoration: underline;
+}
+
+.about-crumb [aria-current="page"] {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   1. ĐẦU TRANG 2 CỘT: Chữ ngắn gọn + Chồng bìa sách thật trên kệ SVG
+      Hiệu ứng lung linh ấm áp (chỉ animate transform & opacity, tiết kiệm pin)
+   ========================================================================== */
+.about-hero-split {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    background: linear-gradient(135deg, #fffcf9 0%, #fff4f1 56%, #ffebe7 100%);
+    border: 1px solid rgba(232, 190, 185, 0.68);
+    border-radius: 1.15rem;
+    padding: clamp(1.3rem, 2.8vw, 2.1rem) clamp(1.25rem, 3vw, 2.3rem);
+    overflow: hidden;
+}
+
+/* Tạm dừng toàn bộ animation khi khung hero ra khỏi màn hình */
+.about-hero-split.is-offscreen *,
+.about-hero-split.is-offscreen *::before,
+.about-hero-split.is-offscreen *::after {
+    animation-play-state: paused !important;
+}
+
+/* 5. Viền khung gradient đỏ - hồng - vàng nhạt chạy sáng rất chậm, mờ, không chói */
+.about-hero-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+    opacity: 0.72;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+}
+
+.about-hero-rim__spin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 220%;
+    aspect-ratio: 1;
+    margin-left: -110%;
+    margin-top: -110%;
+    background: conic-gradient(
+        from 0deg,
+        rgba(238, 198, 194, 0.18) 0deg,
+        rgba(209, 56, 68, 0.48) 72deg,
+        rgba(255, 214, 140, 0.56) 132deg,
+        rgba(242, 152, 164, 0.34) 198deg,
+        rgba(238, 198, 194, 0.16) 280deg,
+        rgba(238, 198, 194, 0.18) 360deg
+    );
+    will-change: transform;
+    animation: about-rim-rotate 20s linear infinite;
+}
+
+/* 2. Lớp đốm sáng lấp lánh & hạt sáng bay chậm (pointer-events: none, nằm sau chữ) */
+.about-hero-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.about-sparkle {
+    position: absolute;
+    left: var(--x, 70%);
+    top: var(--y, 30%);
+    width: var(--sz, 12px);
+    height: var(--sz, 12px);
+    color: var(--clr, #f5b963);
+    opacity: 0.25;
+    will-change: transform, opacity;
+    animation: about-sparkle-twinkle var(--dur, 4.2s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.about-sparkle svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+}
+
+.about-mote {
+    position: absolute;
+    left: var(--x, 72%);
+    top: var(--y, 68%);
+    width: var(--sz, 5px);
+    height: var(--sz, 5px);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 150, 0.95) 0%, rgba(235, 110, 124, 0.45) 65%, rgba(235, 110, 124, 0) 100%);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: about-mote-rise var(--dur, 6.4s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.about-hero-split__copy {
+    position: relative;
+    z-index: 3;
+}
+
+.about-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    background: #ffe8e6;
+    color: var(--dark-red);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.about-badge .store-icon {
+    width: 0.95rem;
+    height: 0.95rem;
+    color: var(--red);
+}
+
+.about-hero-split__copy h1 {
+    font-size: clamp(1.65rem, 2.9vw, 2.3rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #1e1718;
+    margin: 0 0 0.65rem;
+}
+
+.about-hero-split__lead {
+    font-size: 0.98rem;
+    line-height: 1.62;
+    color: #433a3c;
+    margin: 0 0 1.2rem;
+    max-width: 42rem;
+}
+
+.about-hero-split__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* Nút bấm có phản hồi xúc giác */
+.about-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.62rem 1.25rem;
+    border-radius: 0.65rem;
+    font-size: 0.93rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.about-btn:active,
+.about-chip-btn:active,
+.about-band-btn:active {
+    transform: translateY(1px) scale(0.97);
+}
+
+.about-btn--primary {
+    background: var(--red);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(201, 33, 39, 0.2);
+}
+
+.about-btn--primary:hover {
+    background: var(--dark-red);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* 6. Nút "Gửi tin nhắn" ở khung Hero: glow lan nhẹ khi hover + lấp lánh nhỏ lướt qua */
+.about-hero-split .about-btn--primary {
+    position: relative;
+    isolation: isolate;
+}
+
+.about-hero-split .about-btn--primary::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: 0.95rem;
+    background: radial-gradient(circle, rgba(218, 44, 56, 0.46) 0%, rgba(244, 134, 146, 0.22) 56%, rgba(244, 134, 146, 0) 78%);
+    filter: blur(7px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+    transition: opacity 0.26s ease, transform 0.26s ease;
+    transform: scale(0.92);
+}
+
+.about-hero-split .about-btn--primary:hover::before,
+.about-hero-split .about-btn--primary:focus-visible::before {
+    opacity: 1;
+    transform: scale(1.04);
+}
+
+.about-btn-shimmer {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.about-btn-shimmer::after {
+    content: "";
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: -45%;
+    width: 44%;
+    background: linear-gradient(
+        112deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 244, 224, 0.46) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: translate3d(-140%, 0, 0) skewX(-18deg);
+    opacity: 0.88;
+    will-change: transform, opacity;
+    animation: about-btn-glint 6.4s ease-in-out 1.4s infinite;
+}
+
+.about-hero-split .about-btn--primary:hover .about-btn-shimmer::after {
+    animation: about-btn-glint-hover 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Nút "Xem bản đồ" giữ đơn giản, tĩnh lặng */
+.about-btn--secondary {
+    background: #ffffff;
+    color: var(--ink);
+    border-color: #decbc7;
+}
+
+.about-btn--secondary:hover {
+    border-color: var(--red);
+    color: var(--red);
+    background: #fffafa;
+}
+
+/* 1, 3, 4. Vùng chồng sách bên phải: Vầng sáng thở nhẹ + Sách lơ lửng lệch pha + Vệt sáng quét qua */
+.about-hero-split__visual {
+    position: relative;
+    z-index: 2;
+    min-height: 17.8rem;
+    display: grid;
+    place-items: center;
+    perspective: 920px;
+}
+
+.about-hero-aura {
+    position: absolute;
+    width: min(100%, 25rem);
+    height: 16.5rem;
+    border-radius: 50%;
+    background: radial-gradient(
+        ellipse at 50% 52%,
+        rgba(255, 222, 152, 0.56) 0%,
+        rgba(242, 124, 138, 0.34) 40%,
+        rgba(201, 33, 39, 0.13) 66%,
+        rgba(255, 240, 236, 0) 80%
+    );
+    filter: blur(12px);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+    animation: about-aura-breathe 5.6s ease-in-out infinite;
+}
+
+.about-shelf-arch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 28rem;
+    margin: auto;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.92;
+}
+
+.about-book-fan {
+    position: relative;
+    width: min(100%, 26rem);
+    height: 15.8rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 2;
+    padding-bottom: 1.1rem;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+/* Khe lơ lửng lệch pha cho từng cuốn (chỉ animate transform) */
+.about-fan-slot {
+    position: absolute;
+    bottom: 1.35rem;
+    pointer-events: none;
+    will-change: transform;
+    animation: about-book-float var(--float-dur, 4.4s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.about-fan-slot--1 { z-index: 1; --float-dur: 4.3s; --float-delay: -0.4s; }
+.about-fan-slot--2 { z-index: 2; --float-dur: 4.8s; --float-delay: -1.7s; }
+.about-fan-slot--3 { z-index: 4; --float-dur: 3.9s; --float-delay: -2.6s; }
+.about-fan-slot--4 { z-index: 3; --float-dur: 4.6s; --float-delay: -1.1s; }
+.about-fan-slot--5 { z-index: 1; --float-dur: 5.1s; --float-delay: -3.2s; }
+
+.about-fan-slot:hover,
+.about-fan-slot:focus-within {
+    z-index: 10;
+}
+
+.about-fan-item {
+    position: relative;
+    display: block;
+    pointer-events: auto;
+    border-radius: 0.45rem;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: -6px 12px 24px rgba(45, 18, 18, 0.22), 0 0 0 2px #ffffff;
+    transform-origin: bottom center;
+    will-change: transform;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fallback nếu JS chưa bọc .about-fan-slot */
+.about-book-fan > .about-fan-item {
+    position: absolute;
+    bottom: 1.35rem;
+}
+
+/* 4. Vệt sáng mờ quét chéo qua bìa sách mỗi ~7.2 giây */
+.about-fan-item::after {
+    content: "";
+    position: absolute;
+    top: -35%;
+    bottom: -35%;
+    left: -55%;
+    width: 52%;
+    pointer-events: none;
+    background: linear-gradient(
+        116deg,
+        rgba(255, 255, 255, 0) 20%,
+        rgba(255, 250, 240, 0.44) 50%,
+        rgba(255, 255, 255, 0) 80%
+    );
+    transform: translate3d(-160%, 0, 0) rotate(10deg);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: about-cover-sheen 7.4s ease-in-out var(--sheen-delay, 0s) infinite;
+}
+
+.about-fan-item img {
+    display: block;
+    width: clamp(5.8rem, 10.5vw, 7.6rem);
+    height: auto;
+    aspect-ratio: 260 / 365;
+    object-fit: cover;
+}
+
+.about-fan-item--1 {
+    --sheen-delay: 0.5s;
+    transform: translate3d(-8.6rem, 0.45rem, 0) rotate(-14deg) scale(0.88);
+}
+.about-fan-item--2 {
+    --sheen-delay: 0.72s;
+    transform: translate3d(-4.5rem, 0.15rem, 0) rotate(-7deg) scale(0.95);
+}
+.about-fan-item--3 {
+    --sheen-delay: 0.95s;
+    transform: translate3d(0, -0.25rem, 0) rotate(0deg) scale(1.05);
+    box-shadow: 0 16px 32px rgba(137, 16, 21, 0.28), 0 0 0 2.5px #ffffff;
+}
+.about-fan-item--4 {
+    --sheen-delay: 1.18s;
+    transform: translate3d(4.5rem, 0.15rem, 0) rotate(7deg) scale(0.95);
+}
+.about-fan-item--5 {
+    --sheen-delay: 1.4s;
+    transform: translate3d(8.6rem, 0.45rem, 0) rotate(14deg) scale(0.88);
+}
+
+.about-fan-item:hover,
+.about-fan-item:focus-visible {
+    box-shadow: 0 20px 36px rgba(137, 16, 21, 0.34), 0 0 0 3px #ffd97d;
+}
+.about-fan-item--1:hover, .about-fan-item--1:focus-visible {
+    transform: translate3d(-8.6rem, -0.75rem, 0) rotate(-8deg) scale(0.99);
+}
+.about-fan-item--2:hover, .about-fan-item--2:focus-visible {
+    transform: translate3d(-4.5rem, -0.9rem, 0) rotate(-3deg) scale(1.05);
+}
+.about-fan-item--3:hover, .about-fan-item--3:focus-visible {
+    transform: translate3d(0, -1.05rem, 0) rotate(-1.5deg) scale(1.13);
+}
+.about-fan-item--4:hover, .about-fan-item--4:focus-visible {
+    transform: translate3d(4.5rem, -0.9rem, 0) rotate(3deg) scale(1.05);
+}
+.about-fan-item--5:hover, .about-fan-item--5:focus-visible {
+    transform: translate3d(8.6rem, -0.75rem, 0) rotate(8deg) scale(0.99);
+}
+
+/* Keyframes chỉ dùng transform & opacity */
+@keyframes about-aura-breathe {
+    0%, 100% {
+        opacity: 0.58;
+        transform: scale(0.94);
+    }
+    50% {
+        opacity: 0.96;
+        transform: scale(1.08);
+    }
+}
+
+@keyframes about-sparkle-twinkle {
+    0%, 100% {
+        opacity: 0.16;
+        transform: scale(0.52) rotate(0deg);
+    }
+    50% {
+        opacity: 0.86;
+        transform: scale(1.1) rotate(18deg);
+    }
+}
+
+@keyframes about-mote-rise {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.7);
+    }
+    30% {
+        opacity: 0.72;
+    }
+    75% {
+        opacity: 0.45;
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--dx, 8px), -36px, 0) scale(1.1);
+    }
+}
+
+@keyframes about-book-float {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -6px, 0);
+    }
+}
+
+@keyframes about-cover-sheen {
+    0%, 72%, 100% {
+        opacity: 0;
+        transform: translate3d(-150%, 0, 0) rotate(10deg);
+    }
+    8% {
+        opacity: 0.85;
+    }
+    24% {
+        opacity: 0;
+        transform: translate3d(340%, 0, 0) rotate(10deg);
+    }
+}
+
+@keyframes about-rim-rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes about-btn-glint {
+    0%, 78%, 100% {
+        opacity: 0;
+        transform: translate3d(-140%, 0, 0) skewX(-18deg);
+    }
+    84% {
+        opacity: 0.9;
+    }
+    96% {
+        opacity: 0;
+        transform: translate3d(360%, 0, 0) skewX(-18deg);
+    }
+}
+
+@keyframes about-btn-glint-hover {
+    0% {
+        opacity: 0.95;
+        transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(360%, 0, 0) skewX(-18deg);
+    }
+}
+
+/* ==========================================================================
+   2. DẢI ẢNH BÌA SÁCH CHẠY NGANG CHẬM (MARQUEE)
+   ========================================================================== */
+.about-marquee-section {
+    background: #fbf6f0;
+    border: 1px solid #eadfd4;
+    border-radius: 1rem;
+    padding: 0.95rem 0 1.15rem;
+    overflow: hidden;
+}
+
+.about-marquee-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0 1.2rem 0.75rem;
+    font-size: 0.88rem;
+}
+
+.about-marquee-head span {
+    font-weight: 700;
+    color: #4d4143;
+}
+
+.about-marquee-head a {
+    color: var(--red);
+    font-weight: 700;
+}
+
+.about-marquee-head a:hover {
+    text-decoration: underline;
+}
+
+.about-marquee {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%);
+}
+
+.about-marquee__track {
+    display: flex;
+    width: max-content;
+    animation: about-marquee-scroll 46s linear infinite;
+}
+
+.about-marquee:hover .about-marquee__track,
+.about-marquee:focus-within .about-marquee__track {
+    animation-play-state: paused;
+}
+
+.about-marquee__group {
+    display: flex;
+    align-items: stretch;
+    gap: 0.95rem;
+    padding-right: 0.95rem;
+}
+
+.about-marquee__book {
+    width: 7.4rem;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    padding: 0.5rem;
+    border-radius: 0.65rem;
+    background: #ffffff;
+    border: 1px solid #ebe0d7;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.about-marquee__book img {
+    width: 100%;
+    height: 9.2rem;
+    object-fit: cover;
+    border-radius: 0.38rem;
+    background: #f8f3ee;
+    transition: transform 0.22s ease;
+}
+
+.about-marquee__book span {
+    font-size: 0.76rem;
+    font-weight: 650;
+    line-height: 1.3;
+    color: #2b2324;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.about-marquee__book:hover {
+    transform: translateY(-5px) rotate(-1.5deg);
+    border-color: #efb9b6;
+    box-shadow: 0 10px 20px rgba(137, 16, 21, 0.13);
+    color: var(--red);
+}
+
+@keyframes about-marquee-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+/* ==========================================================================
+   3. THẺ BIỂU TƯỢNG NGẮN GỌN (6 THẺ: Liên hệ + Cam kết)
+   ========================================================================== */
+#store-contact {
+    scroll-margin-top: 10.5rem;
+}
+
+.about-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.95rem;
+}
+
+.about-icon-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    padding: 1.05rem 1.15rem;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.about-icon-card--soft {
+    background: #fffdfb;
+}
+
+.about-icon-card:hover {
+    transform: translateY(-3px);
+    border-color: #ebcbc8;
+    box-shadow: 0 10px 24px rgba(45, 18, 18, 0.07);
+}
+
+.about-icon-card__top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.45rem;
+}
+
+.about-icon-badge {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.6rem;
+    background: #fff0ee;
+    color: var(--red);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.about-icon-badge .store-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.about-icon-card h2 {
+    font-size: 1rem;
+    font-weight: 750;
+    margin: 0;
+    color: #1f191a;
+}
+
+.about-icon-card__main {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1f191a;
+    margin: 0 0 0.25rem;
+    overflow-wrap: anywhere;
+}
+
+.about-icon-card__main--muted {
+    color: #6f6260;
+}
+
+.about-mailto {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.85rem;
+    color: #1f191a;
+    text-decoration: underline;
+    text-decoration-color: #dec4c4;
+    text-underline-offset: 3px;
+}
+
+.about-mailto:hover {
+    color: var(--red);
+    text-decoration-color: var(--red);
+}
+
+.about-icon-card__desc {
+    font-size: 0.87rem;
+    line-height: 1.48;
+    color: var(--muted);
+    margin: 0;
+}
+
+.about-icon-card__actions {
+    margin-top: auto;
+    padding-top: 0.7rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.about-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.45rem 0.88rem;
+    border-radius: 0.55rem;
+    border: 1px solid #e4d4d2;
+    background: #fff8f7;
+    color: var(--dark-red);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.about-chip-btn:hover {
+    background: #ffe9e6;
+    border-color: var(--red);
+    color: var(--dark-red);
+}
+
+.about-text-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.4rem 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--red);
+}
+
+.about-text-btn:hover {
+    color: var(--dark-red);
+    text-decoration: underline;
+}
+
+.about-copy-toast {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    background: #e6f4ea;
+    color: #166534;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   5. DẢI MÀU ĐỎ ĐẬM TẠO NHỊP (CRIMSON ACCENT BAND)
+   ========================================================================== */
+.about-crimson-band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    background: linear-gradient(120deg, #891015 0%, #c92127 100%);
+    color: #ffffff;
+    border-radius: 1rem;
+    padding: clamp(1.15rem, 2.5vw, 1.65rem) clamp(1.2rem, 2.8vw, 2rem);
+}
+
+.about-crimson-band__text {
+    max-width: 44rem;
+}
+
+.about-crimson-band__text strong {
+    display: block;
+    font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+    font-weight: 800;
+    color: #ffe7a3;
+    margin-bottom: 0.25rem;
+}
+
+.about-crimson-band__text p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.about-crimson-band__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.about-band-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.55rem 1.05rem;
+    border-radius: 0.6rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.14s ease, background-color 0.16s ease;
+}
+
+.about-band-btn--light {
+    background: #ffffff;
+    color: var(--dark-red);
+}
+
+.about-band-btn--light:hover {
+    background: #fff2eb;
+    color: var(--dark-red);
+    transform: translateY(-2px);
+}
+
+.about-band-btn--outline {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.about-band-btn--outline:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   MẢNG NỀN ĐỎ NHẠT / KEM ÔM KHỐI BẢN ĐỒ & FORM CAO BẰNG NHAU
+   ========================================================================== */
+.about-contact-stage {
+    background: #f9efec;
+    border: 1px solid #edd9d4;
+    border-radius: 1.15rem;
+    padding: clamp(0.85rem, 2vw, 1.35rem);
+}
+
+.about-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 1.1rem;
+    align-items: stretch;
+}
+
+.about-card {
+    background: #ffffff;
+    border: 1px solid #eadcd8;
+    border-radius: 0.9rem;
+    padding: clamp(1.1rem, 2.2vw, 1.5rem);
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.2s ease;
+}
+
+.about-card:hover {
+    box-shadow: 0 10px 26px rgba(45, 18, 18, 0.06);
+}
+
+#about-map-card,
+#support-contact {
+    scroll-margin-top: 10.5rem;
+}
+
+.about-card h2 {
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: #1f191a;
+    margin: 0 0 0.25rem;
+}
+
+.about-card__sub {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0 0 0.95rem;
+}
+
+.about-map-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.85rem;
+}
+
+.about-map-card__top .about-card__sub {
+    margin-bottom: 0;
+}
+
+.about-map-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 21rem;
+    border-radius: 0.65rem;
+    overflow: hidden;
+    border: 1px solid #e6ded9;
+    background: #f5f2ef;
+}
+
+.about-map-frame {
+    width: 100%;
+    height: 100%;
+    min-height: 21rem;
+    border: 0;
+    display: block;
+    flex: 1 1 auto;
+}
+
+/* Form liên hệ */
+.about-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    flex: 1 1 auto;
+}
+
+.about-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.about-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+}
+
+.about-field label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #241d1e;
+}
+
+.about-field input,
+.about-field textarea {
+    width: 100%;
+    border: 1.5px solid #d5ccc5;
+    border-radius: 0.55rem;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.about-field input {
+    min-height: 44px;
+}
+
+.about-field textarea {
+    resize: vertical;
+    min-height: 7.5rem;
+    line-height: 1.5;
+}
+
+.about-field input::placeholder,
+.about-field textarea::placeholder {
+    color: #847a78;
+}
+
+.about-field input:focus,
+.about-field textarea:focus {
+    outline: none;
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(201, 33, 39, 0.12);
+}
+
+.about-field input[aria-invalid="true"],
+.about-field textarea[aria-invalid="true"] {
+    border-color: #b91c1c;
+    background: #fffafa;
+}
+
+.about-field-error {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #b91c1c;
+}
+
+.about-form-status {
+    padding: 0.75rem 0.9rem;
+    border-radius: 0.6rem;
+    font-size: 0.88rem;
+    line-height: 1.48;
+    font-weight: 600;
+}
+
+.about-form-status.is-success {
+    background: #e8f5ec;
+    border: 1px solid #b7e1c4;
+    color: #155724;
+}
+
+.about-form-status.is-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.about-form-status a {
+    color: inherit;
+    text-decoration: underline;
+    font-weight: 700;
+}
+
+.about-form-actions {
+    margin-top: auto;
+    padding-top: 0.2rem;
+}
+
+.about-submit-btn {
+    min-width: 10.5rem;
+}
+
+.about-submit-btn:disabled {
+    opacity: 0.68;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   CÂU HỎI THƯỜNG GẶP (ACCORDION)
+   ========================================================================== */
+.about-faq {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 0.95rem;
+    padding: clamp(1.15rem, 2.4vw, 1.65rem);
+    margin-bottom: 0.4rem;
+}
+
+.about-faq__head {
+    margin-bottom: 0.85rem;
+}
+
+.about-faq__head h2 {
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: #1f191a;
+    margin: 0 0 0.2rem;
+}
+
+.about-faq__head p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0;
+}
+
+.about-faq__list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid #ece5e0;
+}
+
+.about-faq__item {
+    border-bottom: 1px solid #ece5e0;
+}
+
+.about-faq__item summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 50px;
+    padding: 0.82rem 0.25rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #221c1d;
+    cursor: pointer;
+}
+
+.about-faq__item summary::-webkit-details-marker {
+    display: none;
+}
+
+.about-faq__item summary::after {
+    content: "+";
+    flex-shrink: 0;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
+    background: #f7f1ec;
+    color: var(--dark-red);
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.about-faq__item[open] summary {
+    color: var(--red);
+}
+
+.about-faq__item[open] summary::after {
+    content: "−";
+    background: #fff0ee;
+    color: var(--red);
+}
+
+.about-faq__item summary:hover {
+    color: var(--red);
+}
+
+.about-faq__answer {
+    padding: 0 0.25rem 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.58;
+    color: #463f41;
+}
+
+.about-faq__answer p {
+    margin: 0;
+}
+
+.about-faq__answer a {
+    color: var(--red);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* Viền focus bàn phím */
+.about-page a:focus-visible,
+.about-page button:focus-visible,
+.about-page summary:focus-visible,
+.about-page input:focus-visible,
+.about-page textarea:focus-visible {
+    outline: 2.5px solid var(--red);
+    outline-offset: 2px;
+}
+
+/* Tablet */
+@media (max-width: 960px) {
+    .about-hero-split {
+        grid-template-columns: 1fr;
+    }
+    .about-hero-split__visual {
+        min-height: 15.2rem;
+    }
+    .about-icon-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile (390px): gọn gàng 1 cột, chồng sách vừa khít khung, không tràn ngang */
+@media (max-width: 720px) {
+    .about-icon-grid {
+        grid-template-columns: 1fr;
+    }
+    .about-main-grid {
+        grid-template-columns: 1fr;
+    }
+    .about-form-card {
+        order: 1;
+    }
+    .about-map-card {
+        order: 2;
+    }
+    .about-map-wrap,
+    .about-map-frame {
+        min-height: 17.5rem;
+    }
+    .about-book-fan {
+        height: 12.8rem;
+    }
+    .about-fan-item img {
+        width: 5.1rem;
+    }
+    .about-fan-item--1 {
+        transform: translateX(-5.8rem) translateY(0.35rem) rotate(-13deg) scale(0.86);
+    }
+    .about-fan-item--2 {
+        transform: translateX(-3.1rem) translateY(0.1rem) rotate(-6.5deg) scale(0.94);
+    }
+    .about-fan-item--4 {
+        transform: translateX(3.1rem) translateY(0.1rem) rotate(6.5deg) scale(0.94);
+    }
+    .about-fan-item--5 {
+        transform: translateX(5.8rem) translateY(0.35rem) rotate(13deg) scale(0.86);
+    }
+    .about-field input,
+    .about-field textarea {
+        font-size: 16px;
+    }
+    .about-submit-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .about-hero-split .is-desktop-only {
+        display: none !important;
+    }
+}
+
+/* Tôn trọng prefers-reduced-motion: tắt mọi chuyển động, chỉ giữ vầng sáng tĩnh & bố cục quạt sách */
+@media (prefers-reduced-motion: reduce) {
+    .about-page *,
+    .about-page *::before,
+    .about-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    .about-reveal-ready [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    .about-fan-slot {
+        transform: none !important;
+    }
+    .about-hero-aura {
+        opacity: 0.72 !important;
+        transform: scale(1) !important;
+    }
+    .about-sparkle {
+        opacity: 0.35 !important;
+        transform: none !important;
+    }
+    .about-mote,
+    .about-fan-item::after,
+    .about-btn-shimmer {
+        display: none !important;
+    }
+    .about-marquee {
+        overflow-x: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+        padding: 0 1rem;
+    }
+    .about-marquee__group[aria-hidden="true"] {
+        display: none;
+    }
+}

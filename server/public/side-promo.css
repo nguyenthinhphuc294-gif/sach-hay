@@ -1,0 +1,436 @@
+/* ==========================================================================
+   FLOATING SIDE PROMO BANNERS (.side-promo-*)
+   - Based on real .wrap max-width = 1248px (half = 624px) in sachhay.css
+   - Default hidden in CSS (opacity: 0, visibility: hidden, pointer-events: none)
+     so initial load over full-bleed hero never flashes, and no-JS stays hidden
+   - Shown via 250ms fade ONLY when >= 1664px AND JS confirms zero overlap (.is-clear)
+   - z-index: 8 (strictly below sticky .site-header z-index: 10 and .sh-chat z-index: 60)
+   - Animates ONLY transform & opacity; pauses animations while hidden or tab inactive
+   ========================================================================== */
+
+:root {
+    --side-promo-header-h: 152px;
+    --side-promo-content-half: 624px; /* Exact half of .wrap 1248px in sachhay.css */
+    --side-promo-inner-gap: clamp(16px, 1.1vw, 26px);
+}
+
+.side-promo {
+    display: none;
+    position: fixed;
+    top: calc(var(--side-promo-header-h, 152px) + 24px);
+    width: clamp(168px, calc((100% - 1248px) / 2 - 38px), 196px);
+    max-width: 200px;
+    max-height: calc(100dvh - var(--side-promo-header-h, 152px) - 116px);
+    z-index: 8; /* Below .site-header (10) and .sh-chat (60) */
+    box-sizing: border-box;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.side-promo *,
+.side-promo *::before,
+.side-promo *::after {
+    box-sizing: border-box;
+}
+
+.side-promo[hidden] {
+    display: none !important;
+}
+
+/* Render layout box only when each side gutter >= 200px (remains hidden until .is-clear) */
+@media (min-width: 1664px) and (min-height: 540px) {
+    .side-promo:not([hidden]) {
+        display: block;
+    }
+}
+
+/* Fade-in only when JS confirms no [data-full-bleed] overlaps the banner's vertical zone */
+.side-promo.is-clear:not([hidden]) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.25s ease, visibility 0s linear 0s;
+}
+
+.side-promo:not(.is-clear) .side-promo-card,
+.side-promo:not(.is-clear) .side-promo-close {
+    pointer-events: none !important;
+}
+
+.side-promo.is-clear:not([hidden]) .side-promo-card,
+.side-promo.is-clear:not([hidden]) .side-promo-close {
+    pointer-events: auto;
+}
+
+.side-promo--left {
+    right: calc(50% + var(--side-promo-content-half) + var(--side-promo-inner-gap));
+}
+
+.side-promo--right {
+    left: calc(50% + var(--side-promo-content-half) + var(--side-promo-inner-gap));
+}
+
+/* Main clickable banner card */
+.side-promo-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0.9rem 0.78rem 0.92rem;
+    border-radius: 1.15rem;
+    background: linear-gradient(180deg, #fffdf9 0%, #fff3ec 56%, #ffe6df 100%);
+    border: 1.5px solid rgba(201, 33, 39, 0.22);
+    box-shadow: 0 12px 28px -12px rgba(153, 27, 27, 0.22);
+    color: #2b1617;
+    text-decoration: none;
+    overflow: hidden;
+    isolation: isolate;
+    pointer-events: none;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.side-promo-card:hover {
+    color: #2b1617;
+}
+
+.side-promo-card:focus-visible {
+    outline: 2.5px solid #c92127;
+    outline-offset: 3px;
+}
+
+/* Warm radial aura behind mascot (pointer-events: none, animates opacity & transform only) */
+.side-promo-aura {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 164px;
+    height: 164px;
+    margin-left: -82px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.34) 0%, rgba(201, 33, 39, 0.14) 48%, rgba(255, 255, 255, 0) 72%);
+    opacity: 0.65;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+/* Close "×" button at top-right corner */
+.side-promo-close {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 6;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(153, 27, 27, 0.18);
+    background: rgba(255, 255, 255, 0.9);
+    color: #7f1d1d;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: none;
+    opacity: 0.78;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.side-promo-close:hover {
+    opacity: 1;
+    background: #ffffff;
+    color: #c92127;
+    transform: scale(1.08);
+}
+
+.side-promo-close:focus-visible {
+    opacity: 1;
+    outline: 2px solid #c92127;
+    outline-offset: 2px;
+}
+
+/* Decorative sparkles & coins (pointer-events: none, subtle cream-gold) */
+.side-promo-sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    color: #f59e0b;
+}
+
+.side-promo-spark,
+.side-promo-coin,
+.side-promo-dot {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.side-promo-spark--1 {
+    top: 18px;
+    left: 14px;
+    opacity: 0.55;
+    animation: side-promo-twinkle 3.4s ease-in-out infinite;
+}
+
+.side-promo-spark--2 {
+    top: 118px;
+    right: 14px;
+    opacity: 0.48;
+    animation: side-promo-twinkle 4.1s ease-in-out -1.6s infinite;
+}
+
+.side-promo-coin--1 {
+    top: 34px;
+    right: 16px;
+    opacity: 0.68;
+    animation: side-promo-drift 4.4s ease-in-out -0.8s infinite;
+}
+
+.side-promo-coin--2 {
+    top: 28px;
+    left: 16px;
+    color: #fbbf24;
+    opacity: 0.62;
+    animation: side-promo-drift 4.6s ease-in-out -2.1s infinite;
+}
+
+.side-promo-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fbbf24;
+}
+
+.side-promo-dot--1 {
+    top: 84px;
+    left: 18px;
+    opacity: 0.45;
+    animation: side-promo-twinkle 3.8s ease-in-out -1.1s infinite;
+}
+
+.side-promo-dot--2 {
+    top: 66px;
+    right: 20px;
+    opacity: 0.4;
+    animation: side-promo-twinkle 3.2s ease-in-out -2.4s infinite;
+}
+
+/* Mascot stage & phase-offset floating motion */
+.side-promo-mascot-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 146px;
+    margin-bottom: 0.35rem;
+    pointer-events: none;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.side-promo-mascot-float {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+}
+
+.side-promo-mascot-float--left {
+    animation: side-promo-float-left 3.6s ease-in-out infinite;
+}
+
+.side-promo-mascot-float--right {
+    animation: side-promo-float-right 3.9s ease-in-out -1.9s infinite;
+}
+
+.side-promo-mascot-svg,
+.side-promo-mascot-img {
+    width: 144px;
+    height: 144px;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Subtle paw wave & tail wag */
+.side-promo-cat-paw {
+    transform-origin: 55px 104px;
+    animation: side-promo-paw-wave 2.6s ease-in-out infinite;
+}
+
+.side-promo-dog-tail {
+    transform-origin: 126px 132px;
+    animation: side-promo-tail-wag 2.2s ease-in-out -0.7s infinite;
+}
+
+/* Promo text & CTA pill */
+.side-promo-copy {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    width: 100%;
+}
+
+.side-promo-headline {
+    display: block;
+    font-size: 0.96rem;
+    font-weight: 800;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+    color: #991b1b;
+}
+
+.side-promo-subline {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #6b4244;
+    margin-bottom: 0.38rem;
+}
+
+.side-promo-cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0.36rem 0.95rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #c92127 0%, #a6191e 100%);
+    color: #fffdf7;
+    font-size: 0.79rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    isolation: isolate;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Compositor-only CTA glow layer */
+.side-promo-cta::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    box-shadow: 0 6px 16px rgba(201, 33, 39, 0.45), 0 0 12px rgba(251, 191, 36, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+}
+
+/* Hover interactions (transform & opacity only) */
+@media (hover: hover) and (pointer: fine) {
+    .side-promo.is-clear .side-promo-card:hover {
+        transform: translate3d(0, -3px, 0);
+    }
+
+    .side-promo.is-clear .side-promo-card:hover .side-promo-aura {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+
+    .side-promo.is-clear .side-promo-card:hover .side-promo-mascot-wrap {
+        transform: translate3d(0, -5px, 0) scale(1.04);
+    }
+
+    .side-promo.is-clear .side-promo-card:hover .side-promo-cta {
+        transform: translate3d(0, -1px, 0) scale(1.03);
+    }
+
+    .side-promo.is-clear .side-promo-card:hover .side-promo-cta::after {
+        opacity: 1;
+    }
+}
+
+/* Keyframes (strictly transform & opacity) */
+@keyframes side-promo-float-left {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(-1.5deg);
+    }
+    50% {
+        transform: translate3d(0, -10px, 0) rotate(1.6deg);
+    }
+}
+
+@keyframes side-promo-float-right {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(1.5deg);
+    }
+    50% {
+        transform: translate3d(0, -10px, 0) rotate(-1.6deg);
+    }
+}
+
+@keyframes side-promo-paw-wave {
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+    50% {
+        transform: rotate(-9deg);
+    }
+}
+
+@keyframes side-promo-tail-wag {
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+    50% {
+        transform: rotate(11deg);
+    }
+}
+
+@keyframes side-promo-twinkle {
+    0%, 100% {
+        opacity: 0.24;
+        transform: scale(0.82);
+    }
+    50% {
+        opacity: 0.76;
+        transform: scale(1.12);
+    }
+}
+
+@keyframes side-promo-drift {
+    0%, 100% {
+        opacity: 0.45;
+        transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+        opacity: 0.78;
+        transform: translate3d(0, -6px, 0) rotate(10deg);
+    }
+}
+
+/* Pause animations whenever banner is hidden (!.is-clear), dismissed ([hidden]), or tab is inactive */
+.side-promo:not(.is-clear) *,
+.side-promo:not(.is-clear) *::before,
+.side-promo:not(.is-clear) *::after,
+.side-promo[hidden] *,
+html.side-promo-tab-hidden .side-promo *,
+html.side-promo-tab-hidden .side-promo *::before,
+html.side-promo-tab-hidden .side-promo *::after {
+    animation-play-state: paused !important;
+}
+
+/* Respect prefers-reduced-motion: static mascots, zero motion */
+@media (prefers-reduced-motion: reduce) {
+    .side-promo,
+    .side-promo *,
+    .side-promo *::before,
+    .side-promo *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
