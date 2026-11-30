@@ -1,11 +1,129 @@
 <!doctype html>
-<html lang="vi" style=""><head>
+<html lang="vi">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#0b0a09">
-
-    <title>Thế giới truyện tranh | Sách Hay</title><script type="module" crossorigin="" src="/pear-scene/assets/truyen-tranh.js?v=2"></script>
+    <title>Thế giới truyện tranh | Sách Hay</title>
+    <script>
+    (function () {
+        var params = new URLSearchParams(window.location.search);
+        if (params.has('embed')) {
+            document.documentElement.classList.add('is-embed');
+        }
+        if (!params.has('hero')) {
+            params.set('hero', 'reveal');
+            var qs = params.toString();
+            window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+        }
+    })();
+    </script>
+    <script type="module" crossorigin="" src="/pear-scene/assets/truyen-tranh.js?v=2"></script>
     <link rel="stylesheet" crossorigin="" href="/pear-scene/assets/index-Bd_JnIbr.css">
-  <style>nav.hdr,nav.rail{display:none!important}</style><style>.sg-svg,.cf-field,.cf-cta{display:none!important}</style></head>
-  <body><div id="root"></div></body></html>
+    <style>
+        nav.hdr, nav.rail { display: none !important; }
+        .sg-svg, .cf-field, .cf-cta { display: none !important; }
+        /* Hide skip/jump CTA buttons in homepage embed mode */
+        html.is-embed .ov .menu,
+        html.is-embed .ov .cta,
+        html.is-embed .ov .apply,
+        html.is-embed #nvm {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script>
+    (function () {
+        var params = new URLSearchParams(window.location.search);
+        if (!params.has('embed')) return;
+
+        // Driven 1:1 by the user's own manual scroll on the parent Sách Hay page (never auto-plays!).
+        var isCoarseOrReduced =
+            window.matchMedia('(pointer: coarse)').matches ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var trackedTargetY = 0;
+        var desiredProgress = 0;
+        var unlockedBoot = false;
+
+        function unlockVideoBootIfNeeded() {
+            if (unlockedBoot) return;
+            var vid = document.querySelector('video.src');
+            if (!vid) return;
+            unlockedBoot = true;
+            try {
+                var p = vid.play();
+                if (p && p.catch) p.catch(function () {});
+            } catch (e) {}
+            setTimeout(function () {
+                if (document.documentElement.style.overflow === 'hidden') {
+                    vid.dispatchEvent(new Event('canplay'));
+                }
+            }, 300);
+        }
+
+        function applyProgress() {
+            unlockVideoBootIfNeeded();
+            var stageEl = document.querySelector('.stage');
+            var maxScroll = stageEl
+                ? Math.max(1, stageEl.offsetHeight - window.innerHeight)
+                : Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            if (maxScroll <= 10) return;
+
+            var targetY = Math.max(0, Math.min(maxScroll, desiredProgress * maxScroll));
+
+            if (isCoarseOrReduced) {
+                window.scrollTo(0, targetY);
+                trackedTargetY = targetY;
+            } else {
+                if (document.documentElement.style.overflow === 'hidden' && targetY > 0) {
+                    var vid = document.querySelector('video.src');
+                    if (vid) vid.dispatchEvent(new Event('canplay'));
+                }
+                if (document.documentElement.style.overflow !== 'hidden') {
+                    var delta = targetY - trackedTargetY;
+                    if (Math.abs(delta) > 0.2) {
+                        var ev = new WheelEvent('wheel', {
+                            deltaY: delta,
+                            deltaMode: 0,
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        window.dispatchEvent(ev);
+                        trackedTargetY = targetY;
+                    }
+                }
+            }
+        }
+
+        window.addEventListener('message', function (e) {
+            if (e.origin !== window.location.origin || !e.data) return;
+            if (e.data.type === 'pear-sync-scroll' && typeof e.data.progress === 'number') {
+                desiredProgress = Math.max(0, Math.min(1, e.data.progress));
+                applyProgress();
+            } else if (e.data.type === 'pear-sync-pointer') {
+                try {
+                    window.dispatchEvent(new PointerEvent('pointermove', {
+                        clientX: Number(e.data.x) || 0,
+                        clientY: Number(e.data.y) || 0,
+                        bubbles: true
+                    }));
+                } catch (err) {}
+            }
+        });
+
+        // Ensure initial boot gate unlocks cleanly once mounted
+        var initCheck = setInterval(function () {
+            unlockVideoBootIfNeeded();
+            if (unlockedBoot) {
+                clearInterval(initCheck);
+                if (desiredProgress > 0) applyProgress();
+            }
+        }, 120);
+    })();
+    </script>
+</body>
+</html>
