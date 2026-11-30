@@ -4,18 +4,30 @@ $money = static fn(mixed $value): string => number_format((int) ($value ?? 0), 0
 $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','processing'=>'Đang chuẩn bị',
     'shipping'=>'Đang giao','completed'=>'Hoàn thành','cancelled'=>'Đã hủy'];
 ?>
+<?php $showIntroSplash = !empty($home); ?>
 <!doctype html>
 <html lang="vi">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Sách Hay — Nhà sách trực tuyến. Khám phá sách văn học, kỹ năng, kinh tế và thiếu nhi.">
+    <link rel="canonical" href="<?= $e($canonicalUrl ?? Http::url('/')) ?>">
+    <meta property="og:url" content="<?= $e($canonicalUrl ?? Http::url('/')) ?>">
+    <meta property="og:site_name" content="Sách Hay">
     <title><?= $e($title) ?> | Sách Hay</title>
-    <link rel="stylesheet" href="/sachhay.css?v=2">
+    <?php if ($showIntroSplash): ?>
+    <script>
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+    </script>
+    <?php endif; ?>
+    <link rel="stylesheet" href="/sachhay.css?v=7">
     <style>
         <?= @file_get_contents(__DIR__ . '/../../server/public/sachhay.css') ?: '' ?>
     </style>
-    <script src="/sachhay.js?v=2" defer></script>
+    <script src="/sachhay.js?v=7" defer></script>
 </head>
 <body<?= ($view === 'admin') ? ' class="admin-app-body"' : '' ?>>
 <?php if ($view === 'admin'): ?>
@@ -149,10 +161,25 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
         </div>
     </div>
 </header>
-<main class="wrap main-content">
+<?php if ($showIntroSplash): ?>
+<section id="sachhay-pear-runway" class="pear-scroll-runway" aria-label="Hoạt ảnh mở đầu Sách Hay" data-full-bleed>
+    <div id="sachhay-pear-sticky" class="pear-scroll-runway__sticky">
+        <iframe
+            id="sachhay-intro-frame"
+            class="pear-scroll-runway__frame"
+            src="/pear-scene/index.html?embed=1&amp;hero=reveal"
+            title="Hoạt ảnh mở đầu Sách Hay"
+            loading="eager"
+            allow="autoplay"
+        ></iframe>
+    </div>
+</section>
+<?php endif; ?>
+<main class="wrap main-content<?= $showIntroSplash ? ' main-after-pear' : '' ?>">
     <?php if ($flash): ?><p class="notice" role="status"><?= $e($flash) ?></p><?php endif; ?>
     <?php require __DIR__ . '/' . $view . '.php'; ?>
 </main>
+<?php if (in_array($view, ['books', 'about'], true)) require __DIR__ . '/side-promo.php'; ?>
 <?php if ($view !== 'admin-login') require __DIR__ . '/chatbox.php'; ?>
 <?php if (in_array($view, ['home','books','flash-sale'], true)) require __DIR__ . '/book-preview.php'; ?>
 <?php require __DIR__ . '/footer.php'; ?>

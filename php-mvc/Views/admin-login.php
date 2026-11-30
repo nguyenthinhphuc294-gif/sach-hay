@@ -11,6 +11,7 @@
 
         <div class="auth-body">
             <form method="post" class="auth-form" data-admin-auth>
+                <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                 <div class="form-group">
                     <label for="admin-username">Tài khoản</label>
                     <input type="text" id="admin-username" name="username" required maxlength="64" autocomplete="username" value="admin" placeholder="Ví dụ: admin">
@@ -19,7 +20,7 @@
                 <div class="form-group">
                     <div class="label-row">
                         <label for="admin-password">Mật khẩu</label>
-                        <a href="javascript:void(0)" onclick="alert('Mật khẩu quản trị mặc định: Admin@123456\nNếu bạn đã đổi mật khẩu, vui lòng kiểm tra lại cấu hình máy chủ.');" class="sub-link">Quên mật khẩu?</a>
+                        <a href="javascript:void(0)" onclick="alert('Để đặt lại mật khẩu quản trị viên, vui lòng chạy tệp set-admin-password.bat trực tiếp trên máy chủ.');" class="sub-link">Quên mật khẩu?</a>
                     </div>
                     <div class="password-wrapper">
                         <input type="password" id="admin-password" name="password" required minlength="6" maxlength="72" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn">

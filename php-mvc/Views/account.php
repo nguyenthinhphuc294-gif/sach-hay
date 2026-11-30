@@ -191,7 +191,6 @@
             switchAuthTab('login');
         }
     });
-    });
     </script>
 
 <?php else: ?>

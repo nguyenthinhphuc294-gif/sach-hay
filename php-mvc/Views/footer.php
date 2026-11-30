@@ -13,7 +13,7 @@ $footerCategories = [
     'Văn Phòng Phẩm'=>'Văn Phòng Phẩm & Bút Ký',
 ];
 ?>
-<footer class="site-footer">
+<footer class="site-footer" data-full-bleed>
     <div class="footer-services"><div class="wrap service-grid">
         <?php foreach ($services as [$icon,$heading,$copy]): ?>
             <div class="service-item">

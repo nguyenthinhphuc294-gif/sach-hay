@@ -37,16 +37,104 @@ $shortcuts = [
         <a href="<?= $e($browseUrl(['category'=>'Văn Phòng Phẩm'])) ?>"><img src="/media/hero-stationery.jpg" alt=""><span><small>Góc học tập</small>Văn phòng phẩm</span></a>
     </div>
 </section>
-<nav class="quick-categories panel" aria-label="Danh mục nhanh">
-    <?php foreach ($shortcuts as [$key, $label, $params, $color]): ?>
-        <a href="<?= $e($browseUrl($params)) ?>" class="cat-card-item">
-            <span class="category-icon cat-<?= $e($key) ?> <?= $e($color) ?>">
-                <?php $catKey = $key; require __DIR__ . '/category-art.php'; ?>
-            </span>
-            <span class="category-title"><?= $e($label) ?></span>
+<?php
+$catBentoCountMap = [];
+foreach ($this->catalog->categoryCounts() as $catCountRow) {
+    $catBentoCountMap[(string) $catCountRow['name']] = (int) $catCountRow['count'];
+}
+$catBentoMeta = [
+    'van-hoc' => ['featured' => false, 'unit' => 'đầu sách', 'desc' => 'Tiểu thuyết & tác phẩm kinh điển'],
+    'kinh-te' => ['featured' => true, 'badge' => 'Nổi bật', 'unit' => 'đầu sách', 'desc' => 'Quản trị, tài chính & đầu tư giá trị'],
+    'ky-nang-song' => ['featured' => false, 'unit' => 'đầu sách', 'desc' => 'Tâm lý & phát triển bản thân'],
+    'truyen-tranh' => ['featured' => true, 'badge' => 'Xu hướng', 'unit' => 'đầu sách', 'desc' => 'Manga Nhật Bản & Light Novel bản quyền'],
+    'thieu-nhi' => ['featured' => false, 'unit' => 'đầu sách', 'desc' => 'Cổ tích & tri thức trực quan'],
+    'giao-khoa' => ['featured' => false, 'unit' => 'đầu sách', 'desc' => 'Bộ sách chuẩn chương trình mới'],
+    'ngoai-van' => ['featured' => false, 'unit' => 'đầu sách', 'desc' => 'Ấn bản tiếng Anh nguyên gốc'],
+    'van-phong-pham' => ['featured' => false, 'unit' => 'sản phẩm', 'desc' => 'Bút viết, sổ tay & máy tính'],
+];
+$catBentoPublicDir = __DIR__ . '/../../server/public';
+?>
+<section class="cat-bento-section" aria-labelledby="cat-bento-heading" data-cat-bento>
+    <div class="cat-bento-header">
+        <div class="cat-bento-heading-group">
+            <h2 id="cat-bento-heading" class="cat-bento-title">Khám phá theo thể loại</h2>
+            <p class="cat-bento-subtitle">Tuyển chọn những tựa sách bán chạy và góc học tập được yêu thích tại Sách Hay</p>
+        </div>
+        <a href="/books" class="cat-bento-viewall">
+            <span>Xem tất cả sách</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+            </svg>
         </a>
-    <?php endforeach; ?>
-</nav>
+    </div>
+
+    <div class="cat-bento-grid">
+        <?php foreach ($shortcuts as $catIdx => [$key, $label, $params, $color]):
+            $catDbName = (string) ($params['category'] ?? '');
+            $catMeta = $catBentoMeta[$key] ?? ['featured' => false, 'unit' => 'đầu sách', 'desc' => ''];
+            $isFeatured = !empty($catMeta['featured']);
+            $catCountVal = $catBentoCountMap[$catDbName] ?? 0;
+
+            $popularItems = $this->catalog->browse('', $catDbName, 'popular')['books'];
+            $localCovers = [];
+            foreach ($popularItems as $popBook) {
+                $relCover = '/covers/categories/' . $popBook['id'] . '.webp';
+                if (is_file($catBentoPublicDir . $relCover)) {
+                    $localCovers[] = $relCover;
+                    if (count($localCovers) === 3) {
+                        break;
+                    }
+                }
+            }
+            $coverCenter = $localCovers[0] ?? '';
+            $coverLeft = $localCovers[1] ?? $coverCenter;
+            $coverRight = $localCovers[2] ?? $coverCenter;
+        ?>
+            <a href="<?= $e($browseUrl($params)) ?>"
+               class="cat-bento-card cat-bento-theme--<?= $e($key) ?> cat-bento-card--<?= $e($key) ?><?= $isFeatured ? ' cat-bento-card--featured' : '' ?>"
+               style="--cat-idx: <?= (int) $catIdx ?>;">
+                <span class="cat-bento-sheen" aria-hidden="true"></span>
+
+                <span class="cat-bento-fan" aria-hidden="true">
+                    <?php if ($coverLeft !== ''): ?>
+                        <span class="cat-bento-book cat-bento-book--left">
+                            <img src="<?= $e($coverLeft) ?>" alt="" width="120" height="168" loading="lazy" decoding="async">
+                        </span>
+                    <?php endif; ?>
+                    <?php if ($coverRight !== ''): ?>
+                        <span class="cat-bento-book cat-bento-book--right">
+                            <img src="<?= $e($coverRight) ?>" alt="" width="120" height="168" loading="lazy" decoding="async">
+                        </span>
+                    <?php endif; ?>
+                    <?php if ($coverCenter !== ''): ?>
+                        <span class="cat-bento-book cat-bento-book--center">
+                            <img src="<?= $e($coverCenter) ?>" alt="" width="120" height="168" loading="lazy" decoding="async">
+                        </span>
+                    <?php endif; ?>
+                </span>
+
+                <span class="cat-bento-body">
+                    <span class="cat-bento-copy">
+                        <?php if ($isFeatured && !empty($catMeta['badge'])): ?>
+                            <span class="cat-bento-badge"><?= $e($catMeta['badge']) ?></span>
+                        <?php endif; ?>
+                        <span class="cat-bento-name"><?= $e($label) ?></span>
+                        <?php if ($isFeatured && !empty($catMeta['desc'])): ?>
+                            <span class="cat-bento-desc"><?= $e($catMeta['desc']) ?></span>
+                        <?php endif; ?>
+                        <span class="cat-bento-count"><?= number_format($catCountVal, 0, ',', '.') ?> <?= $e($catMeta['unit']) ?></span>
+                    </span>
+
+                    <span class="cat-bento-arrow" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+                        </svg>
+                    </span>
+                </span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</section>
 <?php foreach ($homeShelves as $shelf): ?>
     <?php if ($shelf['style'] === 'sale'): ?>
         <?php require __DIR__ . '/flash-sale.php'; continue; ?>
