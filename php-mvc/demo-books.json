@@ -101,7 +101,7 @@
         "price": 68000,
         "stock": 37,
         "soldCount": 1917,
-        "coverImage": "http://icheckcdn.net/images/original/-TheHulk/7a69fccd95/1553762058_46ef85c0513411e9b9977d4f6e281f42_3a0c7c.jpg"
+        "coverImage": "https://icheckcdn.net/images/original/-TheHulk/7a69fccd95/1553762058_46ef85c0513411e9b9977d4f6e281f42_3a0c7c.jpg"
     },
     {
         "id": "book-14",
@@ -221,7 +221,7 @@
         "price": 145000,
         "stock": 61,
         "soldCount": 3789,
-        "coverImage": "http://tidosa.com.au/cdn/shop/files/chuong-nguyen-hon-ai.jpg?v=1711413230"
+        "coverImage": "https://tidosa.com.au/cdn/shop/files/chuong-nguyen-hon-ai.jpg?v=1711413230"
     },
     {
         "id": "book-29",
@@ -2629,7 +2629,7 @@
         "price": 195000,
         "stock": 75,
         "soldCount": 4347,
-        "coverImage": "http://ceohue.vn/wp-content/uploads/2023/01/nghe-thuat-dau-tu-dhandho-2_master.jpg"
+        "coverImage": "https://ceohue.vn/wp-content/uploads/2023/01/nghe-thuat-dau-tu-dhandho-2_master.jpg"
     },
     {
         "id": "book-330",
@@ -2869,7 +2869,7 @@
         "price": 155000,
         "stock": 74,
         "soldCount": 3149,
-        "coverImage": "http://cantholib.org.vn/uploads/news/gts/thang10/de-khong-bi-bo-lai-phia-sau.jpg"
+        "coverImage": "https://cantholib.org.vn/uploads/news/gts/thang10/de-khong-bi-bo-lai-phia-sau.jpg"
     },
     {
         "id": "book-360",
