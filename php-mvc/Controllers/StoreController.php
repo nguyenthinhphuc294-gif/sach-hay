@@ -18,6 +18,7 @@ final class StoreController
             exit;
         }
         if ($admin && (($method === 'POST' && $id === null) || ($id !== null && in_array($method, ['PATCH','DELETE'], true)))) {
+            Http::enforceAdminEdgeProtection(true);
             if (($_SERVER['HTTP_X_SACHHAY_REQUEST'] ?? '') !== '1')
                 throw new ApiError(403, 'INVALID_REQUEST', 'Yêu cầu không hợp lệ.');
             if (!Accounts::adminAuthorized()) throw new ApiError(401, 'ADMIN_REQUIRED', 'Vui lòng đăng nhập lại trang quản trị.');
@@ -74,6 +75,33 @@ final class StoreController
         $this->db->run('INSERT INTO contacts VALUES(?,?,?,?,?)', [$id, Http::text($data['name'] ?? null, 100, 2),
             Http::email($data['email'] ?? null), Http::text($data['message'] ?? null, 2000, 10), gmdate(DATE_ATOM)]);
         Http::json(['reference'=>$id], 201);
+    }
+
+    public function booksSuggest(): never
+    {
+        $q = isset($_GET['q']) && is_string($_GET['q'])
+            ? mb_substr(trim($_GET['q']), 0, 100, 'UTF-8')
+            : '';
+        if ($q === '') {
+            Http::json([]);
+        }
+        $limit = isset($_GET['limit']) && is_numeric($_GET['limit'])
+            ? max(1, min(12, (int) $_GET['limit']))
+            : 8;
+        $bot = new BookChatbot($this->db);
+        Http::json(BookChatbot::suggest($bot->getIndexedBooks(), $q, $limit));
+    }
+
+    public function aiChat(): never
+    {
+        if (($_SERVER['HTTP_X_SACHHAY_REQUEST'] ?? '') !== '1') {
+            throw new ApiError(403, 'INVALID_REQUEST', 'Yêu cầu không hợp lệ.');
+        }
+        Http::verifySameOriginIfPresent();
+        (new Accounts($this->db))->limit('ai-chat', 60, 15);
+        $payload = Http::decode(Http::raw(20480));
+        $bot = new BookChatbot($this->db);
+        Http::json($bot->chat($payload));
     }
 
     public function bookbot(): never

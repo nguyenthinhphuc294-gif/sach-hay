@@ -22,6 +22,9 @@ final class PageController
             return;
         }
         $path = rtrim($path, '/') ?: '/';
+        if ($path === '/admin') {
+            Http::enforceAdminEdgeProtection(false);
+        }
         $this->admin = Accounts::adminAuthorized();
         Accounts::checkoutSession();
         if (($_SESSION['expires'] ?? 0) <= time()) {
@@ -235,7 +238,20 @@ final class PageController
                 }
                 if ($action === 'add') {
                     $referer = $_SERVER['HTTP_REFERER'] ?? '';
-                    $target = ($referer !== '' && !str_contains($referer, '/cart')) ? $referer : '/books';
+                    $target = '/books';
+                    if ($referer !== '') {
+                        $refHost = (string) (parse_url($referer, PHP_URL_HOST) ?? '');
+                        $refPort = parse_url($referer, PHP_URL_PORT);
+                        $refAuthority = $refPort ? ($refHost . ':' . $refPort) : $refHost;
+                        $reqHost = Http::requestHost();
+                        if ($refHost === '' || ($reqHost !== '' && strcasecmp($refAuthority, $reqHost) === 0)) {
+                            $refPath = (string) (parse_url($referer, PHP_URL_PATH) ?: '/');
+                            $refQuery = (string) (parse_url($referer, PHP_URL_QUERY) ?? '');
+                            if (str_starts_with($refPath, '/') && !str_starts_with($refPath, '//') && !str_contains($refPath, '/cart')) {
+                                $target = $refPath . ($refQuery !== '' ? ('?' . $refQuery) : '');
+                            }
+                        }
+                    }
                     $this->redirect($target, 'Đã thêm vào giỏ hàng.');
                 }
                 $this->redirect('/cart');
@@ -457,6 +473,8 @@ final class PageController
         $email = $_SESSION['customer_email'] ?? '';
         $flash = $_SESSION['flash'] ?? '';
         $isAdmin = $this->admin;
+        $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $canonicalUrl = Http::url($reqPath);
         unset($_SESSION['flash']);
         extract($data, EXTR_SKIP);
         require __DIR__ . '/../Views/layout.php';
