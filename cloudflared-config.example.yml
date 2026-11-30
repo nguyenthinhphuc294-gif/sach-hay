@@ -1,0 +1,22 @@
+# =============================================================================
+# FILE CẤU HÌNH MẪU CLOUDFLARED NAMED TUNNEL (CHẾ ĐỘ TÊN MIỀN CỐ ĐỊNH)
+# =============================================================================
+# HƯỚNG DẪN SỬ DỤNG:
+# 1. Sao chép file này thành "cloudflared-config.yml" (đã có trong .gitignore,
+#    không bị đưa lên Git) hoặc đặt tại C:\Users\<TEN_USER_WINDOWS>\.cloudflared\config.yml
+# 2. Thay <TUNNEL_ID>, <TEN_USER_WINDOWS> và <TEN_MIEN_CUA_BAN> bằng thông tin thật của bạn.
+# 3. KHÔNG chia sẻ file credentials-file (.json) cho bất kỳ ai.
+
+tunnel: <TUNNEL_ID>
+credentials-file: C:\Users\<TEN_USER_WINDOWS>\.cloudflared\<TUNNEL_ID>.json
+
+ingress:
+  # Trỏ tên miền chính (hoặc subdomain như sachhay.<TEN_MIEN_CUA_BAN>) về server cục bộ
+  - hostname: sachhay.<TEN_MIEN_CUA_BAN>
+    service: http://127.0.0.1:8787
+    originRequest:
+      connectTimeout: 10s
+      noTLSVerify: true
+
+  # Quy tắc bắt buộc cuối cùng: trả 404 cho mọi hostname lạ không khớp
+  - service: http_status:404

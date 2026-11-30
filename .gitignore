@@ -13,3 +13,5 @@ php-mvc/.sachhay-admin.hash*
 
 .php-runtime/
 .php-*/
+cloudflared-config.yml
+.online-state/
