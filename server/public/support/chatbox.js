@@ -1,91 +1,661 @@
 (() => {
   const root = document.querySelector('.sh-chat');
   if (!root) return;
-  const find = selector => root.querySelector(selector);
-  const panel = find('#sh-chat-panel'), launch = find('.sh-chat-launch');
-  const log = find('[data-log]'), input = find('input'), status = find('[role=status]');
-  const topics = find('.sh-chat-topics'), scroll = find('.sh-chat-scroll');
-  const key = 'sachhay.support.v1';
-  const greeting = 'Xin chào! 📚 Chào mừng bạn đến với nhà sách. Chúng tôi có thể giúp gì cho bạn hôm nay?';
-  let history = [], choosingBook = false, pending = false;
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(key));
-    if (Array.isArray(saved)) history = saved.filter(m => m && typeof m.text === 'string' && Number.isFinite(m.at)).slice(-60);
-  } catch {}
-  function draw(m) {
+
+  const find = sel => root.querySelector(sel);
+  const panel = find('#sh-chat-panel');
+  const launch = find('.sh-chat-launch');
+  const log = find('[data-log]');
+  const quickBox = find('[data-quick]');
+  const scrollArea = find('.sh-chat-scroll');
+  const statusEl = find('.sh-chat-status');
+  const statusTextEl = find('[data-status-text]');
+  const composeForm = find('.sh-chat-compose');
+  const chatInput = find('#sh-chat-input');
+  const sendBtn = composeForm.querySelector('button[type="submit"]');
+
+  const searchInput = find('#sh-book-search');
+  const searchClearBtn = find('[data-clear-search]');
+  const suggestDropdown = find('#sh-suggest-dropdown');
+  const suggestList = find('#sh-suggest-list');
+
+  const STORAGE_KEY = 'sachhay.ai_chat.v2';
+  const GREETING =
+    'Xin chào! 📚 Mình là trợ lý tư vấn của Sách Hay. Bạn có thể gõ vài chữ cái ở ô tìm nhanh phía trên hoặc nhắn nhu cầu đọc sách bên dưới để mình chọn những cuốn có thật trong kho cho bạn nhé!';
+  const FALLBACK_COVER =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="110" viewBox="0 0 80 110"><rect width="80" height="110" rx="6" fill="#f3e8e6"/><path d="M22 28h36v54H22z" fill="#d9bdb8"/><path d="M28 40h24v4H28zm0 10h18v4H28z" fill="#9f1219"/></svg>'
+    );
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let history = [];
+  let pendingChat = false;
+
+  // Chuẩn hóa không dấu phía trình duyệt để tô đậm (highlight) phần khớp trong tên sách an toàn
+  function normalizeChar(ch) {
+    return ch
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+  }
+
+  function normalizeText(s = '') {
+    return String(s)
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function safeBookUrl(url) {
+    if (typeof url !== 'string') return '/books';
+    return /^\/books\/[a-zA-Z0-9_-]+$/.test(url) ? url : '/books';
+  }
+
+  function formatVnd(price, formatted) {
+    if (typeof formatted === 'string' && formatted.trim()) return formatted;
+    return Number(price || 0).toLocaleString('vi-VN') + ' ₫';
+  }
+
+  // Tạo DOM cho tên sách có <mark> tô đậm từ khóa khớp (kể cả khi khách gõ không dấu), dùng textContent chống XSS 100%
+  function buildHighlightedTitle(title, rawQuery) {
+    const frag = document.createDocumentFragment();
+    const text = String(title || '');
+    const tokens = normalizeText(rawQuery)
+      .split(' ')
+      .filter(Boolean);
+
+    if (!tokens.length || !text) {
+      frag.append(document.createTextNode(text));
+      return frag;
+    }
+
+    const chars = Array.from(text);
+    let normFull = '';
+    const normPosToCharIdx = [];
+    chars.forEach((ch, idx) => {
+      const n = normalizeChar(ch);
+      for (let k = 0; k < n.length; k++) {
+        normFull += n[k];
+        normPosToCharIdx.push(idx);
+      }
+    });
+
+    const hit = new Array(chars.length).fill(false);
+    for (const tk of tokens) {
+      let from = 0;
+      while (from <= normFull.length - tk.length) {
+        const pos = normFull.indexOf(tk, from);
+        if (pos === -1) break;
+        for (let p = pos; p < pos + tk.length; p++) {
+          const cIdx = normPosToCharIdx[p];
+          if (cIdx !== undefined) hit[cIdx] = true;
+        }
+        from = pos + tk.length;
+      }
+    }
+
+    let i = 0;
+    while (i < chars.length) {
+      const isMarked = hit[i];
+      let j = i + 1;
+      while (j < chars.length && hit[j] === isMarked) j++;
+      const slice = chars.slice(i, j).join('');
+      if (isMarked) {
+        const mark = document.createElement('mark');
+        mark.textContent = slice;
+        frag.append(mark);
+      } else {
+        frag.append(document.createTextNode(slice));
+      }
+      i = j;
+    }
+    return frag;
+  }
+
+  // Tạo thẻ sách gợi ý trong khung chat (ảnh, tên, tác giả, giá, nút "Xem sách")
+  function createBookCardElement(book) {
+    const card = document.createElement('a');
+    card.className = 'sh-book-card';
+    card.href = safeBookUrl(book.url);
+
+    const img = document.createElement('img');
+    img.className = 'sh-book-card__img';
+    img.src = book.image || FALLBACK_COVER;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.addEventListener('error', () => {
+      img.src = FALLBACK_COVER;
+    }, { once: true });
+
+    const body = document.createElement('div');
+    body.className = 'sh-book-card__body';
+
+    const titleEl = document.createElement('strong');
+    titleEl.className = 'sh-book-card__title';
+    titleEl.textContent = String(book.title || '');
+
+    const authorEl = document.createElement('span');
+    authorEl.className = 'sh-book-card__author';
+    authorEl.textContent = [book.author, book.category].filter(Boolean).join(' · ');
+
+    const foot = document.createElement('div');
+    foot.className = 'sh-book-card__foot';
+
+    const priceEl = document.createElement('span');
+    priceEl.className = 'sh-book-card__price';
+    priceEl.textContent = formatVnd(book.price, book.priceFormatted);
+
+    const ctaEl = document.createElement('span');
+    ctaEl.className = 'sh-book-card__cta';
+    ctaEl.textContent = 'Xem sách →';
+
+    foot.append(priceEl, ctaEl);
+    body.append(titleEl, authorEl, foot);
+    card.append(img, body);
+    return card;
+  }
+
+  function saveHistory() {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-30)));
+    } catch {}
+  }
+
+  function renderMessage(m, animate = false) {
     const bubble = document.createElement('div');
     bubble.className = 'sh-chat-msg';
     bubble.dataset.side = m.side;
-    bubble.append(document.createTextNode(m.text));
-    for (const [label,path] of m.links || []) {
-      if (!/^\/(?!\/)/.test(path) || path.includes('\\')) continue;
-      const a = document.createElement('a');
-      a.textContent = label; a.href = path; bubble.append(a);
+
+    const textNodeWrap = document.createElement('div');
+    textNodeWrap.className = 'sh-chat-msg__text';
+    bubble.append(textNodeWrap);
+
+    const booksContainer = Array.isArray(m.books) && m.books.length > 0
+      ? document.createElement('div')
+      : null;
+    if (booksContainer) {
+      booksContainer.className = 'sh-chat-books';
+      booksContainer.hidden = animate && !prefersReducedMotion;
+      for (const b of m.books) {
+        booksContainer.append(createBookCardElement(b));
+      }
+      bubble.append(booksContainer);
     }
-    const time = document.createElement('time');
-    const date = new Date(m.at);
-    time.dateTime = date.toISOString();
-    time.textContent = (m.side === 'user' ? 'Bạn' : 'Trợ lý tự động') + ' · ' + date.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
-    bubble.append(time); log.append(bubble);
+
+    const timeEl = document.createElement('time');
+    const date = new Date(m.at || Date.now());
+    timeEl.dateTime = date.toISOString();
+    timeEl.textContent =
+      (m.side === 'user' ? 'Bạn' : 'Trợ lý Sách Hay') +
+      ' · ' +
+      date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    bubble.append(timeEl);
+
+    log.append(bubble);
+
+    const fullText = String(m.text || '');
+    if (animate && m.side === 'bot' && !prefersReducedMotion && fullText.length > 0) {
+      const words = fullText.split(/(\s+)/);
+      let idx = 0;
+      const step = Math.max(2, Math.ceil(words.length / 28));
+      const tick = () => {
+        idx = Math.min(words.length, idx + step);
+        textNodeWrap.textContent = words.slice(0, idx).join('');
+        scrollArea.scrollTop = scrollArea.scrollHeight;
+        if (idx < words.length) {
+          setTimeout(tick, 18);
+        } else if (booksContainer) {
+          booksContainer.hidden = false;
+          scrollArea.scrollTop = scrollArea.scrollHeight;
+        }
+      };
+      tick();
+    } else {
+      textNodeWrap.textContent = fullText;
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+    }
   }
-  history.forEach(draw);
-  function add(side,text,links = []) {
-    const message = {side,text,links,at:Date.now()};
-    history.push(message); history = history.slice(-60);
-    try { sessionStorage.setItem(key,JSON.stringify(history)); } catch {}
-    draw(message); scroll.scrollTop = scroll.scrollHeight;
+
+  function addMessage(side, text, books = [], animate = false) {
+    const msg = { side, text: String(text || ''), books: Array.isArray(books) ? books : [], at: Date.now() };
+    history.push(msg);
+    history = history.slice(-30);
+    saveHistory();
+    renderMessage(msg, animate);
   }
-  function toggle(open) {
+
+  // Khôi phục lịch sử trong phiên
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+    if (Array.isArray(saved)) {
+      history = saved
+        .filter(m => m && (m.side === 'user' || m.side === 'bot') && typeof m.text === 'string')
+        .slice(-30);
+    }
+  } catch {}
+  history.forEach(m => renderMessage(m, false));
+
+  function openClosePanel(open) {
     panel.hidden = !open;
-    launch.setAttribute('aria-expanded',String(open));
+    launch.setAttribute('aria-expanded', String(open));
     if (open) {
-      if (!history.length) add('bot',greeting);
-      input.focus(); scroll.scrollTop = scroll.scrollHeight;
-    } else launch.focus();
-  }
-  launch.onclick = () => toggle(true);
-  find('[data-close]').onclick = find('[data-hide]').onclick = () => toggle(false);
-  root.addEventListener('keydown',e => { if(e.key === 'Escape' && !panel.hidden) toggle(false); });
-  const faq = {
-    staff: ['Bạn có thể gửi lời nhắn cho nhân viên qua biểu mẫu liên hệ. Nhà sách sẽ phản hồi qua email.',[['Gửi lời nhắn cho nhà sách','/about#support-contact']]],
-    orders: ['Mở mục đơn hàng để xem các đơn gắn với tài khoản hoặc phiên mua hàng của bạn.',[['Xem đơn hàng của tôi','/orders']]],
-    ship: ['Nhà sách giao hàng toàn quốc. Đơn từ 250.000 ₫ được miễn phí vận chuyển. Bạn có thể kiểm tra phí áp dụng trong giỏ hàng.',[['Xem giỏ hàng','/cart']]],
-    sale: ['Khám phá các đầu sách đang giảm giá trong danh mục của nhà sách.',[['Xem sách khuyến mãi','/books?sort=sale']]],
-    faq: ['Bạn có thể hỏi về phí giao hàng, cách theo dõi đơn, ưu đãi hoặc nhập tên sách để tìm trong kho. Sách lỗi in ấn được hỗ trợ đổi trả trong 7 ngày.',[['Liên hệ đổi trả','/about#support-contact']]],
-    books: ['Bạn muốn tìm cuốn nào? Nhập tên sách hoặc một phần tên, ví dụ “Conan”.', [['Khám phá danh mục','/books']]]
-  };
-  const normalize = text => text.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
-  function intent(text) {
-    const q = normalize(text);
-    for (const [id,pattern] of Object.entries({orders:/don hang|tra cuu don/,ship:/giao hang|van chuyen|ship/,staff:/nhan vien|lien he/,sale:/khuyen mai|uu dai|giam gia/,faq:/doi tra|thuong gap|^chao|^xin chao/,books:/^tu van( chon)? sach$/})) if(pattern.test(q)) return id;
-    return null;
-  }
-  async function answer(text,topic) {
-    if (topic) {
-      choosingBook = topic === 'books';
-      return faq[topic];
+      if (history.length === 0) {
+        addMessage('bot', GREETING, [], false);
+      }
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+      setTimeout(() => chatInput.focus(), 40);
+    } else {
+      closeChatSuggest();
+      launch.focus();
     }
-    const q = text.replace(/^(tìm sách|tìm truyện|tìm|sách|truyện)\s+/iu,'').trim();
-    const link = [['Tìm trong danh mục','/books?q='+encodeURIComponent(q)]];
-    if (!choosingBook && !/sách|truyện|tìm/i.test(text)) return ['Mình là trợ lý tự động. Bạn hãy chọn một chủ đề bên dưới để mình hỗ trợ đúng việc.',[]];
-    try {
-      const res = await fetch('/api/bookbot',{method:'POST',headers:{'Content-Type':'application/json','X-SachHay-Request':'1'},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(7000)});
-      if(!res.ok) throw new Error();
-      const books = (await res.json()).offers.filter(b => b.available && normalize(b.title).includes(normalize(q))).slice(0,3);
-      if(books.length) return ['Mình tìm được những cuốn đang còn hàng sau:',books.map(b => [b.title+' · '+Number(b.price).toLocaleString('vi-VN')+' ₫','/books/'+encodeURIComponent(b.id)])];
-      return ['Mình chưa tìm thấy tên sách phù hợp. Bạn thử một từ khóa ngắn hơn nhé.',link];
-    } catch {return ['Hiện mình chưa đọc được danh mục. Bạn có thể tìm trực tiếp tại đây.',link];}
   }
-  async function send(text,topic) {
-    if(!text || pending) return;
-    pending = true; input.value = ''; topics.inert = true; find('[type=submit]').disabled = true;
-    add('user',text);
-    status.textContent = 'Trợ lý tự động đang soạn trả lời…';
+
+  launch.addEventListener('click', () => openClosePanel(true));
+  find('[data-close]').addEventListener('click', () => openClosePanel(false));
+  find('[data-hide]').addEventListener('click', () => openClosePanel(false));
+
+  // Nút xóa cuộc trò chuyện
+  find('[data-clear]').addEventListener('click', () => {
+    history = [];
     try {
-      const [reply] = await Promise.all([answer(text,topic || intent(text)),new Promise(r=>setTimeout(r,300))]);
-      add('bot',...reply);
-    } finally {status.textContent = '';pending = false;topics.inert = false;find('[type=submit]').disabled = false;}
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {}
+    log.textContent = '';
+    if (quickBox) quickBox.hidden = false;
+    addMessage('bot', GREETING, [], false);
+    chatInput.focus();
+  });
+
+  // =========================================================================
+  // BƯỚC 3: Bộ gợi ý sách tức thì (dùng cho cả ô trong Chatbox & ô Header)
+  // =========================================================================
+  function createAutocompleteController({ inputEl, dropdownEl, listEl, clearBtnEl, onAskAi }) {
+    let debounceTimer = null;
+    let abortCtrl = null;
+    let currentItems = [];
+    let activeIndex = -1;
+
+    function closeDropdown() {
+      dropdownEl.hidden = true;
+      inputEl.setAttribute('aria-expanded', 'false');
+      activeIndex = -1;
+    }
+
+    function openDropdown() {
+      dropdownEl.hidden = false;
+      inputEl.setAttribute('aria-expanded', 'true');
+    }
+
+    function updateActiveItem(nextIdx) {
+      const links = Array.from(listEl.querySelectorAll('.sh-suggest-item'));
+      if (!links.length) {
+        activeIndex = -1;
+        return;
+      }
+      activeIndex = ((nextIdx % links.length) + links.length) % links.length;
+      links.forEach((el, idx) => {
+        const active = idx === activeIndex;
+        el.classList.toggle('is-active', active);
+        el.setAttribute('aria-selected', String(active));
+        if (active) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function renderLoading() {
+      listEl.textContent = '';
+      const state = document.createElement('div');
+      state.className = 'sh-suggest-state';
+      state.textContent = 'Đang tìm...';
+      listEl.append(state);
+      openDropdown();
+    }
+
+    function renderError() {
+      listEl.textContent = '';
+      const state = document.createElement('div');
+      state.className = 'sh-suggest-state';
+      state.textContent = 'Tạm thời chưa tải được gợi ý. Bạn thử gõ lại nhé.';
+      listEl.append(state);
+      openDropdown();
+    }
+
+    function renderResults(items, rawQuery) {
+      currentItems = Array.isArray(items) ? items : [];
+      activeIndex = -1;
+      listEl.textContent = '';
+
+      if (!currentItems.length) {
+        const state = document.createElement('div');
+        state.className = 'sh-suggest-state';
+        const msg = document.createElement('div');
+        msg.textContent = 'Không thấy sách này, bạn thử hỏi trợ lý AI nhé';
+        state.append(msg);
+
+        if (typeof onAskAi === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sh-suggest-ask-ai';
+          btn.textContent = '✨ Hỏi trợ lý AI ngay';
+          btn.addEventListener('click', () => {
+            const q = inputEl.value.trim();
+            closeDropdown();
+            onAskAi(q);
+          });
+          state.append(btn);
+        }
+        listEl.append(state);
+        openDropdown();
+        return;
+      }
+
+      currentItems.forEach((book, idx) => {
+        const link = document.createElement('a');
+        link.className = 'sh-suggest-item';
+        link.href = safeBookUrl(book.url);
+        link.setAttribute('role', 'option');
+        link.setAttribute('aria-selected', 'false');
+        link.dataset.idx = String(idx);
+
+        const thumb = document.createElement('img');
+        thumb.className = 'sh-suggest-thumb';
+        thumb.src = book.image || FALLBACK_COVER;
+        thumb.alt = '';
+        thumb.loading = 'lazy';
+        thumb.addEventListener('error', () => {
+          thumb.src = FALLBACK_COVER;
+        }, { once: true });
+
+        const meta = document.createElement('div');
+        meta.className = 'sh-suggest-meta';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'sh-suggest-title';
+        titleEl.append(buildHighlightedTitle(book.title, rawQuery));
+
+        const subEl = document.createElement('div');
+        subEl.className = 'sh-suggest-sub';
+        subEl.textContent = [book.author, book.category].filter(Boolean).join(' · ');
+
+        meta.append(titleEl, subEl);
+
+        const priceCol = document.createElement('div');
+        priceCol.className = 'sh-suggest-price-col';
+
+        const priceEl = document.createElement('span');
+        priceEl.className = 'sh-suggest-price';
+        priceEl.textContent = formatVnd(book.price, book.priceFormatted);
+        priceCol.append(priceEl);
+
+        if (book.inStock === false) {
+          const outBadge = document.createElement('span');
+          outBadge.className = 'sh-suggest-stock';
+          outBadge.textContent = 'Tạm hết';
+          priceCol.append(outBadge);
+        }
+
+        link.append(thumb, meta, priceCol);
+        listEl.append(link);
+      });
+
+      openDropdown();
+    }
+
+    inputEl.addEventListener('input', () => {
+      const raw = inputEl.value;
+      if (clearBtnEl) clearBtnEl.hidden = raw.length === 0;
+
+      clearTimeout(debounceTimer);
+      const q = raw.trim();
+      if (!q) {
+        if (abortCtrl) abortCtrl.abort();
+        currentItems = [];
+        closeDropdown();
+        return;
+      }
+
+      renderLoading();
+      debounceTimer = setTimeout(async () => {
+        if (abortCtrl) abortCtrl.abort();
+        abortCtrl = new AbortController();
+        try {
+          const res = await fetch('/api/books/suggest?q=' + encodeURIComponent(q), {
+            signal: abortCtrl.signal,
+            headers: { Accept: 'application/json' },
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          renderResults(data, q);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            renderError();
+          }
+        }
+      }, 180);
+    });
+
+    inputEl.addEventListener('focus', () => {
+      if (inputEl.value.trim() && listEl.children.length > 0) {
+        openDropdown();
+      }
+    });
+
+    inputEl.addEventListener('keydown', e => {
+      if (dropdownEl.hidden) return;
+      const links = listEl.querySelectorAll('.sh-suggest-item');
+      if (e.key === 'ArrowDown') {
+        if (links.length) {
+          e.preventDefault();
+          updateActiveItem(activeIndex + 1);
+        }
+      } else if (e.key === 'ArrowUp') {
+        if (links.length) {
+          e.preventDefault();
+          updateActiveItem(activeIndex <= 0 ? links.length - 1 : activeIndex - 1);
+        }
+      } else if (e.key === 'Enter') {
+        if (activeIndex >= 0 && links[activeIndex]) {
+          e.preventDefault();
+          window.location.href = links[activeIndex].href;
+        } else if (inputEl === searchInput && links[0]) {
+          e.preventDefault();
+          window.location.href = links[0].href;
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeDropdown();
+      }
+    });
+
+    if (clearBtnEl) {
+      clearBtnEl.addEventListener('click', () => {
+        inputEl.value = '';
+        clearBtnEl.hidden = true;
+        if (abortCtrl) abortCtrl.abort();
+        closeDropdown();
+        inputEl.focus();
+      });
+    }
+
+    return { closeDropdown };
   }
-  topics.addEventListener('click',e => {const b = e.target.closest('[data-topic]');if(b) send(b.textContent.trim(),b.dataset.topic);});
-  find('form').addEventListener('submit',e => {e.preventDefault();send(input.value.trim());});
+
+  const chatSuggestCtrl = createAutocompleteController({
+    inputEl: searchInput,
+    dropdownEl: suggestDropdown,
+    listEl: suggestList,
+    clearBtnEl: searchClearBtn,
+    onAskAi(queryText) {
+      const prompt = queryText
+        ? `Cửa hàng Sách Hay có sách "${queryText}" không? Nếu chưa có thì gợi ý giúp mình cuốn tương tự nhé.`
+        : 'Tư vấn chọn sách phù hợp giúp mình với!';
+      searchInput.value = '';
+      searchClearBtn.hidden = true;
+      sendChatMessage(prompt);
+    },
+  });
+
+  function closeChatSuggest() {
+    chatSuggestCtrl.closeDropdown();
+  }
+
+  document.addEventListener('click', e => {
+    if (!suggestDropdown.hidden && !e.target.closest('.sh-suggest-bar')) {
+      closeChatSuggest();
+    }
+  });
+
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !panel.hidden) {
+      if (!suggestDropdown.hidden) {
+        closeChatSuggest();
+      } else {
+        openClosePanel(false);
+      }
+    }
+  });
+
+  // Cũng gắn gợi ý tức thì cho ô tìm kiếm chính trên thanh Header của website để khách gõ ở đâu cũng ra ngay
+  const headerSearchForm = document.querySelector('.site-header form.search');
+  const headerSearchInput = headerSearchForm ? headerSearchForm.querySelector('input[name="q"]') : null;
+  if (headerSearchForm && headerSearchInput) {
+    headerSearchInput.setAttribute('autocomplete', 'off');
+    const portal = document.createElement('div');
+    portal.className = 'sh-header-suggest-portal';
+    portal.hidden = true;
+    const portalList = document.createElement('div');
+    portalList.className = 'sh-suggest-list';
+    portalList.setAttribute('role', 'listbox');
+    portal.append(portalList);
+    document.body.append(portal);
+
+    function positionPortal() {
+      if (portal.hidden) return;
+      const r = headerSearchForm.getBoundingClientRect();
+      const left = Math.max(8, Math.min(r.left, window.innerWidth - Math.min(r.width, window.innerWidth - 16) - 8));
+      portal.style.left = left + 'px';
+      portal.style.top = Math.round(r.bottom + 6) + 'px';
+      portal.style.width = Math.min(Math.max(r.width, 310), window.innerWidth - 16) + 'px';
+    }
+
+    const headerSuggest = createAutocompleteController({
+      inputEl: headerSearchInput,
+      dropdownEl: portal,
+      listEl: portalList,
+      clearBtnEl: null,
+      onAskAi(queryText) {
+        openClosePanel(true);
+        const prompt = queryText
+          ? `Cửa hàng Sách Hay có sách "${queryText}" không? Nếu chưa có thì gợi ý giúp mình cuốn tương tự nhé.`
+          : 'Tư vấn chọn sách phù hợp giúp mình với!';
+        sendChatMessage(prompt);
+      },
+    });
+
+    headerSearchInput.addEventListener('input', () => requestAnimationFrame(positionPortal));
+    headerSearchInput.addEventListener('focus', () => requestAnimationFrame(positionPortal));
+    window.addEventListener('scroll', positionPortal, { passive: true });
+    window.addEventListener('resize', positionPortal, { passive: true });
+    document.addEventListener('click', e => {
+      if (!portal.hidden && !headerSearchForm.contains(e.target) && !portal.contains(e.target)) {
+        headerSuggest.closeDropdown();
+      }
+    });
+  }
+
+  // =========================================================================
+  // BƯỚC 4 & 5: Gửi câu hỏi tư vấn qua proxy /api/chat
+  // =========================================================================
+  async function sendChatMessage(rawText) {
+    const text = String(rawText || '').trim();
+    if (!text || pendingChat) return;
+
+    pendingChat = true;
+    chatInput.value = '';
+    sendBtn.disabled = true;
+    if (quickBox) quickBox.inert = true;
+    closeChatSuggest();
+
+    addMessage('user', text, [], false);
+    statusTextEl.textContent = 'Trợ lý AI đang trả lời...';
+    statusEl.hidden = false;
+    scrollArea.scrollTop = scrollArea.scrollHeight;
+
+    // Gửi tối đa 8 tin nhắn gần nhất để AI nhớ ngữ cảnh cuộc trò chuyện
+    const apiMessages = history
+      .filter(m => m.text !== GREETING)
+      .slice(-8)
+      .map(m => ({
+        role: m.side === 'user' ? 'user' : 'assistant',
+        content: m.text,
+      }));
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-SachHay-Request': '1',
+        },
+        body: JSON.stringify({ messages: apiMessages }),
+      });
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {}
+
+      if (!res.ok) {
+        const friendlyError =
+          (data && (data.error || data.message)) ||
+          (res.status === 429
+            ? 'Bạn gửi tin nhắn hơi nhanh, vui lòng đợi khoảng 1 phút rồi thử lại nhé.'
+            : 'Trợ lý AI đang tạm bận, bạn thử lại sau ít phút nhé.');
+        addMessage('bot', friendlyError, [], false);
+        return;
+      }
+
+      const replyText =
+        typeof data.reply === 'string' && data.reply.trim()
+          ? data.reply.trim()
+          : 'Mình tìm được các đầu sách phù hợp cho bạn bên dưới:';
+      const books = Array.isArray(data.books) ? data.books : [];
+      addMessage('bot', replyText, books, true);
+    } catch {
+      addMessage(
+        'bot',
+        'Hiện kết nối mạng đang gián đoạn, bạn thử lại sau ít giây hoặc dùng ô tìm sách nhanh ở phía trên nhé.',
+        [],
+        false
+      );
+    } finally {
+      statusEl.hidden = true;
+      pendingChat = false;
+      sendBtn.disabled = false;
+      if (quickBox) quickBox.inert = false;
+      chatInput.focus();
+    }
+  }
+
+  composeForm.addEventListener('submit', e => {
+    e.preventDefault();
+    sendChatMessage(chatInput.value);
+  });
+
+  if (quickBox) {
+    quickBox.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-prompt]');
+      if (!btn || pendingChat) return;
+      sendChatMessage(btn.dataset.prompt || btn.textContent);
+    });
+  }
 })();
