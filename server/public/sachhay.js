@@ -160,8 +160,10 @@ if (pearRunway && pearSticky && pearFrame) {
         const headerOffset = (siteHeader && window.getComputedStyle(siteHeader).position === 'sticky')
             ? siteHeader.getBoundingClientRect().height
             : 0;
+        const stickyTopVal = parseFloat(window.getComputedStyle(pearSticky).top);
+        const stickyTopOffset = Number.isFinite(stickyTopVal) ? stickyTopVal : headerOffset;
         const totalTravel = Math.max(1, pearRunway.offsetHeight - stickyH);
-        const scrolledIntoRunway = Math.max(0, headerOffset - rect.top);
+        const scrolledIntoRunway = Math.max(0, stickyTopOffset - rect.top);
 
         // First 95% of runway drives 0% -> 100% of the pear-scene animation;
         // Final 5% cross-fades smoothly into the Sách Hay bookstore content below.

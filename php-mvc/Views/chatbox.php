@@ -1,5 +1,5 @@
 <?php $supportChannels = require dirname(__DIR__) . '/chatbox-config.php'; ?>
-<link rel="stylesheet" href="/support/chatbox.css?v=2">
+<link rel="stylesheet" href="/support/chatbox.css?v=3">
 <aside class="sh-chat<?= $view === 'basket' ? ' sh-chat-basket' : '' ?>" aria-label="Trợ lý tìm sách và tư vấn AI">
     <section id="sh-chat-panel" role="dialog" aria-labelledby="sh-chat-title" hidden>
         <header class="sh-chat-head">
@@ -51,8 +51,10 @@
 
             <div class="sh-chat-quick" data-quick aria-label="Gợi ý câu hỏi nhanh">
                 <button type="button" data-prompt="Gợi ý giúp mình những cuốn sách bán chạy nhất đang có tại Sách Hay">🔥 Sách bán chạy</button>
-                <button type="button" data-prompt="Mình là người mới bắt đầu đọc sách kinh doanh và kỹ năng sống, gợi ý giúp mình cuốn dễ đọc">🌱 Sách cho người mới bắt đầu</button>
-                <button type="button" data-prompt="Nhà sách có những cuốn nào nổi bật của Nguyễn Nhật Ánh hoặc Dale Carnegie?">✍️ Tìm theo tác giả</button>
+                <button type="button" data-prompt="Hiện Sách Hay có sách nào đang Flash Sale giảm giá sâu không?">⚡ Flash Sale hôm nay</button>
+                <button type="button" data-prompt="Cửa hàng có những mã giảm giá hay mã freeship nào?">🎟️ Mã giảm giá &amp; Freeship</button>
+                <button type="button" data-prompt="Mình là người mới bắt đầu đọc sách kinh doanh và kỹ năng sống, gợi ý giúp mình cuốn dễ đọc">🌱 Sách cho người mới</button>
+                <button type="button" data-prompt="Địa chỉ cửa hàng Sách Hay ở đâu và liên hệ bằng cách nào?">📍 Địa chỉ &amp; Liên hệ</button>
             </div>
 
             <p class="sh-chat-status" role="status" aria-live="polite" hidden>
@@ -91,7 +93,7 @@
                 type="text"
                 maxlength="500"
                 aria-label="Nhập câu hỏi tư vấn sách cho trợ lý AI"
-                placeholder="Hỏi AI tư vấn chọn sách…"
+                placeholder="Hỏi bất cứ điều gì về sách, ưu đãi, cửa hàng…"
                 autocomplete="off"
             >
             <button type="submit" aria-label="Gửi tin nhắn cho trợ lý AI">Gửi</button>
@@ -114,4 +116,4 @@
         </svg>
     </button>
 </aside>
-<script src="/support/chatbox.js?v=2" defer></script>
+<script src="/support/chatbox.js?v=3" defer></script>

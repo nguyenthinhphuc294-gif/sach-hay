@@ -23,11 +23,11 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
         window.scrollTo(0, 0);
     </script>
     <?php endif; ?>
-    <link rel="stylesheet" href="/sachhay.css?v=7">
+    <link rel="stylesheet" href="/sachhay.css?v=8">
     <style>
         <?= @file_get_contents(__DIR__ . '/../../server/public/sachhay.css') ?: '' ?>
     </style>
-    <script src="/sachhay.js?v=7" defer></script>
+    <script src="/sachhay.js?v=8" defer></script>
 </head>
 <body<?= ($view === 'admin') ? ' class="admin-app-body"' : '' ?>>
 <?php if ($view === 'admin'): ?>
@@ -162,7 +162,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     </div>
 </header>
 <?php if ($showIntroSplash): ?>
-<section id="sachhay-pear-runway" class="pear-scroll-runway" aria-label="Hoạt ảnh mở đầu Sách Hay" data-full-bleed>
+<section id="sachhay-pear-runway" class="pear-scroll-runway" aria-label="Hoạt ảnh mở đầu Sách Hay">
     <div id="sachhay-pear-sticky" class="pear-scroll-runway__sticky">
         <iframe
             id="sachhay-intro-frame"

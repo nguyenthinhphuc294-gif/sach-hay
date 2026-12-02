@@ -333,6 +333,30 @@
 .sh-chat-msg__text {
   white-space: pre-line;
 }
+.sh-chat-msg strong {
+  font-weight: 700;
+  color: #160e0f;
+}
+.sh-chat-msg[data-side="user"] strong {
+  color: #ffffff;
+}
+.sh-chat-msg code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(159, 18, 25, 0.08);
+  color: #8c1118;
+}
+.sh-chat-link {
+  color: #b71c1c;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sh-chat-link:hover {
+  color: #7f1010;
+}
 .sh-chat-msg time {
   display: block;
   font-size: 10.5px;

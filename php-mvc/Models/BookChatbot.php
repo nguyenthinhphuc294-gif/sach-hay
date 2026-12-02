@@ -4,6 +4,7 @@ declare(strict_types=1);
 final class BookChatbot
 {
     private const CACHE_TTL_SECONDS = 600;
+    private const CACHE_VERSION = 2;
 
     /** @var list<array<string, mixed>>|null */
     private static ?array $memoryIndex = null;
@@ -43,41 +44,70 @@ final class BookChatbot
         'la','va','cua','cho','voi','nhung','cac','mot','nhu','khi','thi','ma','o','tai','tu',
         'sach','cuon','bo','tap','truyen','tim','goi','y','tu','van','giup','minh','toi','em','anh','chi',
         'shop','nha','cua','hang','co','khong','nao','gi','hay','tot','nhat','moi','bat','dau','nguoi',
-        'hoc','doc','ve','muon','can','xin','chao','ad','admin','ơi','oi','nhe','nha','a','ạ','vậy','vay',
-        'duoc','khac','them','vai','quyen','ban','gia','bao','nhieu',
+        'hoc','doc','ve','muon','can','xin','chao','ad','admin','oi','nhe','nha','a','vay',
+        'duoc','khac','them','vai','quyen','ban','gia','bao','nhieu','the','sao','nhi','nua','di',
+        'ten','day','do','nay','kia','vua','roi','xem','thu','hoi','chi','tiet','noi','dung','giup',
     ];
 
     /** @var array<string, list<string>> */
     private const TOPIC_CATEGORY_KEYWORDS = [
         'Sách Kinh Tế' => [
             'kinh doanh','kinh te','khoi nghiep','lam giau','tai chinh','dau tu','chung khoan',
-            'marketing','ban hang','quan tri','lanh dao','startup','tien bac','doanh nghiep','ceo','quan ly',
+            'marketing','ban hang','quan tri','lanh dao','startup','tien bac','doanh nghiep','ceo',
+            'quan ly','chi tieu','tiet kiem','kinh doanh online','thuong hieu','chien luoc',
         ],
         'Tâm Lý - Kỹ Năng' => [
             'tam ly','ky nang','giao tiep','thoi quen','phat trien ban than','chua lanh','cam xuc',
             'tu duy','song dep','ung xu','thuyet phuc','tap trung','tu tin','hanh phuc','thien',
+            'stress','ap luc','buon','chan nan','lo au','tri tue cam xuc','eq','ky nang song',
+            'quan ly thoi gian','dong luc','thanh cong','tu hoc',
         ],
         'Văn Học' => [
             'van hoc','tieu thuyet','truyen ngan','tinh cam','lang man','kinh dien','trinh tham',
-            'tan van','tho','van chuong','cam dong',
+            'tan van','tho','van chuong','cam dong','hoi ky','tu truyen','vien tuong','ky ao',
+            'truyen dai','nguyen nhat anh','nam cao','to hoai','kinh di',
         ],
         'Manga - Comic' => [
             'manga','truyen tranh','comic','anime','shonen','hanh dong','phieu luu','one piece',
-            'conan','naruto','doraemon','dragon ball',
+            'conan','naruto','doraemon','dragon ball','chu thuat','thanh guom','tham tu','nhat ban',
         ],
         'Sách Thiếu Nhi' => [
             'thieu nhi','tre em','cho be','co tich','mau giao','tuoi tho','be yeu','truyen ke',
+            'to mau','tap doc','ehon','bach khoa cho be','truyen tranh thieu nhi',
         ],
         'Sách Ngoại Văn' => [
-            'ngoai van','tieng anh','english','ielts','toeic','nguyen ban','sach anh',
+            'ngoai van','tieng anh','english','ielts','toeic','nguyen ban','sach anh','ngoai ngu',
+            'tu vung','ngu phap','luyen nghe','giao tiep tieng anh',
         ],
         'Sách Giáo Khoa' => [
-            'giao khoa','on thi','bai tap','tham khao','hoc sinh','thpt','thcs','luyen thi',
+            'giao khoa','on thi','bai tap','tham khao','hoc sinh','thpt','thcs','tieu hoc',
+            'luyen thi','dai hoc','de thi','toan','ly','hoa','ngu van','lich su','dia ly','sinh hoc',
+            'ket noi tri thuc','canh dieu','chan troi sang tao',
         ],
         'Văn Phòng Phẩm' => [
-            'van phong pham','but','so tay','vo ghi','giay note','dung cu hoc tap','but bi','highlight',
+            'van phong pham','but','so tay','vo ghi','giay note','dung cu hoc tap','but bi',
+            'highlight','may tinh','casio','gom','tay','thuoc ke','kep buom','bia ho so','qua tang van phong',
         ],
     ];
+
+    /** @var array<string, list<string>> */
+    private const SEMANTIC_EXPANSIONS = [
+        'lap trinh' => ['cong nghe', 'ai', 'tu duy', 'ky nang', 'khoi nghiep', 'logic'],
+        'cong nghe' => ['ai', 'tuong lai', 'khoi nghiep', 'kinh doanh', 'tu duy'],
+        'tang qua' => ['qua tang', 'dac nhan tam', 'nha gia kim', 'mat biec', 'hoang tu be', 'so tay'],
+        'sinh nhat' => ['qua tang', 'van hoc', 'tam ly', 'so tay', 'ban chay'],
+        'nguoi yeu' => ['lang man', 'tinh cam', 'mat biec', 'hoang tu be', 'nguyen nhat anh'],
+        'buon' => ['chua lanh', 'cam xuc', 'hanh phuc', 'can bang', 'binh yen', 'an uong', 'tam ly'],
+        'stress' => ['chua lanh', 'can bang', 'cam xuc', 'thien', 'binh yen', 'tu duy'],
+        'ap luc' => ['chua lanh', 'can bang', 'cam xuc', 'thoi quen', 'tu duy'],
+        'nguoi moi' => ['dac nhan tam', 'nha gia kim', 'tuoi tre', 'thoi quen', 'de doc'],
+        'sinh vien' => ['ky nang', 'tu duy', 'tai chinh', 'tieng anh', 'giao tiep', 'thoi quen'],
+        'hoc sinh' => ['giao khoa', 'tham khao', 'luyen thi', 'van phong pham', 'ky nang'],
+        'cho be' => ['thieu nhi', 'co tich', 'doraemon', 'ehon', 'truyen ke'],
+    ];
+
+    private const STORE_ADDRESS = 'Phước Tân, Biên Hòa, Đồng Nai';
+    private const STORE_EMAIL = 'nguyenthinhphuc294@gmail.com';
 
     public function __construct(private Database $db) {}
 
@@ -121,22 +151,34 @@ final class BookChatbot
             $id = (string) $row['id'];
             $price = (int) $row['price'];
             $originalPrice = (int) ($details['originalPrice'] ?? $price);
+            $effectiveOrig = $originalPrice > $price ? $originalPrice : $price;
+            $discountPercent = $effectiveOrig > $price
+                ? (int) round(100 * (1 - $price / $effectiveOrig))
+                : 0;
             $author = trim((string) ($details['author'] ?? ''));
+            $publisher = trim((string) ($details['publisher'] ?? ''));
+            $isbn = trim((string) ($details['isbn'] ?? ''));
             $category = trim((string) ($details['categoryName'] ?? ''));
             $description = trim((string) ($details['description'] ?? ''));
+            $stock = (int) ($row['stock'] ?? 0);
 
             $books[] = [
                 'id' => $id,
                 'title' => (string) $row['title'],
                 'author' => $author !== '' ? $author : 'Nhiều tác giả',
+                'publisher' => $publisher,
+                'isbn' => $isbn,
                 'url' => '/books/' . rawurlencode($id),
                 'price' => $price,
                 'priceFormatted' => number_format($price, 0, ',', '.') . ' ₫',
-                'originalPrice' => $originalPrice > $price ? $originalPrice : $price,
+                'originalPrice' => $effectiveOrig,
+                'originalPriceFormatted' => number_format($effectiveOrig, 0, ',', '.') . ' ₫',
+                'discountPercent' => $discountPercent,
                 'image' => (string) $row['cover_path'],
                 'category' => $category,
                 'description' => $description,
-                'inStock' => ((int) $row['stock']) > 0,
+                'stock' => $stock,
+                'inStock' => $stock > 0,
                 'soldCount' => (int) ($row['sold_count'] ?? 0),
             ];
         }
@@ -155,14 +197,16 @@ final class BookChatbot
         foreach ($books as $b) {
             $t = self::normalize((string) $b['title']);
             $a = self::normalize((string) $b['author']);
+            $p = self::normalize((string) ($b['publisher'] ?? ''));
             $c = self::normalize((string) ($b['category'] ?? ''));
-            $d = self::normalize(mb_substr((string) ($b['description'] ?? ''), 0, 260, 'UTF-8'));
+            $d = self::normalize(mb_substr((string) ($b['description'] ?? ''), 0, 400, 'UTF-8'));
             $b['_t'] = $t;
             $b['_tw'] = $t !== '' ? explode(' ', $t) : [];
             $b['_a'] = $a;
             $b['_aw'] = $a !== '' ? explode(' ', $a) : [];
+            $b['_p'] = $p;
             $b['_c'] = $c;
-            $b['_s'] = trim($t . ' ' . $a . ' ' . $c);
+            $b['_s'] = trim($t . ' ' . $a . ' ' . $p . ' ' . $c);
             $b['_d'] = $d;
             $indexed[] = $b;
         }
@@ -194,6 +238,7 @@ final class BookChatbot
                 $cached = json_decode($raw, true);
                 if (
                     is_array($cached)
+                    && (int) ($cached['v'] ?? 0) === self::CACHE_VERSION
                     && (int) ($cached['expiresAt'] ?? 0) > $now
                     && (int) ($cached['dbMtime'] ?? -1) === $dbMtime
                     && isset($cached['items']) && is_array($cached['items'])
@@ -215,6 +260,7 @@ final class BookChatbot
         @file_put_contents(
             $cacheFile,
             json_encode([
+                'v' => self::CACHE_VERSION,
                 'expiresAt' => $expiresAt,
                 'dbMtime' => $dbMtime,
                 'items' => $indexed,
@@ -300,6 +346,7 @@ final class BookChatbot
             'price' => $b['price'],
             'priceFormatted' => $b['priceFormatted'],
             'originalPrice' => $b['originalPrice'],
+            'discountPercent' => (int) ($b['discountPercent'] ?? 0),
             'image' => $b['image'],
             'url' => $b['url'],
             'category' => $b['category'],
@@ -355,7 +402,6 @@ final class BookChatbot
             return false;
         }
 
-        // So khớp trực tiếp với phần đầu của tên sách
         if ($titleNorm !== '' && $qLen >= 4) {
             $prefix = substr($titleNorm, 0, min(strlen($titleNorm), $qLen));
             $maxDist = $qLen >= 6 ? 2 : 1;
@@ -427,33 +473,122 @@ final class BookChatbot
     }
 
     /**
-     * Bước 4 (RAG): Tìm 5-8 sách thật phù hợp nhất với câu hỏi tư vấn của khách.
+     * Trích xuất ràng buộc mức giá & ý định tìm kiếm từ câu hỏi tiếng Việt tự nhiên.
+     *
+     * @return array{minBudget: ?int, maxBudget: ?int, wantsCheap: bool, wantsExpensive: bool, wantsSale: bool, wantsPopular: bool, wantsStationery: bool}
+     */
+    private static function parseSearchIntent(string $qNorm): array
+    {
+        $minBudget = null;
+        $maxBudget = null;
+
+        // "từ 50k đến 150k", "50k - 100k", "50.000 đến 150.000"
+        if (preg_match('/(?:tu\s+)?(\d{2,6})\s*(k|nghin|ngan|d|vnd)?\s*(?:den|toi|-)\s*(\d{2,6})\s*(k|nghin|ngan|d|vnd)?/', $qNorm, $m)) {
+            $v1 = self::toVndAmount((int) $m[1], $m[2] ?? '', $m[4] ?? '');
+            $v2 = self::toVndAmount((int) $m[3], $m[4] ?? '', $m[2] ?? '');
+            if ($v1 > 0 && $v2 > 0) {
+                $minBudget = min($v1, $v2);
+                $maxBudget = max($v1, $v2);
+            }
+        }
+        if ($maxBudget === null && preg_match('/(?:duoi|nho hon|it hon|toi da|khong qua|tam|khoang|tiet kiem|re)\s*(\d{2,6})\s*(k|nghin|ngan|d|vnd)?/', $qNorm, $m)) {
+            $v = self::toVndAmount((int) $m[1], $m[2] ?? '');
+            if ($v >= 10000) {
+                $maxBudget = $v;
+            }
+        }
+        if ($minBudget === null && preg_match('/(?:tren|lon hon|hon|tu)\s*(\d{2,6})\s*(k|nghin|ngan|d|vnd)?/', $qNorm, $m)) {
+            $v = self::toVndAmount((int) $m[1], $m[2] ?? '');
+            if ($v >= 10000) {
+                $minBudget = $v;
+            }
+        }
+
+        $wantsCheap = (bool) preg_match('/\b(re nhat|thap nhat|gia re|gia mem|re hon|binh dan|hoc sinh|sinh vien)\b/', $qNorm);
+        $wantsExpensive = (bool) preg_match('/\b(dat nhat|cao nhat|mac nhat|cao cap|xin nhat)\b/', $qNorm);
+        if ($wantsCheap && $maxBudget === null && str_contains($qNorm, 'gia re')) {
+            $maxBudget = 85000;
+        }
+
+        $wantsSale = (bool) preg_match('/\b(flash sale|giam gia|khuyen mai|uu dai|dang sale|san sale|giam sau|re hon|giam nhieu|sale)\b/', $qNorm);
+        $wantsPopular = (bool) preg_match('/\b(ban chay|noi bat|hot|pho bien|moi bat dau|nen doc|goi y|de doc|nhap mon|hay nhat|top)\b/', $qNorm);
+        $wantsStationery = (bool) preg_match('/\b(van phong pham|but|so tay|vo|gom|tay|thuoc|may tinh|casio|dung cu|kep|giay note|san pham|do dung)\b/', $qNorm);
+
+        return compact('minBudget', 'maxBudget', 'wantsCheap', 'wantsExpensive', 'wantsSale', 'wantsPopular', 'wantsStationery');
+    }
+
+    private static function toVndAmount(int $num, string $unit, string $fallbackUnit = ''): int
+    {
+        $u = $unit !== '' ? $unit : $fallbackUnit;
+        if (in_array($u, ['k', 'nghin', 'ngan'], true)) {
+            return $num * 1000;
+        }
+        if ($num > 0 && $num < 1000) {
+            return $num * 1000;
+        }
+        return $num;
+    }
+
+    /**
+     * Bước 4 (RAG): Tìm các đầu sách thật phù hợp nhất với câu hỏi và ngữ cảnh đa lượt.
      *
      * @param list<array<string, mixed>> $index
-     * @param list<array{role:string, content:string}> $history
+     * @param list<array{role:string, content:string, bookIds?:list<string>}> $history
+     * @param list<string> $recentBookIds
+     * @param list<string> $excludeBookIds
      * @return list<array<string, mixed>>
      */
-    public function retrieveRelevantBooks(array $index, string $userMessage, array $history = [], int $limit = 8): array
-    {
+    public function retrieveRelevantBooks(
+        array $index,
+        string $userMessage,
+        array $history = [],
+        int $limit = 8,
+        array $recentBookIds = [],
+        array $excludeBookIds = []
+    ): array {
         $byId = [];
         foreach ($index as $b) {
             $byId[(string) $b['id']] = $b;
         }
 
+        $normCurrent = self::normalize($userMessage);
+        $intent = self::parseSearchIntent($normCurrent);
+
         $scores = [];
-        // 1. Ưu tiên khớp trực tiếp từ suggest() trên câu vừa hỏi
+
+        // 0. Nếu câu hỏi nhắc tới sách vừa gợi ý ("cuốn đầu", "cuốn 2", "so sánh", "cuốn đó"...)
+        $refersRecent = $recentBookIds !== [] && (bool) preg_match(
+            '/\b(cuon dau|cuon 1|cuon mot|cuon thu nhat|cuon thu 2|cuon 2|cuon hai|cuon thu 3|cuon 3|cuon ba|cuon cuoi|cuon do|quyen do|cuon nay|quyen nay|cuon vua|2 cuon|hai cuon|may cuon|so sanh|chi tiet hon)\b/',
+            $normCurrent
+        );
+        if ($refersRecent) {
+            foreach ($recentBookIds as $idx => $rid) {
+                if (isset($byId[$rid])) {
+                    $scores[$rid] = ($scores[$rid] ?? 0.0) + (260.0 - $idx * 10.0);
+                }
+            }
+        }
+
+        // 1. Khớp trực tiếp tên sách / tác giả từ suggest() (dùng cả câu và cụm từ đã lọc bỏ từ thừa hỏi giá/tồn kho)
         $direct = self::suggest($index, $userMessage, $limit);
+        if ($direct === []) {
+            $cleanPhrase = self::extractBookSearchPhrase($normCurrent);
+            if ($cleanPhrase !== '' && $cleanPhrase !== $normCurrent) {
+                $direct = self::suggest($index, $cleanPhrase, $limit);
+            }
+        }
         foreach ($direct as $rank => $pub) {
             $id = (string) $pub['id'];
             $scores[$id] = ($scores[$id] ?? 0.0) + (200.0 - $rank * 8.0);
         }
 
-        // Mở rộng ngữ cảnh nhẹ từ câu trước nếu câu hiện tại rất ngắn (vd: "còn cuốn nào rẻ hơn không?")
+        // 2. Mở rộng ngữ cảnh từ lượt hỏi trước chỉ khi câu hiện tại là câu hỏi nối tiếp hoặc liên quan sách/mua sắm
+        $wantsMoreDifferent = (bool) preg_match('/\b(khac|them|con nua|re hon|dat hon|tuong tu|nua di)\b/', $normCurrent);
+        $isExplicitOffTopic = (bool) preg_match('/\b(thoi tiet|du bao thoi tiet|nhiet do|hom nay troi|may gio roi|ket qua xo so|ti so bong da)\b/', $normCurrent);
         $combinedQuery = $userMessage;
-        $normCurrent = self::normalize($userMessage);
-        if (mb_strlen($normCurrent, 'UTF-8') < 28 && count($history) >= 2) {
+        if (!$isExplicitOffTopic && (mb_strlen($normCurrent, 'UTF-8') < 28 || $wantsMoreDifferent) && count($history) >= 2) {
             $prevUsers = [];
-            for ($i = count($history) - 2; $i >= 0 && count($prevUsers) < 1; $i--) {
+            for ($i = count($history) - 2; $i >= 0 && count($prevUsers) < 2; $i--) {
                 if ($history[$i]['role'] === 'user') {
                     $prevUsers[] = $history[$i]['content'];
                 }
@@ -474,30 +609,34 @@ final class BookChatbot
             }
         }
 
-        // Phát hiện nhu cầu về sách bán chạy / cho người mới / giá mềm
-        $wantsPopular = (bool) preg_match('/\b(ban chay|noi bat|hot|pho bien|moi bat dau|nen doc|goi y|de doc|nhap mon)\b/', $qNorm);
-        $maxBudget = null;
-        if (preg_match('/(?:duoi|nho hon|tiet kiem|re|<)\s*(\d{2,3})\s*(?:k|nghin|ngan)/', $qNorm, $pm)) {
-            $maxBudget = ((int) $pm[1]) * 1000;
-        } elseif (str_contains($qNorm, 'gia re') || str_contains($qNorm, 're hon')) {
-            $maxBudget = 75000;
+        // Mở rộng từ khóa ngữ nghĩa cho các chủ đề đời sống / học tập / quà tặng
+        $expandedTokens = [];
+        foreach (self::SEMANTIC_EXPANSIONS as $trigger => $extras) {
+            if (str_contains($qNorm, $trigger)) {
+                foreach ($extras as $ex) {
+                    $expandedTokens[] = $ex;
+                }
+            }
         }
 
-        // Tách từ khóa có nghĩa (bỏ stop words)
+        // Bỏ stop words nhưng giữ lại các từ khóa có nghĩa
         $rawTokens = array_values(array_filter(
             explode(' ', self::normalize($userMessage)),
             static fn(string $w): bool => strlen($w) >= 2 && !in_array($w, self::STOP_WORDS, true)
         ));
+        $searchTokens = array_values(array_unique(array_merge($rawTokens, $expandedTokens)));
 
         foreach ($index as $b) {
             $id = (string) $b['id'];
             $add = 0.0;
+            $cat = (string) ($b['category'] ?? '');
+            $isStationery = ($cat === 'Văn Phòng Phẩm');
 
-            if ($matchedCategories !== [] && isset($matchedCategories[(string) $b['category']])) {
-                $add += 45.0;
+            if ($matchedCategories !== [] && isset($matchedCategories[$cat])) {
+                $add += 48.0;
             }
 
-            foreach ($rawTokens as $tk) {
+            foreach ($searchTokens as $tk) {
                 if (strlen($tk) < 3) {
                     continue;
                 }
@@ -505,49 +644,96 @@ final class BookChatbot
                     $add += 28.0;
                 } elseif (str_contains(' ' . $b['_a'], ' ' . $tk)) {
                     $add += 24.0;
+                } elseif (str_contains((string) $b['_p'], $tk)) {
+                    $add += 16.0;
                 } elseif (str_contains((string) $b['_c'], $tk)) {
                     $add += 14.0;
                 } elseif (str_contains((string) $b['_d'], $tk)) {
-                    $add += 9.0;
+                    $add += 10.0;
                 }
             }
 
-            if ($maxBudget !== null) {
-                if ((int) $b['price'] <= $maxBudget && ($add > 0.0 || $matchedCategories !== [] || $wantsPopular)) {
-                    $add += 22.0;
-                } elseif ((int) $b['price'] > $maxBudget) {
-                    $add -= 18.0;
+            $price = (int) $b['price'];
+            $hasTopicHit = $add > 0.0 || $matchedCategories !== [];
+
+            if ($intent['minBudget'] !== null || $intent['maxBudget'] !== null) {
+                $inMin = $intent['minBudget'] === null || $price >= $intent['minBudget'];
+                $inMax = $intent['maxBudget'] === null || $price <= $intent['maxBudget'];
+                if ($inMin && $inMax) {
+                    if ($hasTopicHit || $intent['wantsPopular'] || $intent['wantsSale'] || $rawTokens === [] || count($rawTokens) <= 3) {
+                        $add += 34.0;
+                    }
+                } else {
+                    $add -= 35.0;
                 }
             }
 
-            if ($wantsPopular && ($matchedCategories === [] || isset($matchedCategories[(string) $b['category']]))) {
+            if ($intent['wantsSale'] && (int) ($b['discountPercent'] ?? 0) > 0) {
+                $add += 26.0 + min(25.0, (float) $b['discountPercent']);
+            }
+
+            if ($intent['wantsCheap'] && !$isStationery) {
+                $add += max(0.0, 24.0 - ($price / 10000.0));
+            } elseif ($intent['wantsCheap'] && $isStationery && $intent['wantsStationery']) {
+                $add += max(0.0, 24.0 - ($price / 10000.0));
+            }
+
+            if ($intent['wantsExpensive'] && (!$isStationery || $intent['wantsStationery'])) {
+                $add += min(30.0, $price / 15000.0);
+            }
+
+            if ($intent['wantsPopular'] && ($matchedCategories === [] || isset($matchedCategories[$cat]))) {
                 $add += min(30.0, ((int) $b['soldCount']) / 180.0);
             }
 
             if ($add > 0.0) {
                 if (!empty($b['inStock'])) {
-                    $add += 6.0;
+                    $add += 8.0;
+                }
+                if ($isStationery && !$intent['wantsStationery'] && !isset($matchedCategories['Văn Phòng Phẩm'])) {
+                    $add -= 15.0;
+                }
+                if ($wantsMoreDifferent && $excludeBookIds !== [] && in_array($id, $excludeBookIds, true)) {
+                    $add -= 80.0;
                 }
                 $add += min(5.0, log10(max(1, ((int) $b['soldCount']) + 1)));
                 $scores[$id] = ($scores[$id] ?? 0.0) + $add;
             }
         }
 
-        // Nếu câu hỏi chung chung (vd: "tư vấn sách hay cho mình") chưa khớp từ khóa cụ thể -> lấy top sách bán chạy đa dạng thể loại
-        if ($scores === [] && ($wantsPopular || $rawTokens === [])) {
+        // Nếu câu hỏi chung chung hoặc hỏi bán chạy/giảm giá/tầm giá mà chưa gom đủ ứng viên -> lấy top đa dạng
+        if ($scores === [] && ($intent['wantsPopular'] || $intent['wantsSale'] || $intent['wantsCheap'] || $rawTokens === [])) {
             $seenCat = [];
             foreach ($index as $b) {
                 if (empty($b['inStock'])) {
                     continue;
                 }
                 $cat = (string) $b['category'];
-                if (($seenCat[$cat] ?? 0) >= 2) {
+                if ($cat === 'Văn Phòng Phẩm' && !$intent['wantsStationery']) {
+                    continue;
+                }
+                if (($seenCat[$cat] ?? 0) >= 2 && !$intent['wantsSale']) {
                     continue;
                 }
                 $seenCat[$cat] = ($seenCat[$cat] ?? 0) + 1;
-                $scores[(string) $b['id']] = 50.0 + min(10.0, log10(max(1, ((int) $b['soldCount']) + 1)));
-                if (count($scores) >= $limit) {
+                $base = 50.0 + min(10.0, log10(max(1, ((int) $b['soldCount']) + 1)));
+                if ($intent['wantsSale']) {
+                    $base += (float) ($b['discountPercent'] ?? 0);
+                }
+                if ($wantsMoreDifferent && in_array((string) $b['id'], $excludeBookIds, true)) {
+                    $base -= 45.0;
+                }
+                $scores[(string) $b['id']] = $base;
+                if (count($scores) >= $limit * 2) {
                     break;
+                }
+            }
+        }
+
+        if ($wantsMoreDifferent && !$refersRecent && $excludeBookIds !== []) {
+            foreach ($excludeBookIds as $exId) {
+                if (isset($scores[$exId])) {
+                    $scores[$exId] -= 150.0;
                 }
             }
         }
@@ -563,18 +749,35 @@ final class BookChatbot
     }
 
     /**
+     * Lọc bỏ cụm từ hỏi đáp (giá bao nhiêu, còn hàng không...) để giữ lại đúng tên sách / tác giả cần tìm.
+     */
+    private static function extractBookSearchPhrase(string $qNorm): string
+    {
+        $stripped = preg_replace(
+            '/\b(gia bao nhieu|bao nhieu tien|bao nhieu|con hang khong|con hang|het hang|con khong|co ban|co cuon|co sach|co bo|co khong|tac gia la ai|tac gia|cua ai|ai viet|nha xuat ban|nxb nao|nxb|noi ve gi|noi dung|tom tat|review|chi tiet|giam bao nhieu|giam gia|khong)\b/',
+            ' ',
+            $qNorm
+        ) ?? $qNorm;
+        $tokens = array_values(array_filter(
+            explode(' ', trim($stripped)),
+            static fn(string $w): bool => $w !== '' && !in_array($w, self::STOP_WORDS, true)
+        ));
+        return implode(' ', $tokens);
+    }
+
+    /**
      * Ẩn thông tin cá nhân nhạy cảm (SĐT, email, số thẻ) trước khi gửi tới dịch vụ AI bên ngoài.
      */
     public static function scrubPii(string $text): string
     {
         $text = preg_replace('/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/u', '[đã ẩn email]', $text) ?? $text;
-        $text = preg_replace('/\b(?:\d[ -]*?){13,19}\b/u', '[đã ẩn số thẻ]', $text) ?? $text;
-        $text = preg_replace('/(?:\+?84|0)(?:[\s.-]*\d){8,10}\b/u', '[đã ẩn SĐT]', $text) ?? $text;
+        $text = preg_replace('/(?<![0-9.,])\b(?:\d[ -]?){13,19}\b(?![0-9.,])/u', '[đã ẩn số thẻ]', $text) ?? $text;
+        $text = preg_replace('/(?<![0-9a-zA-Z.,])(?:\+?84|0)(?:[.\s-]?\d){8,10}(?![0-9.,])/u', '[đã ẩn SĐT]', $text) ?? $text;
         return $text;
     }
 
     /**
-     * Bước 4: Xử lý hội thoại tư vấn AI với RAG trên dữ liệu sách thật + dự phòng đa nhà cung cấp.
+     * Bước 4: Xử lý hội thoại tư vấn AI với RAG trên dữ liệu sách & cửa hàng thật + dự phòng đa nhà cung cấp.
      *
      * @param array<string, mixed> $payload
      * @return array{reply: string, books: list<array<string, mixed>>, provider: string}
@@ -587,7 +790,9 @@ final class BookChatbot
         }
 
         $history = [];
-        foreach (array_slice($rawMessages, -8) as $m) {
+        $lastAssistantBookIds = [];
+        $allShownBookIds = [];
+        foreach (array_slice($rawMessages, -10) as $m) {
             if (!is_array($m)) {
                 continue;
             }
@@ -597,8 +802,21 @@ final class BookChatbot
                 continue;
             }
             $content = self::scrubPii(mb_substr($content, 0, 1000, 'UTF-8'));
-            $history[] = ['role' => $role, 'content' => $content];
+            $bookIds = [];
+            if ($role === 'assistant' && !empty($m['bookIds']) && is_array($m['bookIds'])) {
+                foreach (array_slice($m['bookIds'], 0, 4) as $bid) {
+                    if (is_string($bid) && preg_match('/^[a-zA-Z0-9_-]{1,64}$/', $bid)) {
+                        $bookIds[] = $bid;
+                        $allShownBookIds[] = $bid;
+                    }
+                }
+                if ($bookIds !== []) {
+                    $lastAssistantBookIds = $bookIds;
+                }
+            }
+            $history[] = ['role' => $role, 'content' => $content, 'bookIds' => $bookIds];
         }
+        $allShownBookIds = array_values(array_unique($allShownBookIds));
 
         $lastUser = '';
         for ($i = count($history) - 1; $i >= 0; $i--) {
@@ -612,34 +830,70 @@ final class BookChatbot
         }
 
         $index = $this->getIndexedBooks();
-        $found = $this->retrieveRelevantBooks($index, $lastUser, $history, 8);
+        $byId = [];
+        foreach ($index as $b) {
+            $byId[(string) $b['id']] = $b;
+        }
+
+        $found = $this->retrieveRelevantBooks($index, $lastUser, $history, 10, $lastAssistantBookIds, $allShownBookIds);
+        $storeContext = $this->buildStoreContext($index);
 
         $catalogLines = [];
         foreach ($found as $b) {
-            $desc = mb_substr((string) ($b['description'] ?? ''), 0, 150, 'UTF-8');
-            $stockText = !empty($b['inStock']) ? 'Còn hàng' : 'Tạm hết hàng';
+            $desc = mb_substr((string) ($b['description'] ?? ''), 0, 220, 'UTF-8');
+            $stockText = !empty($b['inStock']) ? ('Còn ' . (int) ($b['stock'] ?? 1) . ' cuốn') : 'Tạm hết hàng';
+            $saleText = ((int) ($b['discountPercent'] ?? 0)) > 0
+                ? (' (Giảm ' . $b['discountPercent'] . '% từ ' . $b['originalPriceFormatted'] . ')')
+                : '';
+            $pubText = !empty($b['publisher']) ? (' - NXB: ' . $b['publisher']) : '';
             $catalogLines[] = sprintf(
-                '[[%s]] %s - Tác giả: %s - Giá: %s - Thể loại: %s - %s - %s',
+                '[[%s]] %s | Tác giả: %s%s | Giá: %s%s | Thể loại: %s | %s | Đã bán: %d | Mô tả: %s',
                 $b['id'],
                 $b['title'],
                 $b['author'],
+                $pubText,
                 $b['priceFormatted'],
+                $saleText,
                 $b['category'] ?: 'Sách',
                 $stockText,
+                (int) ($b['soldCount'] ?? 0),
                 $desc
             );
         }
         $catalogBlock = $catalogLines !== []
             ? implode("\n", $catalogLines)
-            : '(chưa tìm thấy sách khớp trong kho)';
+            : '(không có sản phẩm khớp trực tiếp với câu hỏi này)';
 
-        $system = $this->buildSystemPrompt($catalogBlock);
-        [$rawReply, $provider] = $this->dispatchAiProviders($system, $history, $payload, $index, $found, $lastUser);
-
-        $byId = [];
-        foreach ($index as $b) {
-            $byId[(string) $b['id']] = $b;
+        // Bổ sung thông tin sách đã gợi ý ở lượt trước vào lịch sử để AI hiểu câu hỏi nối tiếp ("cuốn 1", "cuốn đó")
+        $enrichedHistory = [];
+        foreach ($history as $turn) {
+            $text = $turn['content'];
+            if ($turn['role'] === 'assistant' && !empty($turn['bookIds'])) {
+                $shownNames = [];
+                foreach ($turn['bookIds'] as $idxNum => $bid) {
+                    if (isset($byId[$bid])) {
+                        $shownNames[] = sprintf('#%d "%s" [[%s]] (%s)', $idxNum + 1, $byId[$bid]['title'], $bid, $byId[$bid]['priceFormatted']);
+                    }
+                }
+                if ($shownNames !== []) {
+                    $text .= "\n[Thẻ sách đã hiển thị kèm theo theo thứ tự: " . implode('; ', $shownNames) . ']';
+                }
+            }
+            $enrichedHistory[] = ['role' => $turn['role'], 'content' => $text];
         }
+
+        $system = $this->buildSystemPrompt($storeContext, $catalogBlock);
+        [$rawReply, $provider] = $this->dispatchAiProviders(
+            $system,
+            $enrichedHistory,
+            $payload,
+            $index,
+            $found,
+            $lastUser,
+            $history,
+            $lastAssistantBookIds,
+            $allShownBookIds
+        );
 
         $matchedBooks = [];
         $seenIds = [];
@@ -655,7 +909,6 @@ final class BookChatbot
             }
         }
 
-        // Thay [[id]]: nếu AI dùng [[id]] thay cho tên sách thì điền tên sách thật vào câu; nếu đã viết tên sách ngay trước đó thì bỏ mã [[id]]; nếu id lạ không tồn tại thì xóa sạch
         $cleanReply = preg_replace_callback(
             '/\[\[\s*([a-zA-Z0-9_-]{0,64})\s*\]\]/u',
             static function (array $m) use ($byId, $rawReply): string {
@@ -667,10 +920,14 @@ final class BookChatbot
                 $pos = strpos($rawReply, $m[0]);
                 if ($pos !== false) {
                     $before = substr($rawReply, max(0, $pos - 180), min(180, $pos));
+                    $after = substr($rawReply, $pos + strlen($m[0]), 180);
                     $titleNorm = self::normalize($title);
                     $shortTitleNorm = explode(' ', $titleNorm);
                     $headNorm = implode(' ', array_slice($shortTitleNorm, 0, min(3, count($shortTitleNorm))));
-                    if ($headNorm !== '' && str_contains(self::normalize($before), $headNorm)) {
+                    if (
+                        $headNorm !== ''
+                        && (str_contains(self::normalize($before), $headNorm) || str_contains(self::normalize($after), $headNorm))
+                    ) {
                         return '';
                     }
                 }
@@ -687,7 +944,7 @@ final class BookChatbot
         if ($cleanReply === '') {
             $cleanReply = $matchedBooks !== []
                 ? 'Mình gợi ý cho bạn các đầu sách phù hợp đang có tại Sách Hay bên dưới nhé:'
-                : 'Hiện nhà sách Sách Hay chưa tìm thấy đầu sách khớp với yêu cầu này. Bạn có thể cho mình biết thêm thể loại hoặc tác giả bạn yêu thích không?';
+                : 'Mình chưa hiểu rõ ý bạn lắm, bạn có thể nói chi tiết hơn điều bạn đang cần tìm hoặc hỏi bất kỳ chủ đề nào nhé!';
         }
 
         return [
@@ -697,42 +954,180 @@ final class BookChatbot
         ];
     }
 
-    private function buildSystemPrompt(string $catalogBlock): string
+    /**
+     * Lấy thông tin cửa hàng, danh mục, flash sale và danh sách mã giảm giá thực tế từ DB.
+     *
+     * @param list<array<string, mixed>> $index
+     * @return array<string, mixed>
+     */
+    private function getStoreSnapshot(array $index): array
+    {
+        $catCounts = [];
+        $onSale = [];
+        $booksOnly = [];
+        $totalInStock = 0;
+
+        foreach ($index as $b) {
+            if (!empty($b['inStock'])) {
+                $totalInStock++;
+            }
+            $cat = (string) ($b['category'] ?: 'Khác');
+            $catCounts[$cat] = ($catCounts[$cat] ?? 0) + 1;
+            if ((int) ($b['discountPercent'] ?? 0) > 0 && !empty($b['inStock'])) {
+                $onSale[] = $b;
+            }
+            if ($cat !== 'Văn Phòng Phẩm') {
+                $booksOnly[] = $b;
+            }
+        }
+        arsort($catCounts);
+        usort($onSale, static fn(array $a, array $b): int => ((int) $b['discountPercent'] <=> (int) $a['discountPercent']) ?: ((int) $b['soldCount'] <=> (int) $a['soldCount']));
+
+        $vouchers = [];
+        try {
+            $vouchers = $this->db->run(
+                "SELECT code, kind, value, minimum, cap FROM vouchers WHERE active=1 ORDER BY CASE WHEN kind='shipping' THEN 1 WHEN kind='percentage' THEN 2 ELSE 3 END, value DESC"
+            )->fetchAll();
+        } catch (Throwable) {
+            $vouchers = [];
+        }
+
+        $channels = [];
+        $cfgFile = dirname(__DIR__) . '/chatbox-config.php';
+        if (is_file($cfgFile)) {
+            $loaded = @require $cfgFile;
+            if (is_array($loaded)) {
+                foreach ($loaded as $name => $url) {
+                    if (is_string($name) && is_string($url) && filter_var($url, FILTER_VALIDATE_URL) && parse_url($url, PHP_URL_SCHEME) === 'https') {
+                        $channels[$name] = $url;
+                    }
+                }
+            }
+        }
+
+        $bankAvailable = class_exists('Orders') && Orders::bank() !== null;
+
+        return [
+            'totalItems' => count($index),
+            'totalInStock' => $totalInStock,
+            'catCounts' => $catCounts,
+            'onSaleCount' => count($onSale),
+            'topSale' => array_slice($onSale, 0, 5),
+            'vouchers' => $vouchers,
+            'channels' => $channels,
+            'bankAvailable' => $bankAvailable,
+            'booksOnly' => $booksOnly,
+        ];
+    }
+
+    /**
+     * Tạo block ngữ cảnh cửa hàng đầy đủ cho AI Prompt.
+     *
+     * @param list<array<string, mixed>> $index
+     */
+    private function buildStoreContext(array $index): string
+    {
+        $snap = $this->getStoreSnapshot($index);
+        $catTextParts = [];
+        foreach ($snap['catCounts'] as $name => $cnt) {
+            $catTextParts[] = sprintf('%s (%d)', $name, $cnt);
+        }
+
+        $shipVouchers = [];
+        $pctVouchers = [];
+        $fixVouchers = [];
+        foreach ($snap['vouchers'] as $v) {
+            $code = (string) $v['code'];
+            $min = (int) $v['minimum'];
+            $val = (int) $v['value'];
+            $cap = $v['cap'] !== null ? (int) $v['cap'] : null;
+            $minStr = $min > 0 ? ('từ ' . number_format($min, 0, ',', '.') . '₫') : 'từ 0₫';
+            if ($v['kind'] === 'shipping' && count($shipVouchers) < 5) {
+                $shipVouchers[] = sprintf('%s (freeship tối đa %s, đơn %s)', $code, number_format($val, 0, ',', '.') . '₫', $minStr);
+            } elseif ($v['kind'] === 'percentage' && count($pctVouchers) < 5) {
+                $capStr = $cap ? (', tối đa ' . number_format($cap, 0, ',', '.') . '₫') : '';
+                $pctVouchers[] = sprintf('%s (giảm %d%%%s, đơn %s)', $code, $val, $capStr, $minStr);
+            } elseif ($v['kind'] === 'fixed' && count($fixVouchers) < 5) {
+                $fixVouchers[] = sprintf('%s (giảm %s, đơn %s)', $code, number_format($val, 0, ',', '.') . '₫', $minStr);
+            }
+        }
+
+        $saleLines = [];
+        foreach (array_slice($snap['topSale'], 0, 4) as $sb) {
+            $saleLines[] = sprintf('[[%s]] %s (-%d%%, còn %s)', $sb['id'], $sb['title'], (int) $sb['discountPercent'], $sb['priceFormatted']);
+        }
+
+        $payMethods = ['COD (tiền mặt khi nhận hàng, được kiểm tra ngoại quan)', 'Nhận tại nhà sách (' . self::STORE_ADDRESS . ')'];
+        if ($snap['bankAvailable']) {
+            $payMethods[] = 'Chuyển khoản VietQR';
+        }
+
+        $lines = [
+            '- Tên cửa hàng: Sách Hay (Nhà sách trực tuyến & có nhận tại tiệm).',
+            '- Địa chỉ: ' . self::STORE_ADDRESS . ' (giờ mở cửa trực tiếp đang cập nhật; hỗ trợ đặt hàng và nhắn tin trực tuyến 24/7 tại /about).',
+            '- Email liên hệ: ' . self::STORE_EMAIL . ($snap['channels'] !== [] ? ' | Kênh hỗ trợ hiển thị ngay dưới khung chat: ' . implode(', ', array_keys($snap['channels'])) : ''),
+            '- Chính sách vận chuyển & đổi trả: Miễn phí giao hàng toàn quốc đơn từ 250.000 ₫; đổi trả miễn phí trong 7 ngày nếu lỗi in ấn/vận chuyển; cam kết 100% sách chính hãng.',
+            '- Thanh toán: ' . implode('; ', $payMethods) . '.',
+            '- Hội viên: Đăng ký tại /account được tặng 150 Sách Xu và tích điểm 2% giá trị mọi đơn hàng hoàn thành.',
+            '- Đường dẫn nội bộ trên web (có thể gợi ý dạng /ten-trang): /books (tất cả sách), /books?sort=sale (Flash Sale Giờ Vàng), /cart (giỏ hàng), /checkout (thanh toán), /orders (tra cứu & hủy đơn), /account#vouchers (kho voucher), /about (giới thiệu & form liên hệ).',
+            sprintf('- Quy mô kho hiện tại: %d sản phẩm (%d còn hàng, %d đang giảm giá). Danh mục: %s.', $snap['totalItems'], $snap['totalInStock'], $snap['onSaleCount'], implode(', ', $catTextParts)),
+            sprintf('- Kho Voucher đang hoạt động (%d mã): Freeship [%s]; Giảm %% [%s]; Giảm tiền [%s]. Xem đủ tại /account#vouchers.', count($snap['vouchers']), implode('; ', $shipVouchers), implode('; ', $pctVouchers), implode('; ', $fixVouchers)),
+        ];
+        if ($saleLines !== []) {
+            $lines[] = '- Một số tựa sách giảm sâu nổi bật (Flash Sale): ' . implode(' | ', $saleLines);
+        }
+        return implode("\n", $lines);
+    }
+
+    private function buildSystemPrompt(string $storeContext, string $catalogBlock): string
     {
         return <<<PROMPT
-Bạn là trợ lý tư vấn sách của cửa hàng Sách Hay. Trả lời bằng tiếng Việt, thân thiện, tự nhiên, ngắn gọn (tối đa 5-6 câu).
+Bạn là **Trợ lý thông minh của nhà sách Sách Hay** — am hiểu sâu rộng về sách, văn học, kinh tế, tâm lý, kỹ năng, học tập, công nghệ, đời sống và nắm rõ toàn bộ thông tin cửa hàng Sách Hay. Trả lời bằng tiếng Việt tự nhiên, ấm áp, sắc sảo và đi thẳng vào trọng tâm câu hỏi của người dùng.
 
-Quy tắc bắt buộc:
-- CHỈ gợi ý sách có trong DANH_MỤC bên dưới. Tuyệt đối KHÔNG bịa tên sách, tác giả, giá hay đường dẫn link.
-- Nếu khách hỏi đích danh một cuốn sách hoặc tác giả mà tên đó KHÔNG xuất hiện trong DANH_MỤC bên dưới, bạn PHẢI nói thẳng là hiện tại cửa hàng Sách Hay chưa có cuốn đó và hỏi thêm sở thích của khách (có thể gợi ý tối đa 2 cuốn gần chủ đề nhất trong DANH_MỤC nếu thực sự liên quan).
-- Khi nhắc tới sách trong DANH_MỤC, LUÔN ghi kèm mã sách theo đúng dạng [[id]] (ví dụ: [[book-03]]) ngay sau tên sách để hệ thống tự động gắn thẻ sản phẩm và đường dẫn thật. Tuyệt đối không tự viết URL hay đường dẫn.
-- Gợi ý tối đa 3 cuốn mỗi lần, nêu lý do ngắn gọn vì sao cuốn đó hợp với nhu cầu của khách.
-- Nếu câu hỏi không liên quan đến sách hoặc mua sắm tại Sách Hay (freeship đơn từ 250.000 ₫, đổi trả lỗi in ấn trong 7 ngày), hãy nhẹ nhàng đưa cuộc trò chuyện quay về chủ đề sách.
-- Không hỏi và không ghi nhận thông tin cá nhân nhạy cảm (số điện thoại, địa chỉ, số thẻ).
+Nguyên tắc trò chuyện:
+1. **Hiểu và trả lời trọn vẹn mọi câu hỏi của người dùng**:
+   - Nếu khách hỏi về sách (tóm tắt nội dung, thông điệp, tác giả, so sánh các cuốn, cách áp dụng vào cuộc sống, gợi ý theo tâm trạng/nghề nghiệp/độ tuổi/ngân sách/quà tặng): giải đáp sâu sắc, có chiều sâu, dễ hiểu.
+   - Nếu khách hỏi câu hỏi kiến thức phổ thông, học tập, kỹ năng, lập trình, đời sống, hoặc trò chuyện tự nhiên ngoài phạm vi mua sách: hãy trả lời thông minh, hữu ích và chính xác như một trợ lý am hiểu; chỉ gợi ý thêm sách trong DANH_MỤC nếu thực sự liên quan tự nhiên, không gượng ép gắn sách khi khách chỉ đang chào hỏi hoặc hỏi việc khác.
+   - Nếu khách hỏi về cửa hàng Sách Hay (địa chỉ, liên hệ, mã giảm giá, flash sale, phí ship, thanh toán, đổi trả, đặt hàng, tra cứu đơn, tích điểm): dùng **chính xác 100%** dữ liệu ở phần THONG_TIN_CUA_HANG bên dưới.
+2. **Trung thực về dữ liệu kho sách & thẻ sản phẩm**:
+   - CHỈ giới thiệu sản phẩm/giá/mã giảm giá thật có trong THONG_TIN_CUA_HANG hoặc DANH_MỤC bên dưới. Tuyệt đối KHÔNG bịa tên sách, giá tiền, tồn kho hay URL ngoài (`http...`).
+   - Nếu khách hỏi đích danh một tựa sách/tác giả KHÔNG có trong DANH_MỤC, hãy nói rõ hiện kho Sách Hay chưa có cuốn đó (vẫn có thể chia sẻ đôi nét kiến thức về tác phẩm/chủ đề đó nếu bạn biết, rồi gợi ý các tựa sách gần nhất đang có trong DANH_MỤC).
+   - Khi nhắc tới sách có trong DANH_MỤC, LUÔN gắn kèm mã `[[id]]` ngay cạnh tên sách (ví dụ: “Đắc Nhân Tâm” [[book-03]]) để hệ thống tự gắn thẻ bấm vào xem/mua. Gợi ý tối đa 3-4 cuốn tiêu biểu mỗi lần.
+3. **Trình bày rõ ràng, dễ đọc**:
+   - Chỉ dùng `**chữ đậm**`, gạch đầu dòng `•`, xuống dòng thoáng, và đường dẫn nội bộ ngắn gọn như `/account#vouchers`, `/books?sort=sale`, `/orders`, `/about` (không dùng tiêu đề `###`, đường kẻ `---`, hay URL dạng `https://...`).
+   - Không hỏi hay thu thập thông tin cá nhân nhạy cảm (SĐT, địa chỉ nhà riêng khách hàng, số thẻ).
 
-DANH_MỤC:
+THONG_TIN_CUA_HANG:
+{$storeContext}
+
+DANH_MỤC_SACH_LIEN_QUAN:
 {$catalogBlock}
 PROMPT;
     }
 
     /**
-     * Gọi Gemini làm chính -> dự phòng sang Groq -> OpenRouter -> Tư vấn thông minh nội bộ trên kho sách thật.
+     * Gọi Gemini làm chính -> dự phòng sang Groq -> OpenRouter -> Bộ suy luận thông minh nội bộ.
      *
-     * @param list<array{role:string, content:string}> $history
+     * @param list<array{role:string, content:string}> $enrichedHistory
      * @param array<string, mixed> $payload
      * @param list<array<string, mixed>> $index
      * @param list<array<string, mixed>> $found
+     * @param list<array{role:string, content:string, bookIds:list<string>}> $rawHistory
+     * @param list<string> $recentBookIds
+     * @param list<string> $excludeBookIds
      * @return array{0: string, 1: string}
      */
     private function dispatchAiProviders(
         string $system,
-        array $history,
+        array $enrichedHistory,
         array $payload,
         array $index,
         array $found,
-        string $lastUser
+        string $lastUser,
+        array $rawHistory,
+        array $recentBookIds,
+        array $excludeBookIds
     ): array {
-        // Chỉ cho phép mô phỏng lỗi nhà cung cấp chính khi bật rõ APP_DEBUG=1 ở môi trường phát triển cục bộ
         $simulatePrimaryDown = false;
         if (
             Env::get('APP_DEBUG') === '1'
@@ -756,7 +1151,7 @@ PROMPT;
             }
             foreach ($modelsToTry as $model) {
                 try {
-                    $text = $this->callGemini($geminiKey, $model, $system, $history);
+                    $text = $this->callGemini($geminiKey, $model, $system, $enrichedHistory);
                     if (trim($text) !== '') {
                         return [$text, 'gemini'];
                     }
@@ -775,7 +1170,7 @@ PROMPT;
                     $groqKey,
                     $groqModel,
                     $system,
-                    $history
+                    $enrichedHistory
                 );
                 if (trim($text) !== '') {
                     return [$text, 'groq'];
@@ -794,7 +1189,7 @@ PROMPT;
                     $openRouterKey,
                     $openRouterModel,
                     $system,
-                    $history
+                    $enrichedHistory
                 );
                 if (trim($text) !== '') {
                     return [$text, 'openrouter'];
@@ -804,107 +1199,89 @@ PROMPT;
             }
         }
 
-        return [$this->buildLocalAdvisorReply($index, $found, $lastUser), 'local-catalog'];
+        return [
+            $this->buildLocalAdvisorReply($index, $found, $lastUser, $rawHistory, $recentBookIds, $excludeBookIds),
+            'local-catalog',
+        ];
     }
 
     /**
-     * Chế độ tư vấn thông minh nội bộ (hoạt động ngay cả khi máy mới tải từ GitHub chưa cấu hình API key trong .env).
-     * Chỉ gợi ý 100% sách có thật trong kho SQLite của Sách Hay, kèm thẻ sản phẩm và đường dẫn thật.
+     * Bộ suy luận & hội thoại thông minh nội bộ (hoạt động ngay cả khi chưa cấu hình API key trong .env).
+     * Hiểu ngữ cảnh nối tiếp nhiều lượt, giải đáp thông tin cửa hàng, voucher, flash sale, giá/tồn kho,
+     * phép tính nhanh, và tư vấn chọn sách thông minh trên toàn bộ kho dữ liệu thật.
      *
      * @param list<array<string, mixed>> $index
      * @param list<array<string, mixed>> $found
+     * @param list<array{role:string, content:string, bookIds:list<string>}> $history
+     * @param list<string> $recentBookIds
+     * @param list<string> $excludeBookIds
      */
-    private function buildLocalAdvisorReply(array $index, array $found, string $userMessage): string
-    {
+    private function buildLocalAdvisorReply(
+        array $index,
+        array $found,
+        string $userMessage,
+        array $history = [],
+        array $recentBookIds = [],
+        array $excludeBookIds = []
+    ): string {
         $qNorm = self::normalize($userMessage);
+        $snap = $this->getStoreSnapshot($index);
 
-        // 1. Hỏi chính sách giao hàng / đổi trả / thanh toán
-        if (preg_match('/\b(freeship|phi ship|giao hang|van chuyen|doi tra|hoan tien|thanh toan|cod|chuyen khoan)\b/', $qNorm)) {
-            $top = [];
-            foreach ($index as $b) {
-                if (!empty($b['inStock'])) {
-                    $top[] = $b;
-                    if (count($top) >= 2) {
-                        break;
-                    }
-                }
-            }
-            $extra = '';
-            if ($top !== []) {
-                $tags = array_map(static fn(array $b): string => '“' . $b['title'] . '” [[' . $b['id'] . ']]', $top);
-                $extra = ' Nhân tiện, bạn có thể tham khảo các tựa sách bán chạy nhất như ' . implode(' và ', $tags) . ' bên dưới nhé!';
-            }
-            return 'Tại Sách Hay, đơn hàng từ 250.000 ₫ được miễn phí giao hàng toàn quốc, hỗ trợ đổi trả trong 7 ngày nếu có lỗi in ấn và thanh toán linh hoạt qua COD hoặc chuyển khoản VietQR.' . $extra;
+        $byId = [];
+        foreach ($index as $b) {
+            $byId[(string) $b['id']] = $b;
         }
 
-        // 2. Chào hỏi xã giao ngắn
-        if (preg_match('/^(xin chao|chao|chao shop|chao ad|hello|hi|alo|hey)(\s+shop|\s+ad|\s+ban)?$/', $qNorm)) {
-            $picks = [];
-            foreach ($index as $b) {
-                if (!empty($b['inStock'])) {
-                    $picks[] = $b;
-                    if (count($picks) >= 3) {
-                        break;
-                    }
-                }
-            }
-            $lines = ['Chào bạn! Mình là trợ lý tư vấn của nhà sách Sách Hay. Bạn đang tìm sách theo chủ đề, tác giả hay mức giá nào?'];
-            if ($picks !== []) {
-                $names = array_map(static fn(array $b): string => '“' . $b['title'] . '” [[' . $b['id'] . ']]', $picks);
-                $lines[] = 'Trong lúc chọn, bạn có thể xem thử các tựa sách bán chạy nhất hiện nay: ' . implode(', ', $names) . '.';
-            }
-            return implode(' ', $lines);
+        // 1. Hỏi thăm / nhận diện bản thân / cảm ơn / tạm biệt / tính toán nhanh
+        $metaReply = $this->tryReplyConversationalMeta($qNorm, $userMessage, $index, $snap);
+        if ($metaReply !== null) {
+            return $metaReply;
         }
 
-        // 3. Kiểm tra câu hỏi tìm đích danh cuốn sách ("có bán cuốn X không", "cửa hàng có X không")
-        $asksAvailability = (bool) preg_match('/\b(co ban|co cuon|co sach|co bo|con hang|co khong|tim cuon)\b/', $qNorm);
-        $directMatches = self::suggest($index, $userMessage, 4);
+        // 2. Xử lý câu hỏi nối tiếp nói về các cuốn sách vừa gợi ý ở lượt trước
+        $followUpReply = $this->tryReplyFollowUpOnRecentBooks($qNorm, $byId, $recentBookIds);
+        if ($followUpReply !== null) {
+            return $followUpReply;
+        }
+
+        // 3. Giải đáp chính xác thông tin cửa hàng, địa chỉ, liên hệ, mã giảm giá, mua hàng, tra đơn, danh mục
+        $storeReply = $this->tryReplyStorePolicyAndInfo($qNorm, $index, $snap);
+        if ($storeReply !== null) {
+            return $storeReply;
+        }
+
+        // 4. Hỏi chi tiết về một tựa sách cụ thể (giá, còn hàng, tác giả, NXB, nội dung, giảm giá) hoặc hỏi "có bán X không"
+        $bookSpecificReply = $this->tryReplySpecificBookInquiry($qNorm, $userMessage, $index, $byId, $found);
+        if ($bookSpecificReply !== null) {
+            return $bookSpecificReply;
+        }
+
+        // 5. Các truy vấn đặc biệt: Flash Sale, rẻ nhất, đắt nhất, khoảng giá, mẹo đọc sách / chọn quà
+        $specialReply = $this->tryReplySpecialQueries($qNorm, $index, $snap, $found, $excludeBookIds);
+        if ($specialReply !== null) {
+            return $specialReply;
+        }
+
+        // 6. Nếu không khớp từ khóa cụ thể trong kho sách (vd: câu hỏi kiến thức mở rộng hoàn toàn ngoài kho sách)
         $meaningfulTokens = array_values(array_filter(
             explode(' ', $qNorm),
             static fn(string $w): bool => strlen($w) >= 3 && !in_array($w, self::STOP_WORDS, true)
         ));
+        $hasCatalogHit = $this->hasRealCatalogRelevance($qNorm, $meaningfulTokens, $found);
 
-        $hasCategoryKeyword = false;
-        foreach (self::TOPIC_CATEGORY_KEYWORDS as $kwList) {
-            foreach ($kwList as $kw) {
-                if (str_contains($qNorm, $kw)) {
-                    $hasCategoryKeyword = true;
-                    break 2;
-                }
-            }
+        if (!$hasCatalogHit && $meaningfulTokens !== []) {
+            return "Câu hỏi này nằm ngoài phạm vi tra cứu nhanh của chế độ nội bộ (hiện máy chủ chưa cấu hình `GEMINI_API_KEY` trong `.env` để bật AI hội thoại tổng quát).\n\n"
+                . "Tuy vậy, ngay lúc này mình vẫn có thể hỗ trợ bạn ngay:\n"
+                . "• **Tìm & tư vấn {$snap['totalItems']} đầu sách** theo tên, tác giả, thể loại hoặc ngân sách (vd: *\"sách tâm lý dưới 100k\"*, *\"One Piece còn hàng không\"*)\n"
+                . "• **Xem Flash Sale & {$snap['onSaleCount']} sách đang giảm giá** tại /books?sort=sale\n"
+                . "• **Tra 43 mã Voucher & Freeship** tại /account#vouchers, **hướng dẫn đặt hàng** hoặc **địa chỉ liên hệ** tại /about\n"
+                . 'Bạn muốn mình tìm thử chủ đề sách hoặc thông tin nào của Sách Hay nhé?';
         }
 
-        $hasStrongTitleOrAuthorHit = false;
-        if ($directMatches !== []) {
-            $topBook = $directMatches[0];
-            $topNorm = self::normalize($topBook['title'] . ' ' . $topBook['author']);
-            $matchedCount = 0;
-            foreach ($meaningfulTokens as $tk) {
-                if (str_contains($topNorm, $tk)) {
-                    $matchedCount++;
-                }
-            }
-            if ($meaningfulTokens === [] || $matchedCount >= max(1, (int) ceil(count($meaningfulTokens) * 0.5))) {
-                $hasStrongTitleOrAuthorHit = true;
-            }
-        }
-
-        if ($asksAvailability && !$hasStrongTitleOrAuthorHit) {
-            if ($hasCategoryKeyword && $found !== []) {
-                $alt = array_slice($found, 0, 2);
-                $altDesc = array_map(
-                    static fn(array $b): string => sprintf('“%s” [[%s]] (%s)', $b['title'], $b['id'], $b['priceFormatted']),
-                    $alt
-                );
-                return 'Hiện tại cửa hàng Sách Hay chưa có đầu sách bạn vừa hỏi trong kho. Nếu bạn quan tâm chủ đề này, bạn có thể tham khảo ' . implode(' hoặc ', $altDesc) . ' bên dưới nhé!';
-            }
-            return 'Hiện tại cửa hàng Sách Hay chưa có đầu sách bạn vừa hỏi trong kho. Bạn có thể chia sẻ thêm thể loại yêu thích (Văn học, Kinh tế, Kỹ năng sống, Truyện tranh...) để mình gợi ý cuốn phù hợp đang có sẵn nhé!';
-        }
-
-        // 4. Nếu chưa tìm được cuốn nào khớp từ khóa -> lấy top sách bán chạy còn hàng
+        // 7. Tư vấn tối đa 3 cuốn phù hợp nhất kèm lý do từ dữ liệu thật
         $picks = array_slice($found, 0, 3);
         if ($picks === []) {
-            foreach ($index as $b) {
+            foreach ($snap['booksOnly'] as $b) {
                 if (!empty($b['inStock'])) {
                     $picks[] = $b;
                     if (count($picks) >= 3) {
@@ -915,25 +1292,480 @@ PROMPT;
             if ($picks === []) {
                 return 'Hiện nhà sách Sách Hay chưa tìm thấy đầu sách khớp với yêu cầu này. Bạn hãy thử cho mình biết thể loại (Văn học, Kinh tế, Kỹ năng sống, Truyện tranh, Thiếu nhi...) mà bạn muốn đọc nhé!';
             }
-            $items = array_map(
-                static fn(array $b): string => sprintf('“%s” [[%s]] của %s (%s)', $b['title'], $b['id'], $b['author'], $b['priceFormatted']),
-                $picks
-            );
-            return 'Hiện mình chưa tìm thấy tên sách khớp chính xác với từ khóa của bạn trong kho Sách Hay. Bạn có thể cho mình biết thêm thể loại yêu thích, hoặc tham khảo các tựa sách nổi bật đang có sẵn: ' . implode('; ', $items) . '.';
         }
 
-        // 5. Tư vấn tự nhiên tối đa 3 cuốn phù hợp nhất kèm lý do từ dữ liệu thật
+        return "Dựa trên kho sách hiện có của Sách Hay, mình gợi ý cho bạn các lựa chọn phù hợp nhất:\n"
+            . $this->formatBookBullets($picks)
+            . "\nBạn bấm vào thẻ sách bên dưới để xem chi tiết hoặc hỏi thêm như *\"cuốn đầu tiên giá bao nhiêu\"*, *\"so sánh 2 cuốn này\"*, *\"còn cuốn nào rẻ hơn không\"* nhé!";
+    }
+
+    /**
+     * @param list<array<string, mixed>> $index
+     * @param array<string, mixed> $snap
+     */
+    private function tryReplyConversationalMeta(string $qNorm, string $rawMessage, array $index, array $snap): ?string
+    {
+        if (preg_match('/^(xin chao|chao|chao shop|chao ad|hello|hi|alo|hey|chao ban)(\s+shop|\s+ad|\s+ban|\s+tro ly)?$/', $qNorm)) {
+            $picks = [];
+            foreach ($snap['booksOnly'] as $b) {
+                if (!empty($b['inStock'])) {
+                    $picks[] = $b;
+                    if (count($picks) >= 3) {
+                        break;
+                    }
+                }
+            }
+            $intro = "Chào bạn! Mình là **Trợ lý Sách Hay** — mình có thể giúp bạn tìm sách theo nhu cầu/ngân sách, kiểm tra giá & tồn kho, tra mã giảm giá, xem Flash Sale và giải đáp chính sách mua hàng.";
+            if ($picks !== []) {
+                $tags = array_map(static fn(array $b): string => '“' . $b['title'] . '” [[' . $b['id'] . ']]', $picks);
+                $intro .= "\n\nBạn đang quan tâm thể loại nào? Hoặc xem nhanh vài tựa sách đang bán chạy nhất: " . implode(', ', $tags) . '.';
+            }
+            return $intro;
+        }
+
+        if (preg_match('/\b(ban la ai|ten gi|lam duoc gi|biet lam gi|co thong minh|giup duoc gi|chuc nang)\b/', $qNorm)) {
+            $vCount = count($snap['vouchers']) ?: 43;
+            return "Mình là **Trợ lý tư vấn của nhà sách Sách Hay**! Hiện mình nắm toàn bộ **{$snap['totalItems']} sản phẩm** thuộc **8 danh mục** và **{$vCount} mã voucher** đang hoạt động.\n\n"
+                . "Bạn có thể hỏi mình bất cứ điều gì về:\n"
+                . "• **Tìm & so sánh sách**: theo tên, tác giả, chủ đề, tâm trạng hoặc tầm giá (vd: *\"sách kinh tế dưới 120k\"*)\n"
+                . "• **Săn ưu đãi**: mã giảm giá, freeship từ 0đ, sách Flash Sale giảm sâu\n"
+                . "• **Thông tin cửa hàng & đơn hàng**: địa chỉ, liên hệ, cách đặt hàng, thanh toán COD/VietQR, tra cứu đơn tại /orders\n"
+                . "• **Hỏi nối tiếp tự nhiên**: vd *\"cuốn đầu tiên còn hàng không\"*, *\"tìm cuốn khác rẻ hơn\"*!";
+        }
+
+        if (preg_match('/^(cam on|thank|thanks|thank you|tks|cam on ban|cam on shop|hay qua|tuyet voi|ok|oke|uk|vang|da)(\s+ban|\s+shop|\s+ad|\s+nhieu|\s+nhe)?$/', $qNorm)) {
+            return 'Rất vui được hỗ trợ bạn! Nếu cần tìm thêm sách hay kiểm tra mã giảm giá, giao hàng hay đơn hàng, bạn cứ nhắn mình bất cứ lúc nào nhé.';
+        }
+
+        if (preg_match('/^(tam biet|bye|goodbye|hen gap lai)$/', $qNorm)) {
+            return 'Tạm biệt bạn! Chúc bạn có những giờ phút đọc sách thật thú vị cùng Sách Hay.';
+        }
+
+        // Phép tính nhanh (hữu ích khi khách tự tính tổng tiền sách / trừ mã giảm giá)
+        $calcRaw = mb_strtolower($rawMessage, 'UTF-8');
+        $calcRaw = preg_replace('/(\d)[.,](?=\d{3}(?:\D|$))/', '$1', $calcRaw) ?? $calcRaw;
+        $calcRaw = str_replace(',', '.', $calcRaw);
+        $calcRaw = preg_replace('/(\d+(?:\.\d+)?)\s*k\b/i', '(${1}*1000)', $calcRaw) ?? $calcRaw;
+        if (preg_match('/^\s*(?:tinh\s+|bang\s+|ket qua\s+)?(\d+(?:\.\d+)?)\s*([+\-*\/])\s*(\d+(?:\.\d+)?)\s*(?:=\s*\??)?\s*\??\s*$/u', trim($calcRaw), $cm)) {
+            $a = (float) $cm[1];
+            $op = $cm[2];
+            $b = (float) $cm[3];
+            $ans = match ($op) {
+                '+' => $a + $b,
+                '-' => $a - $b,
+                '*' => $a * $b,
+                '/' => $b != 0.0 ? $a / $b : null,
+                default => null,
+            };
+            if ($ans !== null) {
+                $fmtNum = static fn(float $n): string => (abs($n - round($n)) < 0.0001)
+                    ? number_format((int) round($n), 0, ',', '.')
+                    : rtrim(rtrim(number_format($n, 2, ',', '.'), '0'), ',');
+                return sprintf('Kết quả phép tính **%s %s %s** là **%s** nhé!', $fmtNum($a), $op, $fmtNum($b), $fmtNum($ans));
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $byId
+     * @param list<string> $recentBookIds
+     */
+    private function tryReplyFollowUpOnRecentBooks(string $qNorm, array $byId, array $recentBookIds): ?string
+    {
+        if ($recentBookIds === []) {
+            return null;
+        }
+        $recentBooks = [];
+        foreach ($recentBookIds as $rid) {
+            if (isset($byId[$rid])) {
+                $recentBooks[] = $byId[$rid];
+            }
+        }
+        if ($recentBooks === []) {
+            return null;
+        }
+
+        // So sánh các cuốn vừa gợi ý
+        if (str_contains($qNorm, 'so sanh') && count($recentBooks) >= 2) {
+            $lines = ["Mình so sánh nhanh các lựa chọn vừa rồi để bạn dễ chọn nhé:"];
+            foreach (array_slice($recentBooks, 0, 3) as $idx => $b) {
+                $sale = ((int) $b['discountPercent']) > 0 ? " (giảm {$b['discountPercent']}%)" : '';
+                $stock = !empty($b['inStock']) ? "còn {$b['stock']} cuốn" : 'tạm hết';
+                $lines[] = sprintf(
+                    '• **#%d “%s”** [[%s]]: **%s**%s · %s · %s · Đã bán %s bản',
+                    $idx + 1,
+                    $b['title'],
+                    $b['id'],
+                    $b['priceFormatted'],
+                    $sale,
+                    $b['category'],
+                    $stock,
+                    number_format((int) $b['soldCount'], 0, ',', '.')
+                );
+            }
+            $cheapest = $recentBooks[0];
+            $mostPopular = $recentBooks[0];
+            foreach ($recentBooks as $b) {
+                if ((int) $b['price'] < (int) $cheapest['price']) {
+                    $cheapest = $b;
+                }
+                if ((int) $b['soldCount'] > (int) $mostPopular['soldCount']) {
+                    $mostPopular = $b;
+                }
+            }
+            $lines[] = sprintf('👉 Tiết kiệm nhất là **“%s”** (%s); được nhiều độc giả chọn nhất là **“%s”** (%s lượt bán).', $cheapest['title'], $cheapest['priceFormatted'], $mostPopular['title'], number_format((int) $mostPopular['soldCount'], 0, ',', '.'));
+            return implode("\n", $lines);
+        }
+
+        // Chọn đúng cuốn theo thứ tự ("cuốn đầu", "cuốn 2", "cuốn cuối", "cuốn đó")
+        $target = null;
+        if (preg_match('/\b(cuon dau|cuon 1|cuon mot|cuon thu nhat|quyen dau|quyen 1)\b/', $qNorm)) {
+            $target = $recentBooks[0];
+        } elseif (preg_match('/\b(cuon thu 2|cuon 2|cuon hai|quyen 2|quyen thu 2)\b/', $qNorm) && isset($recentBooks[1])) {
+            $target = $recentBooks[1];
+        } elseif (preg_match('/\b(cuon thu 3|cuon 3|cuon ba|quyen 3|quyen thu 3)\b/', $qNorm) && isset($recentBooks[2])) {
+            $target = $recentBooks[2];
+        } elseif (preg_match('/\b(cuon cuoi|quyen cuoi)\b/', $qNorm)) {
+            $target = $recentBooks[count($recentBooks) - 1];
+        } elseif (preg_match('/\b(cuon do|quyen do|cuon nay|quyen nay|cuon vua roi)\b/', $qNorm)
+            && preg_match('/\b(gia|con hang|tac gia|nxb|nha xuat ban|noi dung|tom tat|chi tiet|giam gia|bao nhieu)\b/', $qNorm)) {
+            $target = $recentBooks[0];
+        }
+
+        if ($target !== null) {
+            return $this->describeSingleBookDetail($target, $qNorm);
+        }
+
+        return null;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $index
+     * @param array<string, mixed> $snap
+     */
+    private function tryReplyStorePolicyAndInfo(string $qNorm, array $index, array $snap): ?string
+    {
+        $qClean = str_replace('da an sdt', ' ', $qNorm);
+        $sections = [];
+
+        // Địa chỉ / mua trực tiếp / bản đồ / giờ mở cửa / liên hệ
+        if (preg_match('/\b(o dau|dia chi|cua hang o|chi nhanh|ban do|map|tai tiem|truc tiep|gio mo cua|may gio|lien he|email|mail|zalo|facebook|hotline|so dien thoai|sdt|nhan tin)\b/', $qClean)) {
+            $parts = [
+                '**Thông tin cửa hàng Sách Hay:**',
+                '• **Địa chỉ:** ' . self::STORE_ADDRESS . ' (bạn có thể đặt giao toàn quốc hoặc chọn **Nhận tại nhà sách**, xem bản đồ tại /about).',
+                '• **Email hỗ trợ:** ' . self::STORE_EMAIL . ' (hoặc gửi lời nhắn trực tuyến 24/7 ở biểu mẫu trên trang /about).',
+            ];
+            if ($snap['channels'] !== []) {
+                $parts[] = '• **Kênh chat nhanh:** ' . implode(', ', array_keys($snap['channels'])) . ' — bạn bấm trực tiếp vào nút bên dưới khung chat để mở ngay.';
+            }
+            if (preg_match('/\b(gio mo cua|may gio)\b/', $qClean)) {
+                $parts[] = '• **Giờ mở cửa tại tiệm:** Hiện đang được cập nhật trên web; hệ thống đặt hàng và nhận tin nhắn trực tuyến luôn mở **24/7**.';
+            }
+            $sections[] = implode("\n", $parts);
+        }
+
+        // Mã giảm giá / Voucher
+        if (preg_match('/\b(ma giam gia|voucher|coupon|ma khuyen mai|ma uu dai|code giam|ma freeship|giam gia nao)\b/', $qClean)) {
+            $vouchers = $snap['vouchers'];
+            if ($vouchers === []) {
+                $sections[] = 'Hiện bạn có thể kiểm tra các ưu đãi mới nhất ở mục Kho Voucher tại /account#vouchers hoặc săn deal trực tiếp ở trang /books?sort=sale nhé!';
+            } else {
+                $shipList = [];
+                $pctList = [];
+                $fixList = [];
+                foreach ($vouchers as $v) {
+                    $code = (string) $v['code'];
+                    $min = (int) $v['minimum'];
+                    $val = (int) $v['value'];
+                    $cap = $v['cap'] !== null ? (int) $v['cap'] : null;
+                    $minTxt = $min > 0 ? ('đơn từ ' . number_format($min, 0, ',', '.') . '₫') : 'đơn từ 0₫';
+                    if ($v['kind'] === 'shipping' && count($shipList) < 3) {
+                        $shipList[] = "**{$code}** (tối đa " . number_format($val, 0, ',', '.') . "₫, {$minTxt})";
+                    } elseif ($v['kind'] === 'percentage' && count($pctList) < 4) {
+                        $capTxt = $cap ? (', tối đa ' . number_format($cap, 0, ',', '.') . '₫') : '';
+                        $pctList[] = "**{$code}** (giảm {$val}%{$capTxt}, {$minTxt})";
+                    } elseif ($v['kind'] === 'fixed' && count($fixList) < 3) {
+                        $fixList[] = "**{$code}** (giảm " . number_format($val, 0, ',', '.') . "₫, {$minTxt})";
+                    }
+                }
+                $totalV = count($vouchers);
+                $sections[] = "Sách Hay hiện có **{$totalV} mã voucher đang áp dụng**! Một số mã nổi bật:\n"
+                    . '• **Freeship:** ' . implode('; ', $shipList) . "\n"
+                    . '• **Giảm theo %:** ' . implode('; ', $pctList) . "\n"
+                    . '• **Giảm tiền trực tiếp:** ' . implode('; ', $fixList) . "\n"
+                    . 'Bạn có thể xem toàn bộ và lưu mã tại /account#vouchers hoặc nhập trực tiếp ở bước thanh toán /checkout nhé!';
+            }
+        }
+
+        // Cách đặt hàng / thanh toán / kiểm tra đơn / hủy đơn / hội viên
+        if (preg_match('/\b(cach mua|dat hang|mua nhu the nao|huong dan mua|thanh toan|cod|vietqr|chuyen khoan|tra cuu don|kiem tra don|theo doi don|huy don|hoi vien|sach xu|tich diem)\b/', $qClean)) {
+            $pay = $snap['bankAvailable']
+                ? 'COD (tiền mặt, kiểm tra ngoại quan khi nhận), **Chuyển khoản VietQR**, hoặc **Nhận tại nhà sách**'
+                : 'COD (tiền mặt, kiểm tra ngoại quan khi nhận) hoặc **Nhận tại nhà sách**';
+            $sections[] = "**Hướng dẫn mua hàng & dịch vụ tại Sách Hay:**\n"
+                . "• **Đặt hàng nhanh:** Bấm thêm sách vào giỏ → vào /cart chọn sách & áp mã voucher → qua /checkout điền thông tin nhận hàng.\n"
+                . "• **Thanh toán:** Hỗ trợ {$pay}.\n"
+                . "• **Tra cứu & hủy đơn:** Xem trạng thái đơn hàng bất cứ lúc nào tại /orders (có thể hủy đơn khi còn ở trạng thái Chờ xác nhận).\n"
+                . "• **Ưu đãi hội viên:** Đăng ký tài khoản tại /account được tặng ngay **150 Sách Xu** và tích **2%** giá trị mọi đơn hoàn thành.";
+        }
+
+        // Vận chuyển / freeship / đổi trả / sách thật
+        if (preg_match('/\b(freeship|phi ship|giao hang|van chuyen|doi tra|hoan tien|bao hanh|sach that|chinh hang)\b/', $qClean)) {
+            $policyBlock = "**Chính sách giao hàng & cam kết của Sách Hay:**\n"
+                . "• **Freeship:** Tự động miễn phí giao hàng toàn quốc cho đơn từ **250.000 ₫** (hoặc dùng mã **FREESHIP0D** cho đơn từ 0₫ tại /account#vouchers).\n"
+                . "• **Đổi trả 7 ngày:** Miễn phí đổi mới nếu sách gặp lỗi in ấn từ NXB hoặc hư hỏng khi vận chuyển.\n"
+                . "• **100% chính hãng:** Cam kết ấn phẩm thật từ các NXB uy tín, được kiểm tra ngoại quan trước khi thanh toán COD.";
+            if ($sections === []) {
+                $top = [];
+                foreach ($snap['booksOnly'] as $b) {
+                    if (!empty($b['inStock'])) {
+                        $top[] = $b;
+                        if (count($top) >= 2) {
+                            break;
+                        }
+                    }
+                }
+                if ($top !== []) {
+                    $tags = array_map(static fn(array $b): string => '“' . $b['title'] . '” [[' . $b['id'] . ']]', $top);
+                    $policyBlock .= "\n\nNhân tiện, bạn có thể tham khảo các tựa sách bán chạy nhất như " . implode(' và ', $tags) . ' bên dưới nhé!';
+                }
+            }
+            $sections[] = $policyBlock;
+        }
+
+        // Danh mục / shop bán gì
+        if (preg_match('/\b(ban gi|nhung gi|the loai nao|danh muc nao|co may loai|bao nhieu sach|kho sach)\b/', $qClean)) {
+            $catLines = [];
+            foreach ($snap['catCounts'] as $cName => $cnt) {
+                $catLines[] = "• **{$cName}:** {$cnt} sản phẩm";
+            }
+            $sections[] = "Hiện Sách Hay có **{$snap['totalItems']} sản phẩm** (trong đó **{$snap['onSaleCount']}** sản phẩm đang giảm giá) chia thành 8 nhóm chính:\n"
+                . implode("\n", $catLines)
+                . "\nBạn có thể duyệt toàn bộ tại /books hoặc nhắn cho mình thể loại bạn thích để mình lọc giúp nhé!";
+        }
+
+        if ($sections !== []) {
+            return implode("\n\n", $sections);
+        }
+
+        return null;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $index
+     * @param array<string, array<string, mixed>> $byId
+     * @param list<array<string, mixed>> $found
+     */
+    private function tryReplySpecificBookInquiry(
+        string $qNorm,
+        string $rawMessage,
+        array $index,
+        array $byId,
+        array $found
+    ): ?string {
+        $asksAvailability = (bool) preg_match('/\b(co ban|co cuon|co sach|co bo|con hang|co khong|tim cuon)\b/', $qNorm);
+        $asksDetailAttr = (bool) preg_match('/\b(gia bao nhieu|bao nhieu tien|gia sao|con khong|con hang|het hang|tac gia|cua ai|ai viet|nxb|nha xuat ban|noi dung|noi ve gi|tom tat|review|hay khong|giam bao nhieu)\b/', $qNorm);
+
+        if (!$asksAvailability && !$asksDetailAttr) {
+            return null;
+        }
+        // Nếu câu mang ý tìm rộng/lọc tiếp ("tìm cuốn khác rẻ hơn", "tìm cuốn bán chạy dưới 100k") thì để bộ gợi ý tổng hợp xử lý
+        if (preg_match('/\b(re hon|dat hon|cuon khac|them cuon|con nua|duoi \d|tren \d|ban chay|flash sale|the loai)\b/', $qNorm)) {
+            return null;
+        }
+
+        $cleanPhrase = self::extractBookSearchPhrase($qNorm);
+        $meaningfulTokens = array_values(array_filter(
+            explode(' ', $cleanPhrase !== '' ? $cleanPhrase : $qNorm),
+            static fn(string $w): bool => strlen($w) >= 2 && !in_array($w, self::STOP_WORDS, true)
+        ));
+        if ($meaningfulTokens === []) {
+            return null;
+        }
+        $directMatches = $cleanPhrase !== '' ? self::suggest($index, $cleanPhrase, 4) : [];
+        if ($directMatches === []) {
+            $directMatches = self::suggest($index, $rawMessage, 4);
+        }
+
+        $bestBook = null;
+        if ($directMatches !== []) {
+            $candidate = $directMatches[0];
+            $topNorm = self::normalize($candidate['title'] . ' ' . $candidate['author']);
+            $matchedCount = 0;
+            foreach ($meaningfulTokens as $tk) {
+                if (str_contains(' ' . $topNorm . ' ', ' ' . $tk . ' ') || str_contains($topNorm, $tk)) {
+                    $matchedCount++;
+                }
+            }
+            if ($meaningfulTokens === [] || $matchedCount >= max(1, (int) ceil(count($meaningfulTokens) * 0.5))) {
+                $bestBook = $byId[(string) $candidate['id']] ?? null;
+            }
+        }
+
+        if ($bestBook !== null) {
+            return $this->describeSingleBookDetail($bestBook, $qNorm);
+        }
+
+        if ($asksAvailability) {
+            $hasCategoryKeyword = false;
+            foreach (self::TOPIC_CATEGORY_KEYWORDS as $kwList) {
+                foreach ($kwList as $kw) {
+                    if (str_contains($qNorm, $kw)) {
+                        $hasCategoryKeyword = true;
+                        break 2;
+                    }
+                }
+            }
+            if ($hasCategoryKeyword && $found !== []) {
+                $alt = array_slice($found, 0, 2);
+                $altDesc = array_map(
+                    static fn(array $b): string => sprintf('“%s” [[%s]] (%s)', $b['title'], $b['id'], $b['priceFormatted']),
+                    $alt
+                );
+                return 'Hiện tại cửa hàng Sách Hay chưa có đúng đầu sách bạn vừa hỏi trong kho. Tuy nhiên cùng chủ đề này, bạn có thể tham khảo ' . implode(' hoặc ', $altDesc) . ' bên dưới nhé!';
+            }
+            return 'Hiện tại cửa hàng Sách Hay chưa có đầu sách bạn vừa hỏi trong kho. Bạn có thể chia sẻ thêm thể loại yêu thích (Văn học, Kinh tế, Kỹ năng sống, Truyện tranh...) để mình gợi ý cuốn tương tự đang có sẵn nhé!';
+        }
+
+        return null;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $index
+     * @param array<string, mixed> $snap
+     * @param list<array<string, mixed>> $found
+     * @param list<string> $excludeBookIds
+     */
+    private function tryReplySpecialQueries(
+        string $qNorm,
+        array $index,
+        array $snap,
+        array $found,
+        array $excludeBookIds
+    ): ?string {
+        $intent = self::parseSearchIntent($qNorm);
+
+        // Hỏi Flash Sale / giảm giá mạnh nhất
+        if ($intent['wantsSale'] && !preg_match('/\b(duoi|tu|tren)\s*\d/', $qNorm) && count(explode(' ', $qNorm)) <= 10) {
+            $picks = [];
+            foreach ($snap['topSale'] as $b) {
+                if (!in_array((string) $b['id'], $excludeBookIds, true)) {
+                    $picks[] = $b;
+                }
+                if (count($picks) >= 3) {
+                    break;
+                }
+            }
+            if ($picks === []) {
+                $picks = array_slice($snap['topSale'], 0, 3);
+            }
+            if ($picks !== []) {
+                return "Hiện Sách Hay đang có **{$snap['onSaleCount']} sản phẩm giảm giá** trong chương trình Flash Sale Giờ Vàng! Nổi bật nhất gồm:\n"
+                    . $this->formatBookBullets($picks)
+                    . "\nBạn có thể săn thêm toàn bộ ưu đãi tại /books?sort=sale nhé!";
+            }
+        }
+
+        // Hỏi sách rẻ nhất / đắt nhất
+        if ($intent['wantsCheap'] && preg_match('/\b(re nhat|thap nhat)\b/', $qNorm)) {
+            $pool = $intent['wantsStationery'] ? $index : $snap['booksOnly'];
+            $inStockPool = array_values(array_filter($pool, static fn(array $b): bool => !empty($b['inStock'])));
+            usort($inStockPool, static fn(array $a, array $b): int => (int) $a['price'] <=> (int) $b['price']);
+            $picks = array_slice($inStockPool, 0, 3);
+            if ($picks !== []) {
+                $label = $intent['wantsStationery'] ? 'sản phẩm' : 'đầu sách';
+                return "Các {$label} có mức giá mềm nhất đang còn hàng tại Sách Hay:\n"
+                    . $this->formatBookBullets($picks);
+            }
+        }
+        if ($intent['wantsExpensive']) {
+            $pool = $intent['wantsStationery'] ? $index : $snap['booksOnly'];
+            $inStockPool = array_values(array_filter($pool, static fn(array $b): bool => !empty($b['inStock'])));
+            usort($inStockPool, static fn(array $a, array $b): int => (int) $b['price'] <=> (int) $a['price']);
+            $picks = array_slice($inStockPool, 0, 3);
+            if ($picks !== []) {
+                return "Các sản phẩm phiên bản đặc biệt / giá trị cao nổi bật đang còn hàng:\n"
+                    . $this->formatBookBullets($picks);
+            }
+        }
+
+        // Hỏi bí quyết đọc sách / thói quen đọc
+        if (preg_match('/\b(bi quyet doc|cach doc sach|doc sach hieu qua|tai sao nen doc|luoi doc|buon ngu khi doc)\b/', $qNorm)) {
+            $picks = array_slice($found, 0, 2);
+            $tip = "Để duy trì thói quen đọc sách hứng thú mà không bị chán hay buồn ngủ, bạn có thể thử 3 mẹo nhỏ:\n"
+                . "• **Chọn cuốn ngắn, gần vấn đề bạn đang quan tâm** thay vì ép mình đọc sách quá hàn lâm ngay từ đầu.\n"
+                . "• **Đọc 10–15 trang cố định mỗi ngày** (ví dụ trước khi ngủ hoặc lúc uống cà phê sáng) để tạo phản xạ tự nhiên.\n"
+                . "• **Ghi lại 1 ý hay nhất** sau mỗi chương để thấy sách thực sự hữu ích ngay lập tức.";
+            if ($picks !== []) {
+                $tip .= "\n\nNếu cần sách dễ đọc, truyền cảm hứng để bắt đầu ngay, bạn xem thử:\n" . $this->formatBookBullets($picks);
+            }
+            return $tip;
+        }
+
+        return null;
+    }
+
+    /**
+     * Tạo câu trả lời chi tiết cho 1 cuốn sách cụ thể theo khía cạnh khách hỏi.
+     *
+     * @param array<string, mixed> $b
+     */
+    private function describeSingleBookDetail(array $b, string $qNorm): string
+    {
+        $title = (string) $b['title'];
+        $id = (string) $b['id'];
+        $author = (string) $b['author'];
+        $pub = trim((string) ($b['publisher'] ?? ''));
+        $cat = trim((string) ($b['category'] ?? ''));
+        $price = (string) $b['priceFormatted'];
+        $orig = (string) ($b['originalPriceFormatted'] ?? $price);
+        $disc = (int) ($b['discountPercent'] ?? 0);
+        $stock = (int) ($b['stock'] ?? 0);
+        $sold = (int) ($b['soldCount'] ?? 0);
+        $desc = trim((string) ($b['description'] ?? ''));
+
+        $priceLine = $disc > 0
+            ? "**{$price}** (đang giảm **{$disc}%** so với giá bìa {$orig})"
+            : "**{$price}**";
+        $stockLine = $stock > 0 ? "còn **{$stock} cuốn** trong kho" : '**tạm hết hàng**';
+        $pubLine = $pub !== '' ? " · NXB: **{$pub}**" : '';
+
+        $lines = [sprintf('Thông tin chi tiết về **“%s”** [[%s]]:', $title, $id)];
+        $lines[] = "• **Giá bán:** {$priceLine} | **Tình trạng:** {$stockLine}";
+        $lines[] = "• **Tác giả:** {$author}{$pubLine}" . ($cat !== '' ? " · **Danh mục:** {$cat}" : '') . ($sold > 0 ? ' · Đã bán ' . number_format($sold, 0, ',', '.') . ' bản' : '');
+
+        $isBoilerplate = (bool) preg_match('/^Tác phẩm (chất lượng|xuất sắc|tiêu biểu|đặc sắc)/u', $desc);
+        if ($desc !== '' && (!$isBoilerplate || str_contains($qNorm, 'noi dung') || str_contains($qNorm, 'tom tat') || str_contains($qNorm, 'noi ve'))) {
+            $summary = mb_substr($desc, 0, 260, 'UTF-8');
+            if (mb_strlen($desc, 'UTF-8') > 260) {
+                $summary = rtrim($summary, " ,;.") . '...';
+            }
+            $lines[] = "• **Giới thiệu:** {$summary}";
+        }
+        $lines[] = 'Bạn có thể bấm trực tiếp vào thẻ sách bên dưới để xem đầy đủ hoặc thêm vào giỏ hàng nhé!';
+        return implode("\n", $lines);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $picks
+     */
+    private function formatBookBullets(array $picks): string
+    {
         $bullets = [];
         foreach ($picks as $b) {
             $cat = trim((string) ($b['category'] ?? ''));
             $desc = trim((string) ($b['description'] ?? ''));
             $sold = (int) ($b['soldCount'] ?? 0);
+            $disc = (int) ($b['discountPercent'] ?? 0);
             $isBoilerplate = (bool) preg_match('/^Tác phẩm (chất lượng|xuất sắc|tiêu biểu|đặc sắc)/u', $desc);
+
             $reason = '';
             if ($desc !== '' && !$isBoilerplate) {
                 $firstSentence = preg_split('/(?<=[.!?])\s+/u', $desc, 2)[0] ?? $desc;
-                $reason = mb_substr(trim($firstSentence), 0, 110, 'UTF-8');
-                if (mb_strlen($firstSentence, 'UTF-8') > 110) {
+                $reason = mb_substr(trim($firstSentence), 0, 120, 'UTF-8');
+                if (mb_strlen($firstSentence, 'UTF-8') > 120) {
                     $reason = rtrim($reason, " ,;.") . '...';
                 }
             } else {
@@ -941,27 +1773,66 @@ PROMPT;
                 if ($cat !== '') {
                     $parts[] = 'thuộc mục ' . $cat;
                 }
+                if ($disc > 0) {
+                    $parts[] = 'đang giảm ' . $disc . '%';
+                }
                 if ($sold > 0) {
                     $parts[] = 'đã bán ' . number_format($sold, 0, ',', '.') . ' bản';
                 }
                 $reason = $parts !== [] ? ucfirst(implode(', ', $parts)) . '.' : '';
             }
-            $line = sprintf(
-                '• “%s” [[%s]] (%s — %s)',
-                $b['title'],
-                $b['id'],
-                $b['author'],
-                $b['priceFormatted']
-            );
+
+            $priceTag = $disc > 0
+                ? sprintf('%s, giảm %d%%', $b['priceFormatted'], $disc)
+                : (string) $b['priceFormatted'];
+
+            $line = sprintf('• **“%s”** [[%s]] (%s — %s)', $b['title'], $b['id'], $b['author'], $priceTag);
             if ($reason !== '') {
                 $line .= ': ' . $reason;
             }
             $bullets[] = $line;
         }
+        return implode("\n", $bullets);
+    }
 
-        return "Dựa trên kho sách hiện có của Sách Hay, mình gợi ý cho bạn các tựa sách phù hợp nhất:\n"
-            . implode("\n", $bullets)
-            . "\nBạn bấm vào thẻ sách bên dưới để xem chi tiết hoặc nhắn thêm sở thích để mình lọc kỹ hơn nhé!";
+    /**
+     * Kiểm tra xem câu hỏi có liên quan thật tới kho sách/chủ đề đọc hay là câu hỏi ngoài lề hoàn toàn.
+     *
+     * @param list<string> $meaningfulTokens
+     * @param list<array<string, mixed>> $found
+     */
+    private function hasRealCatalogRelevance(string $qNorm, array $meaningfulTokens, array $found): bool
+    {
+        if (preg_match('/\b(thoi tiet|du bao thoi tiet|nhiet do|hom nay troi|may gio roi|ket qua xo so|ti so bong da)\b/', $qNorm)) {
+            return false;
+        }
+        if (preg_match('/\b(sach|truyen|truyen tranh|manga|comic|van hoc|kinh te|tam ly|ky nang|thieu nhi|giao khoa|ngoai van|van phong pham|tac gia|nha xuat ban|mua|dat hang|gia|re|dat|sale|giam|qua tang|doc|re hon|khac|them)\b/', $qNorm)) {
+            return true;
+        }
+        foreach (self::TOPIC_CATEGORY_KEYWORDS as $kwList) {
+            foreach ($kwList as $kw) {
+                if (str_contains($qNorm, $kw)) {
+                    return true;
+                }
+            }
+        }
+        foreach (array_keys(self::SEMANTIC_EXPANSIONS) as $trigger) {
+            if (str_contains($qNorm, $trigger)) {
+                return true;
+            }
+        }
+        if ($found === [] || $meaningfulTokens === []) {
+            return false;
+        }
+        $top = $found[0];
+        $titleAuthorCat = ' ' . (string) ($top['_s'] ?? '') . ' ';
+        $hitCount = 0;
+        foreach ($meaningfulTokens as $tk) {
+            if (strlen($tk) >= 3 && preg_match('/\b' . preg_quote($tk, '/') . '\b/', $titleAuthorCat) === 1) {
+                $hitCount++;
+            }
+        }
+        return $hitCount >= 1;
     }
 
     /**
@@ -985,6 +1856,9 @@ PROMPT;
             'model' => $model,
             'system_instruction' => $system,
             'input' => $inputText,
+            'generation_config' => [
+                'max_output_tokens' => 1600,
+            ],
             'store' => false,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
@@ -1041,7 +1915,7 @@ PROMPT;
         $body = json_encode([
             'model' => $model,
             'messages' => $messages,
-            'max_tokens' => 450,
+            'max_tokens' => 950,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
         [$status, $raw] = $this->httpPostJson(

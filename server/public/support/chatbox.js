@@ -19,9 +19,9 @@
   const suggestDropdown = find('#sh-suggest-dropdown');
   const suggestList = find('#sh-suggest-list');
 
-  const STORAGE_KEY = 'sachhay.ai_chat.v2';
+  const STORAGE_KEY = 'sachhay.ai_chat.v3';
   const GREETING =
-    'Xin chào! 📚 Mình là trợ lý tư vấn của Sách Hay. Bạn có thể gõ vài chữ cái ở ô tìm nhanh phía trên hoặc nhắn nhu cầu đọc sách bên dưới để mình chọn những cuốn có thật trong kho cho bạn nhé!';
+    'Xin chào! 📚 Mình là trợ lý thông minh của **Sách Hay**. Bạn có thể hỏi mình về tìm & so sánh sách, mã giảm giá, Flash Sale, địa chỉ – đơn hàng, hoặc trò chuyện bất kỳ chủ đề nào bạn quan tâm nhé!';
   const FALLBACK_COVER =
     'data:image/svg+xml;utf8,' +
     encodeURIComponent(
@@ -167,6 +167,75 @@
     } catch {}
   }
 
+  function safeInternalRoute(route) {
+    if (typeof route !== 'string') return null;
+    return /^\/(?:books(?:\?sort=sale|\?category=[^\s<>"]+|\/[a-zA-Z0-9_-]+)?|about(?:#[a-zA-Z0-9_-]+)?|account(?:#[a-zA-Z0-9_-]+)?|orders|cart|checkout)$/.test(route)
+      ? route
+      : null;
+  }
+
+  // Định dạng an toàn (chỉ dùng DOM node thuần, tuyệt đối không dùng innerHTML): hỗ trợ tiêu đề ###, **đậm**, *nghiêng*, `mã` và link nội bộ /...
+  function appendFormattedText(targetEl, rawText) {
+    targetEl.textContent = '';
+    const cleanedLines = String(rawText || '')
+      .split(/\r?\n/)
+      .map(line => {
+        if (/^\s*---+\s*$/.test(line)) return '';
+        if (/^\s*#{1,4}\s+/.test(line)) return '**' + line.replace(/^\s*#{1,4}\s+/, '').trim() + '**';
+        if (/^\s*\*\s+/.test(line)) return line.replace(/^\s*\*\s+/, '• ');
+        if (/^\s*>\s+/.test(line)) return line.replace(/^\s*>\s+/, '');
+        return line;
+      });
+    const text = cleanedLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const tokenRe = /(\*\*[^*\n]{1,220}\*\*|\*[^*\n]{1,180}\*|`[^`\n]{1,100}`|(?:^|[\s(])(\/(?:books(?:\?sort=sale|\/[a-zA-Z0-9_-]+)?|about(?:#[a-zA-Z0-9_-]+)?|account(?:#[a-zA-Z0-9_-]+)?|orders|cart|checkout))(?=[.,;:!?)\s]|$))/g;
+    let lastIdx = 0;
+    let match;
+
+    while ((match = tokenRe.exec(text)) !== null) {
+      const full = match[0];
+      let matchStart = match.index;
+      if (match[2] && full[0] !== '/') {
+        matchStart += full.indexOf('/');
+      }
+      if (matchStart > lastIdx) {
+        targetEl.append(document.createTextNode(text.slice(lastIdx, matchStart)));
+      }
+
+      if (match[2]) {
+        const route = safeInternalRoute(match[2]);
+        if (route) {
+          const link = document.createElement('a');
+          link.className = 'sh-chat-link';
+          link.href = route;
+          link.textContent = route;
+          targetEl.append(link);
+        } else {
+          targetEl.append(document.createTextNode(match[2]));
+        }
+      } else if (full.startsWith('**') && full.endsWith('**')) {
+        const strong = document.createElement('strong');
+        strong.textContent = full.slice(2, -2);
+        targetEl.append(strong);
+      } else if (full.startsWith('*') && full.endsWith('*')) {
+        const em = document.createElement('em');
+        em.textContent = full.slice(1, -1);
+        targetEl.append(em);
+      } else if (full.startsWith('`') && full.endsWith('`')) {
+        const code = document.createElement('code');
+        code.textContent = full.slice(1, -1);
+        targetEl.append(code);
+      } else {
+        targetEl.append(document.createTextNode(full));
+      }
+
+      lastIdx = match.index + full.length;
+    }
+
+    if (lastIdx < text.length) {
+      targetEl.append(document.createTextNode(text.slice(lastIdx)));
+    }
+  }
+
   function renderMessage(m, animate = false) {
     const bubble = document.createElement('div');
     bubble.className = 'sh-chat-msg';
@@ -206,24 +275,37 @@
       const step = Math.max(2, Math.ceil(words.length / 28));
       const tick = () => {
         idx = Math.min(words.length, idx + step);
-        textNodeWrap.textContent = words.slice(0, idx).join('');
-        scrollArea.scrollTop = scrollArea.scrollHeight;
         if (idx < words.length) {
+          const partial = words.slice(0, idx).join('');
+          appendFormattedText(
+            textNodeWrap,
+            partial.replace(/(?:\*\*[^*\n]*|\*[^*\n]*|`[^`\n]*)$/, m => m.replace(/^\*\*|^\*|^`/, ''))
+          );
+          scrollArea.scrollTop = scrollArea.scrollHeight;
           setTimeout(tick, 18);
-        } else if (booksContainer) {
-          booksContainer.hidden = false;
+        } else {
+          appendFormattedText(textNodeWrap, fullText);
+          if (booksContainer) {
+            booksContainer.hidden = false;
+          }
           scrollArea.scrollTop = scrollArea.scrollHeight;
         }
       };
       tick();
     } else {
-      textNodeWrap.textContent = fullText;
+      if (m.side === 'bot') {
+        appendFormattedText(textNodeWrap, fullText);
+      } else {
+        textNodeWrap.textContent = fullText;
+      }
       scrollArea.scrollTop = scrollArea.scrollHeight;
     }
   }
 
   function addMessage(side, text, books = [], animate = false) {
-    const msg = { side, text: String(text || ''), books: Array.isArray(books) ? books : [], at: Date.now() };
+    const safeBooks = Array.isArray(books) ? books : [];
+    const bookIds = safeBooks.map(b => b && b.id).filter(id => typeof id === 'string' && id !== '');
+    const msg = { side, text: String(text || ''), books: safeBooks, bookIds, at: Date.now() };
     history.push(msg);
     history = history.slice(-30);
     saveHistory();
@@ -589,14 +671,25 @@
     statusEl.hidden = false;
     scrollArea.scrollTop = scrollArea.scrollHeight;
 
-    // Gửi tối đa 8 tin nhắn gần nhất để AI nhớ ngữ cảnh cuộc trò chuyện
+    // Gửi tối đa 10 tin nhắn gần nhất kèm danh sách mã sách đã gợi ý để trợ lý hiểu câu hỏi nối tiếp
     const apiMessages = history
       .filter(m => m.text !== GREETING)
-      .slice(-8)
-      .map(m => ({
-        role: m.side === 'user' ? 'user' : 'assistant',
-        content: m.text,
-      }));
+      .slice(-10)
+      .map(m => {
+        const entry = {
+          role: m.side === 'user' ? 'user' : 'assistant',
+          content: m.text,
+        };
+        if (m.side === 'bot') {
+          const ids = Array.isArray(m.bookIds) && m.bookIds.length
+            ? m.bookIds
+            : (Array.isArray(m.books) ? m.books.map(b => b && b.id).filter(Boolean) : []);
+          if (ids.length) {
+            entry.bookIds = ids.slice(0, 4);
+          }
+        }
+        return entry;
+      });
 
     try {
       const res = await fetch('/api/chat', {

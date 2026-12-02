@@ -5873,8 +5873,9 @@ details.order p,
 }
 
 /* ==========================================================================
-   FULL-BLEED MANUAL-SCROLL APPLE/PEAR SHOWCASE UNDER SÁCH HAY HEADER ("/")
-   - Spans 100% edge-to-edge horizontally directly underneath .site-header
+   CENTERED (BANNER-WIDTH) MANUAL-SCROLL APPLE/PEAR SHOWCASE UNDER HEADER ("/")
+   - Matches .wrap width (min(1248px, 100% - 2rem)) aligned with .storefront-banners below
+   - Keeps tall viewport height on full-screen desktop; mobile stays full viewport
    - Driven by the user's own scroll wheel / touch swipe (just like original)
    - Smoothly fades into the Sách Hay homepage content at the end of the scroll
    ========================================================================== */
@@ -5884,21 +5885,23 @@ details.order p,
 
 .pear-scroll-runway {
     position: relative;
-    width: 100%;
+    width: min(1248px, 100% - 2rem);
     height: 5350vh;
-    background: #0b0a09;
-    margin: 0;
+    background: transparent;
+    margin: 1rem auto 0;
     padding: 0;
 }
 
 .pear-scroll-runway__sticky {
     position: sticky;
-    top: var(--sh-header-h, 156px);
+    top: calc(var(--sh-header-h, 156px) + 1rem);
     width: 100%;
-    height: calc(100vh - var(--sh-header-h, 156px));
-    height: calc(100dvh - var(--sh-header-h, 156px));
+    height: calc(100vh - var(--sh-header-h, 156px) - 2rem);
+    height: calc(100dvh - var(--sh-header-h, 156px) - 2rem);
     overflow: hidden;
+    border-radius: .7rem;
     background: #0b0a09;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
     will-change: opacity;
 }
 
@@ -5907,7 +5910,7 @@ details.order p,
     width: 100%;
     height: 100%;
     border: 0;
-    border-radius: 0;
+    border-radius: inherit;
     background: #0b0a09;
     pointer-events: none;
 }
@@ -5919,12 +5922,16 @@ details.order p,
 
 @media (max-width: 860px) {
     .pear-scroll-runway {
+        width: 100%;
         height: 7300vh;
+        margin: 0;
     }
     .pear-scroll-runway__sticky {
         top: 0;
         height: 100vh;
         height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
     }
 }
 
