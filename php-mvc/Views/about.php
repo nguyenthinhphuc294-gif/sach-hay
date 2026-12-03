@@ -108,6 +108,8 @@ $marqueeBooks = [
         </div>
     </section>
 
+    <?php require __DIR__ . '/about-leadership-3d.php'; ?>
+
     <!-- 3. Thẻ biểu tượng ngắn gọn (Liên hệ + Cam kết cốt lõi, mỗi thẻ 1 dòng súc tích) -->
     <section class="about-icon-grid" id="store-contact" aria-label="Thông tin liên hệ và dịch vụ" data-reveal>
         <article class="about-icon-card">
