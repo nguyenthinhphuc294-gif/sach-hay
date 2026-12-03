@@ -1,240 +1,194 @@
 <?php
-$floatingBooks3D = [
-    ['id' => 'book-03', 'title' => 'Đắc Nhân Tâm', 'slot' => 1],
-    ['id' => 'book-02', 'title' => 'Nhà Giả Kim', 'slot' => 2],
-    ['id' => 'book-09', 'title' => 'Hoàng Tử Bé', 'slot' => 3],
-    ['id' => 'book-263', 'title' => 'One Piece - Tập 107', 'slot' => 4],
+$fallbackFlyBooks = [
+    ['id' => 'book-03', 'slot' => 1],
+    ['id' => 'book-02', 'slot' => 2],
+    ['id' => 'book-09', 'slot' => 3],
+    ['id' => 'book-06', 'slot' => 4],
 ];
 
-$stageMotes = [
-    ['x' => '18%', 'y' => '24%', 'sz' => '5px', 'dur' => '5.6s', 'delay' => '-0.4s'],
-    ['x' => '34%', 'y' => '16%', 'sz' => '4px', 'dur' => '6.4s', 'delay' => '-2.1s'],
-    ['x' => '66%', 'y' => '14%', 'sz' => '6px', 'dur' => '5.9s', 'delay' => '-1.3s'],
-    ['x' => '82%', 'y' => '30%', 'sz' => '5px', 'dur' => '6.8s', 'delay' => '-3.2s'],
-    ['x' => '26%', 'y' => '60%', 'sz' => '4px', 'dur' => '5.4s', 'delay' => '-2.6s'],
-    ['x' => '76%', 'y' => '58%', 'sz' => '5px', 'dur' => '6.1s', 'delay' => '-0.9s'],
-];
-
-$stageSparks = [
-    ['x' => '20%', 'y' => '36%', 'sz' => '12px', 'clr' => '#ffe49e', 'dur' => '3.9s', 'delay' => '-0.6s'],
-    ['x' => '49%', 'y' => '11%', 'sz' => '15px', 'clr' => '#ffdf85', 'dur' => '4.6s', 'delay' => '-1.8s'],
-    ['x' => '80%', 'y' => '39%', 'sz' => '12px', 'clr' => '#ffd670', 'dur' => '4.2s', 'delay' => '-2.9s'],
-    ['x' => '50%', 'y' => '73%', 'sz' => '11px', 'clr' => '#fff2c2', 'dur' => '3.7s', 'delay' => '-1.1s'],
+$fallbackMotes = [
+    ['x' => '14%', 'y' => '24%', 'sz' => '5px', 'dur' => '5.8s', 'delay' => '-0.5s'],
+    ['x' => '28%', 'y' => '16%', 'sz' => '4px', 'dur' => '6.5s', 'delay' => '-1.9s'],
+    ['x' => '66%', 'y' => '15%', 'sz' => '6px', 'dur' => '6.1s', 'delay' => '-1.1s'],
+    ['x' => '84%', 'y' => '29%', 'sz' => '5px', 'dur' => '6.9s', 'delay' => '-3.1s'],
+    ['x' => '22%', 'y' => '64%', 'sz' => '4px', 'dur' => '5.5s', 'delay' => '-2.4s'],
+    ['x' => '79%', 'y' => '61%', 'sz' => '5px', 'dur' => '6.3s', 'delay' => '-0.8s'],
 ];
 ?>
-<link rel="stylesheet" href="/about-leadership-3d.css?v=2">
+<link rel="stylesheet" href="/about-leadership-3d.css?v=4">
 
-<section class="sh-leadership-3d" id="ban-dieu-hanh" aria-labelledby="sh-leadership-title" data-sh-leadership>
-    <div class="sh-leadership-3d__grid">
-        <div class="sh-leadership-3d__info">
-            <span class="sh-leadership-3d__eyebrow">
-                <span class="sh-leadership-3d__eyebrow-dot" aria-hidden="true"></span>
-                Không gian thư viện 3D · Ban điều hành
-            </span>
-            <h2 class="sh-leadership-3d__title" id="sh-leadership-title">
-                Những Người Giữ Nhịp <span>Nhà Sách Sách Hay</span>
-            </h2>
-            <p class="sh-leadership-3d__lead">
-                Phía sau từng kiện sách chỉn chu và trải nghiệm mua sắm trực tuyến ấm áp là sự đồng hành của đội ngũ điều hành trẻ trung — trân trọng giá trị tri thức và lắng nghe bạn đọc mỗi ngày.
-            </p>
+<section
+    class="sh-leadership-3d"
+    id="ban-dieu-hanh"
+    aria-labelledby="sh-lux-heading"
+    data-sh-leadership
+    data-renderer="fallback"
+>
+    <div class="sh-lux__frame">
+        <!-- BÊN TRÁI (~60%): KHÔNG GIAN THƯ VIỆN 3D ĐIỆN ẢNH -->
+        <div class="sh-lux__stage-col" data-shl-stage-wrap>
+            <canvas class="sh-lux__webgl" data-shl-canvas aria-hidden="true"></canvas>
 
-            <div class="sh-leadership-3d__roles" role="group" aria-label="Thành viên ban điều hành">
-                <button type="button" class="sh-leadership-3d__role-card" data-shl-focus="director" aria-pressed="false">
-                    <div class="sh-leadership-3d__role-top">
-                        <span class="sh-leadership-3d__outfit sh-leadership-3d__outfit--red">
-                            <span class="sh-leadership-3d__swatch sh-leadership-3d__swatch--red" aria-hidden="true"></span>
-                            Nam áo đỏ
-                        </span>
-                    </div>
-                    <h3 class="sh-leadership-3d__role-title">Giám đốc</h3>
-                    <p class="sh-leadership-3d__role-desc">
-                        Định hướng chiến lược kho sách chính hãng, kết nối đối tác xuất bản và nâng cấp trải nghiệm mua sắm.
-                    </p>
-                </button>
-
-                <button type="button" class="sh-leadership-3d__role-card" data-shl-focus="secretary" aria-pressed="false">
-                    <div class="sh-leadership-3d__role-top">
-                        <span class="sh-leadership-3d__outfit sh-leadership-3d__outfit--black">
-                            <span class="sh-leadership-3d__swatch sh-leadership-3d__swatch--black" aria-hidden="true"></span>
-                            Nữ áo đen
-                        </span>
-                    </div>
-                    <h3 class="sh-leadership-3d__role-title">Thư ký</h3>
-                    <p class="sh-leadership-3d__role-desc">
-                        Điều phối vận hành đơn hàng, hỗ trợ chăm sóc khách hàng và giữ quy trình giao nhận nhanh, chuẩn xác.
-                    </p>
-                </button>
-            </div>
-
-            <div class="sh-leadership-3d__footnote">
-                <span class="sh-leadership-3d__pill">✨ Rê chuột hoặc chạm thẻ chức vụ để tương tác ánh sáng 3D</span>
-            </div>
-        </div>
-
-        <div class="sh-leadership-3d__stage-wrap" data-shl-stage-wrap>
-            <div class="sh-leadership-3d__stage">
-                <!-- Kiến trúc vòm thư viện cổ điển đỏ đô & ánh vàng -->
-                <div class="sh-lead-backdrop" aria-hidden="true">
-                    <svg viewBox="0 0 800 540" preserveAspectRatio="xMidYMid slice">
+            <!-- Lớp hiển thị tức thì & dự phòng CSS 3D khi chưa tải/không hỗ trợ WebGL -->
+            <div class="sh-lux__fallback" data-shl-fallback>
+                <div class="sh-lux__backdrop" aria-hidden="true">
+                    <svg viewBox="0 0 900 720" preserveAspectRatio="xMidYMid slice">
                         <defs>
-                            <linearGradient id="shLeadArchGold" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#ffe599" stop-opacity="0.72"/>
-                                <stop offset="100%" stop-color="#d49328" stop-opacity="0.12"/>
-                            </linearGradient>
-                            <radialGradient id="shLeadHalo" cx="50%" cy="32%" r="52%">
-                                <stop offset="0%" stop-color="#ffdfa0" stop-opacity="0.58"/>
-                                <stop offset="48%" stop-color="#e39d3b" stop-opacity="0.18"/>
-                                <stop offset="100%" stop-color="#4e090e" stop-opacity="0"/>
+                            <radialGradient id="shLuxHalo" cx="46%" cy="38%" r="54%">
+                                <stop offset="0%" stop-color="#ffe194" stop-opacity="0.54"/>
+                                <stop offset="46%" stop-color="#d48c2a" stop-opacity="0.18"/>
+                                <stop offset="100%" stop-color="#280509" stop-opacity="0"/>
                             </radialGradient>
+                            <linearGradient id="shLuxGold" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#f6d57f" stop-opacity="0.72"/>
+                                <stop offset="100%" stop-color="#b87b1e" stop-opacity="0.12"/>
+                            </linearGradient>
                         </defs>
-
-                        <circle cx="400" cy="215" r="245" fill="url(#shLeadHalo)"/>
-
-                        <!-- Kệ sách hai bên chiều sâu perspective -->
-                        <g fill="#2e0508" stroke="#c88d32" stroke-opacity="0.24" stroke-width="1.5">
-                            <rect x="18" y="34" width="136" height="472" rx="8"/>
-                            <rect x="646" y="34" width="136" height="472" rx="8"/>
+                        <circle cx="415" cy="275" r="320" fill="url(#shLuxHalo)"/>
+                        <g fill="#1c0508" stroke="#c89135" stroke-opacity="0.22" stroke-width="1.4">
+                            <rect x="20" y="34" width="150" height="630" rx="6"/>
+                            <rect x="730" y="34" width="150" height="630" rx="6"/>
                         </g>
-                        <g stroke="#e7b65b" stroke-opacity="0.22" stroke-width="2">
-                            <line x1="28" y1="120" x2="144" y2="128"/>
-                            <line x1="28" y1="220" x2="144" y2="225"/>
-                            <line x1="28" y1="320" x2="144" y2="322"/>
-                            <line x1="28" y1="420" x2="144" y2="418"/>
-                            <line x1="656" y1="128" x2="772" y2="120"/>
-                            <line x1="656" y1="225" x2="772" y2="220"/>
-                            <line x1="656" y1="322" x2="772" y2="320"/>
-                            <line x1="656" y1="418" x2="772" y2="420"/>
+                        <g stroke="#e6b656" stroke-opacity="0.24" stroke-width="2">
+                            <line x1="30" y1="145" x2="160" y2="155"/>
+                            <line x1="30" y1="275" x2="160" y2="280"/>
+                            <line x1="30" y1="405" x2="160" y2="405"/>
+                            <line x1="30" y1="535" x2="160" y2="530"/>
+                            <line x1="740" y1="155" x2="870" y2="145"/>
+                            <line x1="740" y1="280" x2="870" y2="275"/>
+                            <line x1="740" y1="405" x2="870" y2="405"/>
+                            <line x1="740" y1="530" x2="870" y2="535"/>
                         </g>
-                        <!-- Gáy sách trang trí mờ trong kệ sâu -->
-                        <g fill="#8c1820" fill-opacity="0.48">
-                            <rect x="36" y="66" width="12" height="52" rx="2"/>
-                            <rect x="52" y="74" width="14" height="44" rx="2" fill="#b77b24" fill-opacity="0.45"/>
-                            <rect x="70" y="62" width="11" height="56" rx="2"/>
-                            <rect x="85" y="70" width="15" height="48" rx="2" fill="#f2d79c" fill-opacity="0.26"/>
-                            <rect x="104" y="68" width="12" height="50" rx="2"/>
-                            <rect x="40" y="168" width="13" height="50" rx="2" fill="#c78a2d" fill-opacity="0.4"/>
-                            <rect x="58" y="162" width="14" height="56" rx="2"/>
-                            <rect x="77" y="171" width="12" height="47" rx="2" fill="#fff0cf" fill-opacity="0.24"/>
-                            <rect x="95" y="164" width="16" height="54" rx="2"/>
-                            <rect x="668" y="68" width="14" height="50" rx="2"/>
-                            <rect x="687" y="62" width="12" height="56" rx="2" fill="#c78a2d" fill-opacity="0.42"/>
-                            <rect x="704" y="72" width="15" height="46" rx="2"/>
-                            <rect x="723" y="64" width="13" height="54" rx="2" fill="#fff0cf" fill-opacity="0.24"/>
-                            <rect x="672" y="170" width="14" height="52" rx="2" fill="#b77b24" fill-opacity="0.4"/>
-                            <rect x="692" y="162" width="12" height="60" rx="2"/>
-                            <rect x="710" y="168" width="16" height="54" rx="2" fill="#fff0cf" fill-opacity="0.22"/>
-                        </g>
-
-                        <!-- Khung vòm trung tâm mạ vàng -->
-                        <path d="M180 510 V210 C180 88 278 24 400 24 C522 24 620 88 620 210 V510" fill="none" stroke="url(#shLeadArchGold)" stroke-width="2.4"/>
-                        <path d="M204 510 V218 C204 108 292 48 400 48 C508 48 596 108 596 218 V510" fill="none" stroke="#ffd98a" stroke-opacity="0.26" stroke-width="1.2" stroke-dasharray="6 7"/>
+                        <path d="M190 660 V270 C190 105 305 32 450 32 C595 32 710 105 710 270 V660" fill="none" stroke="url(#shLuxGold)" stroke-width="2.4"/>
+                        <path d="M216 660 V278 C216 128 318 60 450 60 C582 60 684 128 684 278 V660" fill="none" stroke="#ffd988" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="6 8"/>
                     </svg>
                 </div>
 
-                <div class="sh-lead-floor" aria-hidden="true"></div>
-                <div class="sh-lead-rays" aria-hidden="true"></div>
-                <div class="sh-lead-spotlight" aria-hidden="true"></div>
+                <div class="sh-lux__rays" aria-hidden="true"></div>
+                <div class="sh-lux__spotlight" aria-hidden="true"></div>
 
-                <!-- Sách bay 3D xoay góc đa lớp -->
-                <div class="sh-lead-flying-books" aria-hidden="true">
-                    <?php foreach ($floatingBooks3D as $fb): ?>
-                        <div class="sh-lead-flybook sh-lead-flybook--<?= (int) $fb['slot'] ?>">
-                            <div class="sh-lead-flybook__inner">
+                <div class="sh-lux__flybooks" aria-hidden="true">
+                    <?php foreach ($fallbackFlyBooks as $fb): ?>
+                        <div class="sh-lux__flybook sh-lux__flybook--<?= (int) $fb['slot'] ?>">
+                            <div class="sh-lux__flybook-in">
                                 <img src="/covers/about/<?= $e($fb['id']) ?>.webp" alt="" width="112" height="156" loading="lazy" decoding="async">
                             </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
 
-                <!-- Sách mở bay lơ lửng phía trên -->
-                <div class="sh-lead-wingsbook sh-lead-wingsbook--top" aria-hidden="true">
-                    <svg viewBox="0 0 120 72">
-                        <path d="M60 22 C44 10 20 8 6 18 L12 56 C27 48 45 50 60 60 Z" fill="#fff6e0" stroke="#c98e2d" stroke-width="2"/>
-                        <path d="M60 22 C76 10 100 8 114 18 L108 56 C93 48 75 50 60 60 Z" fill="#ffeed0" stroke="#c98e2d" stroke-width="2"/>
-                        <path d="M60 22 V60" stroke="#9d1b22" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M20 26 Q38 22 50 28 M21 35 Q39 31 51 37 M70 28 Q83 22 99 26 M69 37 Q82 31 98 35" fill="none" stroke="#b98945" stroke-width="1.5" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <div class="sh-lead-wingsbook sh-lead-wingsbook--right" aria-hidden="true">
-                    <svg viewBox="0 0 120 72">
-                        <path d="M60 22 C44 10 20 8 6 18 L12 56 C27 48 45 50 60 60 Z" fill="#fff6e0" stroke="#c98e2d" stroke-width="2"/>
-                        <path d="M60 22 C76 10 100 8 114 18 L108 56 C93 48 75 50 60 60 Z" fill="#ffeed0" stroke="#c98e2d" stroke-width="2"/>
-                        <path d="M60 22 V60" stroke="#9d1b22" stroke-width="3" stroke-linecap="round"/>
-                    </svg>
-                </div>
-
-                <!-- Hạt bụi vàng & đốm sáng lung linh -->
-                <div class="sh-lead-particles" aria-hidden="true">
-                    <?php foreach ($stageMotes as $m): ?>
-                        <span class="sh-lead-mote" style="--x:<?= $e($m['x']) ?>;--y:<?= $e($m['y']) ?>;--sz:<?= $e($m['sz']) ?>;--dur:<?= $e($m['dur']) ?>;--delay:<?= $e($m['delay']) ?>;"></span>
-                    <?php endforeach; ?>
-                    <?php foreach ($stageSparks as $sp): ?>
-                        <span class="sh-lead-spark" style="--x:<?= $e($sp['x']) ?>;--y:<?= $e($sp['y']) ?>;--sz:<?= $e($sp['sz']) ?>;--clr:<?= $e($sp['clr']) ?>;--dur:<?= $e($sp['dur']) ?>;--delay:<?= $e($sp['delay']) ?>;">
-                            <svg viewBox="0 0 24 24"><path d="M12 1.5Q13.3 10.7 22.5 12Q13.3 13.3 12 22.5Q10.7 13.3 1.5 12Q10.7 10.7 12 1.5Z"/></svg>
-                        </span>
+                <div class="sh-lux__motes" aria-hidden="true">
+                    <?php foreach ($fallbackMotes as $m): ?>
+                        <span class="sh-lux__mote" style="--x:<?= $e($m['x']) ?>;--y:<?= $e($m['y']) ?>;--sz:<?= $e($m['sz']) ?>;--dur:<?= $e($m['dur']) ?>;--delay:<?= $e($m['delay']) ?>;"></span>
                     <?php endforeach; ?>
                 </div>
 
-                <!-- Chân dung tách nền Giám đốc (Nam áo đỏ) & Thư ký (Nữ áo đen) -->
-                <div class="sh-lead-duo-wrap">
+                <!-- Hai nhân vật hòa trực tiếp trong thư viện: PHONG NHÃ trung tâm, CÁT TƯỜNG đứng bên cạnh -->
+                <div class="sh-lux__duo">
                     <picture>
                         <source type="image/webp" srcset="/leadership/leadership-duo.webp">
                         <img
                             src="/leadership/leadership-duo.png"
-                            alt="Giám đốc mặc áo đỏ và Thư ký mặc áo đen của Nhà sách Sách Hay trong không gian thư viện 3D"
-                            width="781"
-                            height="682"
-                            class="sh-lead-duo-img"
+                            alt="Phong Nhã - Giám đốc Nhà sách Phúc Thịnh và Cát Tường - Thư ký Nhà sách Phúc Thịnh"
+                            width="797"
+                            height="698"
+                            class="sh-lux__duo-img"
                             loading="lazy"
                             decoding="async"
                         >
                     </picture>
                 </div>
 
-                <!-- Bảng tên ghim nổi ngay cạnh từng nhân vật -->
-                <button type="button" class="sh-lead-pin sh-lead-pin--director" data-shl-focus="director" aria-label="Xem vai trò Giám đốc - Nam áo đỏ">
-                    <span class="sh-lead-pin__dot" aria-hidden="true"></span>
-                    <span class="sh-lead-pin__meta">
-                        <strong>Giám đốc</strong>
-                        <span>Nam áo đỏ</span>
-                    </span>
-                </button>
-
-                <button type="button" class="sh-lead-pin sh-lead-pin--secretary" data-shl-focus="secretary" aria-label="Xem vai trò Thư ký - Nữ áo đen">
-                    <span class="sh-lead-pin__dot" aria-hidden="true"></span>
-                    <span class="sh-lead-pin__meta">
-                        <strong>Thư ký</strong>
-                        <span>Nữ áo đen</span>
-                    </span>
-                </button>
-
-                <!-- Sách mở 3D phát ánh sáng vàng kem ở tiền cảnh -->
-                <div class="sh-lead-openbook-pedestal" aria-hidden="true">
-                    <svg viewBox="0 0 460 112">
+                <div class="sh-lux__openbook" aria-hidden="true">
+                    <svg viewBox="0 0 540 124">
                         <defs>
-                            <linearGradient id="shLeadPageL" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#fff8e8"/>
-                                <stop offset="100%" stop-color="#ecd3a0"/>
+                            <linearGradient id="shLuxPgL" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fff9eb"/>
+                                <stop offset="100%" stop-color="#e9cd95"/>
                             </linearGradient>
-                            <linearGradient id="shLeadPageR" x1="1" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#fff8e8"/>
-                                <stop offset="100%" stop-color="#e7ca91"/>
+                            <linearGradient id="shLuxPgR" x1="1" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#fff9eb"/>
+                                <stop offset="100%" stop-color="#e3c385"/>
                             </linearGradient>
                         </defs>
-                        <!-- Bìa cứng đỏ đô -->
-                        <path d="M22 84 C115 62 185 72 230 92 C275 72 345 62 438 84 L448 99 C352 79 278 86 230 104 C182 86 108 79 12 99 Z" fill="#6b0d14" stroke="#e4b357" stroke-width="1.6"/>
-                        <!-- Trang trái & phải cong 3D vàng kem -->
-                        <path d="M32 74 C118 42 184 52 230 82 L228 94 C182 68 114 60 28 84 Z" fill="url(#shLeadPageL)" stroke="#c58d35" stroke-width="1.3"/>
-                        <path d="M428 74 C342 42 276 52 230 82 L232 94 C278 68 346 60 432 84 Z" fill="url(#shLeadPageR)" stroke="#c58d35" stroke-width="1.3"/>
-                        <!-- Gáy giữa & nẹp vàng -->
-                        <path d="M230 82 V104" stroke="#f6cd6b" stroke-width="4" stroke-linecap="round"/>
-                        <!-- Đường chữ ánh vàng trên trang mở -->
-                        <path d="M68 68 Q138 50 200 72 M78 76 Q142 60 198 78 M260 72 Q322 50 392 68 M262 78 Q318 60 382 76" fill="none" stroke="#b9863a" stroke-opacity="0.52" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M22 92 C130 66 218 78 270 102 C322 78 410 66 518 92 L530 110 C416 86 324 94 270 116 C216 94 124 86 10 110 Z" fill="#5b0910" stroke="#e4b357" stroke-width="1.8"/>
+                        <path d="M34 80 C138 42 216 54 270 90 L268 104 C214 74 134 64 30 92 Z" fill="url(#shLuxPgL)" stroke="#c78e34" stroke-width="1.3"/>
+                        <path d="M506 80 C402 42 324 54 270 90 L272 104 C326 74 406 64 510 92 Z" fill="url(#shLuxPgR)" stroke="#c78e34" stroke-width="1.3"/>
+                        <path d="M270 90 V116" stroke="#f7cf6d" stroke-width="4" stroke-linecap="round"/>
                     </svg>
                 </div>
+            </div>
+
+            <!-- Ranh giới ánh sáng hòa liền với vùng nội dung bên phải -->
+            <div class="sh-lux__stage-vignette" aria-hidden="true"></div>
+
+            <!-- Danh xưng thanh lịch hai bên cuốn sách mở (không che mặt nhân vật) -->
+            <div class="sh-lux__stage-names">
+                <button type="button" class="sh-lux__nameplate sh-lux__nameplate--dir" data-shl-focus="director" aria-pressed="false">
+                    <strong>PHONG NHÃ</strong>
+                    <span>GIÁM ĐỐC</span>
+                </button>
+                <button type="button" class="sh-lux__nameplate sh-lux__nameplate--sec" data-shl-focus="secretary" aria-pressed="false">
+                    <strong>CÁT TƯỜNG</strong>
+                    <span>THƯ KÝ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BÊN PHẢI (~40%): NỘI DUNG BAN ĐIỀU HÀNH PHÚC THỊNH -->
+        <div class="sh-lux__editorial">
+            <span class="sh-lux__kicker" data-shl-stagger style="--stagger-i: 0;">
+                Nhà sách Phúc Thịnh · Sách Hay
+            </span>
+
+            <h2 class="sh-lux__heading" id="sh-lux-heading" data-shl-stagger style="--stagger-i: 1;">
+                BAN ĐIỀU HÀNH NHÀ SÁCH PHÚC THỊNH
+            </h2>
+
+            <div class="sh-lux__roster" data-shl-stagger style="--stagger-i: 2;" role="group" aria-label="Thành viên Ban điều hành Nhà sách Phúc Thịnh">
+                <button type="button" class="sh-lux__member" data-shl-focus="director" aria-pressed="false">
+                    <span class="sh-lux__member-bar" aria-hidden="true"></span>
+                    <span class="sh-lux__member-text">
+                        <strong class="sh-lux__member-name">PHONG NHÃ</strong>
+                        <span class="sh-lux__member-role">GIÁM ĐỐC</span>
+                        <span class="sh-lux__member-unit">GIÁM ĐỐC NHÀ SÁCH PHÚC THỊNH</span>
+                    </span>
+                </button>
+
+                <button type="button" class="sh-lux__member" data-shl-focus="secretary" aria-pressed="false">
+                    <span class="sh-lux__member-bar" aria-hidden="true"></span>
+                    <span class="sh-lux__member-text">
+                        <strong class="sh-lux__member-name">CÁT TƯỜNG</strong>
+                        <span class="sh-lux__member-role">THƯ KÝ</span>
+                        <span class="sh-lux__member-unit">THƯ KÝ NHÀ SÁCH PHÚC THỊNH</span>
+                    </span>
+                </button>
+            </div>
+
+            <p class="sh-lux__intro" data-shl-stagger style="--stagger-i: 3;">
+                Giữa nhịp sống hiện đại, chúng tôi bền bỉ gìn giữ không gian sách thật chuẩn mực — nơi từng ấn phẩm tuyển chọn được trao gửi trọn vẹn cùng dịch vụ tận tâm của Nhà sách Phúc Thịnh.
+            </p>
+
+            <!-- Dấu ấn & nét bút trang trí thương hiệu (không giả mạo chữ ký cá nhân) -->
+            <div class="sh-lux__flourish" data-shl-stagger style="--stagger-i: 4;" aria-hidden="true">
+                <svg viewBox="0 0 210 38" class="sh-lux__flourish-svg">
+                    <path d="M8 25 C42 9 72 34 110 18 C142 5 170 28 202 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                    <circle cx="106" cy="18" r="2.6" fill="currentColor"/>
+                    <path d="M74 28 Q106 34 138 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.6" stroke-linecap="round"/>
+                </svg>
+                <span class="sh-lux__seal-label">ẤN PHẨM CHÍNH HÃNG · THƯ VIỆN PHÚC THỊNH</span>
+            </div>
+
+            <div class="sh-lux__actions" data-shl-stagger style="--stagger-i: 5;">
+                <a href="/books" class="sh-lux__cta">
+                    <span>KHÁM PHÁ NHÀ SÁCH</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+                    </svg>
+                </a>
             </div>
         </div>
     </div>
 </section>
 
-<script src="/about-leadership-3d.js?v=2" defer></script>
+<script src="/about-leadership-3d.js?v=7" defer></script>

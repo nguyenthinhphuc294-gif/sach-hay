@@ -1,39 +1,33 @@
 /* ==========================================================================
-   KHU VỰC GIỚI THIỆU BAN ĐIỀU HÀNH 3D (CO LẬP TRONG .sh-leadership-3d)
-   Chèn độc lập vào /about — tuyệt đối không tác động CSS toàn cục
-   Bảng màu thương hiệu: Đỏ đô (#7f1017 / #b91c22), Trắng, Vàng kem (#fff7e6 / #f2c464)
+   BAN ĐIỀU HÀNH NHÀ SÁCH PHÚC THỊNH — CINEMATIC 3D LUXURY LIBRARY
+   CSS cô lập hoàn toàn trong .sh-leadership-3d (không ghi đè CSS toàn cục)
+   Bảng màu: Đỏ rượu vang · Đỏ đô · Vàng ánh kim · Trắng kem · Nâu gỗ trầm
    ========================================================================== */
 
 .sh-leadership-3d {
-    --shl-red-deep: #4e090e;
-    --shl-red-mid: #7d1118;
-    --shl-red-bright: #c92127;
-    --shl-cream: #fff8eb;
-    --shl-cream-soft: #f7e6c4;
-    --shl-gold: #e9b64f;
-    --shl-gold-bright: #ffe18c;
-    --shl-gold-deep: #9c6b19;
-    --shl-white: #ffffff;
+    --shl-wine-dark: #230408;
+    --shl-wine: #44070e;
+    --shl-crimson: #7a1019;
+    --shl-gold: #e5b75a;
+    --shl-gold-soft: #f5d896;
+    --shl-cream: #fbf4e4;
+    --shl-walnut: #3b1e11;
     --shl-px: 0;
     --shl-py: 0;
 
     position: relative;
     isolation: isolate;
     scroll-margin-top: 8.5rem;
-    box-sizing: border-box;
     border-radius: 1.25rem;
-    padding: clamp(1.35rem, 3vw, 2.35rem);
-    background:
-        radial-gradient(circle at 76% 24%, rgba(255, 222, 138, 0.24) 0%, rgba(255, 222, 138, 0) 44%),
-        radial-gradient(circle at 12% 88%, rgba(233, 182, 79, 0.16) 0%, rgba(233, 182, 79, 0) 42%),
-        linear-gradient(135deg, #fffdf9 0%, #fff6e8 52%, #ffefe6 100%);
-    border: 1px solid rgba(201, 146, 68, 0.34);
-    box-shadow:
-        0 18px 44px rgba(90, 14, 20, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
     overflow: hidden;
-    font-family: inherit;
-    color: #1f1718;
+    background:
+        radial-gradient(circle at 31% 45%, rgba(229, 183, 90, 0.16) 0%, rgba(122, 16, 25, 0.25) 38%, transparent 66%),
+        linear-gradient(118deg, #210408 0%, #3d060c 46%, #560a13 78%, #2a0509 100%);
+    border: 1px solid rgba(229, 183, 90, 0.34);
+    box-shadow:
+        0 26px 56px rgba(26, 3, 6, 0.28),
+        inset 0 1px 0 rgba(255, 232, 179, 0.2);
+    color: var(--shl-cream);
 }
 
 .sh-leadership-3d *,
@@ -42,442 +36,149 @@
     box-sizing: border-box;
 }
 
-/* Viền chỉ vàng kem mảnh sang trọng bên trong khung */
-.sh-leadership-3d::before {
-    content: "";
-    position: absolute;
-    inset: 10px;
-    border-radius: 0.92rem;
-    border: 1px solid rgba(212, 155, 58, 0.2);
-    pointer-events: none;
-    z-index: 0;
-}
-
-/* Scroll Reveal cô lập hoàn toàn */
-.sh-leadership-3d.sh-lead-js-ready {
-    opacity: 0;
-    transform: translateY(24px) scale(0.992);
-    transition:
-        opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sh-leadership-3d.sh-lead-js-ready.is-revealed {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-}
-
-/* Tạm dừng animation khi ra khỏi viewport để tối ưu hiệu năng */
 .sh-leadership-3d.is-offscreen *,
 .sh-leadership-3d.is-offscreen *::before,
 .sh-leadership-3d.is-offscreen *::after {
     animation-play-state: paused !important;
 }
 
-.sh-leadership-3d__grid {
+.sh-leadership-3d .sh-lux__frame {
     position: relative;
-    z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-    align-items: center;
-    gap: clamp(1.35rem, 3vw, 2.5rem);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    min-height: clamp(650px, 74vh, 750px);
+    align-items: stretch;
 }
 
-/* ---------------- CỘT TRÁI: NỘI DUNG & THẺ CHỨC VỤ ---------------- */
-.sh-leadership-3d__info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.95rem;
-}
-
-.sh-leadership-3d__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.48rem;
-    align-self: flex-start;
-    padding: 0.36rem 0.82rem;
-    border-radius: 999px;
-    background: linear-gradient(135deg, var(--shl-red-mid), #5c0a10);
-    color: var(--shl-gold-bright);
-    border: 1px solid rgba(233, 182, 79, 0.42);
-    font-size: 0.74rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    box-shadow: 0 6px 16px rgba(102, 12, 18, 0.16);
-}
-
-.sh-leadership-3d__eyebrow-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--shl-gold-bright);
-    box-shadow: 0 0 8px rgba(255, 225, 140, 0.9);
-}
-
-.sh-leadership-3d__title {
-    margin: 0;
-    font-size: clamp(1.42rem, 2.5vw, 2.02rem);
-    line-height: 1.2;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #31090d;
-}
-
-.sh-leadership-3d__title span {
-    background: linear-gradient(120deg, var(--shl-red-bright) 0%, #8f1018 55%, #b5771b 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-.sh-leadership-3d__lead {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.65;
-    color: #543e40;
-    max-width: 52ch;
-}
-
-.sh-leadership-3d__roles {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-    margin-top: 0.15rem;
-}
-
-.sh-leadership-3d__role-card {
+/* ---------------- BÊN TRÁI (~60%): SÂN KHẤU THƯ VIỆN 3D ---------------- */
+.sh-leadership-3d .sh-lux__stage-col {
     position: relative;
-    text-align: left;
-    appearance: none;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 0.42rem;
-    padding: 0.95rem 1rem;
-    border-radius: 0.95rem;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(196, 139, 54, 0.28);
-    box-shadow: 0 6px 18px rgba(78, 9, 14, 0.05);
-    transition:
-        transform 0.24s ease,
-        box-shadow 0.24s ease,
-        border-color 0.24s ease,
-        background 0.24s ease;
-}
-
-.sh-leadership-3d__role-card:hover,
-.sh-leadership-3d__role-card:focus-visible,
-.sh-leadership-3d__role-card.is-active {
-    transform: translateY(-3px);
-    background: #ffffff;
-    border-color: var(--shl-red-bright);
-    box-shadow:
-        0 12px 24px rgba(125, 17, 24, 0.12),
-        0 0 0 3px rgba(233, 182, 79, 0.2);
-    outline: none;
-}
-
-.sh-leadership-3d__role-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-}
-
-.sh-leadership-3d__outfit {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-}
-
-.sh-leadership-3d__outfit--red {
-    background: #fef0f0;
-    color: #9e141b;
-    border: 1px solid rgba(201, 33, 39, 0.24);
-}
-
-.sh-leadership-3d__outfit--black {
-    background: #fff7e2;
-    color: #7c520d;
-    border: 1px solid rgba(212, 154, 42, 0.32);
-}
-
-.sh-leadership-3d__swatch {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex: none;
-}
-
-.sh-leadership-3d__swatch--red {
-    background: #c92127;
-}
-
-.sh-leadership-3d__swatch--black {
-    background: #1c1917;
-    box-shadow: 0 0 0 1px rgba(212, 154, 42, 0.6);
-}
-
-.sh-leadership-3d__role-title {
-    margin: 0.08rem 0 0;
-    font-size: 1.06rem;
-    font-weight: 800;
-    color: #360a0e;
-}
-
-.sh-leadership-3d__role-desc {
-    margin: 0;
-    font-size: 0.83rem;
-    line-height: 1.5;
-    color: #5b4849;
-}
-
-.sh-leadership-3d__footnote {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    padding-top: 0.25rem;
-    font-size: 0.81rem;
-    color: #7b5324;
-    font-weight: 600;
-}
-
-.sh-leadership-3d__pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.26rem 0.65rem;
-    border-radius: 999px;
-    background: rgba(255, 245, 220, 0.9);
-    border: 1px solid rgba(212, 154, 42, 0.3);
-}
-
-/* ---------------- CỘT PHẢI: SÂN KHẤU THƯ VIỆN 3D ---------------- */
-.sh-leadership-3d__stage-wrap {
-    perspective: 1200px;
-}
-
-.sh-leadership-3d__stage {
-    position: relative;
-    isolation: isolate;
-    height: clamp(390px, 40vw, 470px);
-    border-radius: 1.12rem;
+    min-height: 650px;
     overflow: hidden;
-    transform-style: preserve-3d;
-    background:
-        radial-gradient(circle at 52% 22%, rgba(255, 219, 128, 0.42) 0%, rgba(242, 174, 62, 0.18) 28%, rgba(84, 10, 16, 0) 62%),
-        radial-gradient(ellipse at 50% 96%, rgba(255, 212, 118, 0.32) 0%, rgba(120, 15, 20, 0) 58%),
-        linear-gradient(165deg, #6b0d14 0%, #4b080d 55%, #2f0508 100%);
-    border: 1px solid rgba(243, 198, 104, 0.45);
-    box-shadow:
-        0 22px 48px rgba(49, 5, 9, 0.34),
-        inset 0 0 60px rgba(255, 205, 110, 0.12);
-    transform:
-        rotateY(calc(var(--shl-px) * 4.2deg))
-        rotateX(calc(var(--shl-py) * -3.2deg));
-    transition: transform 0.12s linear;
+    perspective: 1200px;
+    background: radial-gradient(circle at 46% 38%, rgba(235, 182, 82, 0.18), rgba(35, 4, 8, 0.94) 72%);
 }
 
-/* Nền vòm thư viện 3D & dãy kệ cổ điển ở chiều sâu */
-.sh-leadership-3d .sh-lead-backdrop {
+.sh-leadership-3d .sh-lux__webgl {
     position: absolute;
-    inset: -6%;
-    z-index: 1;
-    pointer-events: none;
-    transform: translate3d(calc(var(--shl-px) * -10px), calc(var(--shl-py) * -8px), -20px);
-    opacity: 0.92;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.65s ease;
 }
 
-.sh-leadership-3d .sh-lead-backdrop svg {
+.sh-leadership-3d .sh-lux__webgl.is-active {
+    opacity: 1;
+}
+
+.sh-leadership-3d .sh-lux__fallback {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.sh-leadership-3d .sh-lux__fallback.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.sh-leadership-3d .sh-lux__backdrop {
+    position: absolute;
+    inset: -5%;
+    pointer-events: none;
+    transform: translate3d(calc(var(--shl-px) * -12px), calc(var(--shl-py) * -9px), 0);
+}
+
+.sh-leadership-3d .sh-lux__backdrop svg {
     width: 100%;
     height: 100%;
     display: block;
 }
 
-/* Sàn thư viện 3D tạo chiều sâu */
-.sh-leadership-3d .sh-lead-floor {
+.sh-leadership-3d .sh-lux__rays {
     position: absolute;
-    left: -12%;
-    right: -12%;
-    bottom: -18%;
-    height: 44%;
-    z-index: 2;
-    pointer-events: none;
-    background:
-        repeating-linear-gradient(
-            90deg,
-            rgba(255, 217, 130, 0.08) 0 1px,
-            transparent 1px 64px
-        ),
-        repeating-linear-gradient(
-            0deg,
-            rgba(255, 217, 130, 0.07) 0 1px,
-            transparent 1px 36px
-        ),
-        radial-gradient(ellipse at 50% 25%, rgba(255, 216, 128, 0.25), rgba(45, 5, 8, 0.96) 72%);
-    transform-origin: center top;
-    transform: perspective(560px) rotateX(66deg) translate3d(calc(var(--shl-px) * 8px), 0, 0);
-}
-
-/* Luồng ánh sáng vàng ấm chiếu từ vòm thư viện xuống hai nhân vật */
-.sh-leadership-3d .sh-lead-rays {
-    position: absolute;
-    inset: -10% -5% 0;
-    z-index: 3;
+    inset: -10% -4% 0;
     pointer-events: none;
     background:
         conic-gradient(
-            from 165deg at 52% -8%,
+            from 166deg at 46% -8%,
             transparent 0deg,
-            rgba(255, 224, 145, 0.2) 14deg,
-            rgba(255, 240, 195, 0.06) 24deg,
-            transparent 34deg,
-            rgba(255, 214, 120, 0.16) 44deg,
-            transparent 58deg
+            rgba(255, 224, 145, 0.22) 15deg,
+            rgba(255, 240, 196, 0.05) 26deg,
+            transparent 38deg,
+            rgba(245, 198, 102, 0.14) 50deg,
+            transparent 62deg
         );
     mix-blend-mode: screen;
-    transform: translate3d(calc(var(--shl-px) * -14px), calc(var(--shl-py) * -10px), 0);
-    animation: shLeadRayPulse 6s ease-in-out infinite;
+    transform: translate3d(calc(var(--shl-px) * -14px), calc(var(--shl-py) * -8px), 0);
 }
 
-/* Đèn spotlight theo nhân vật đang được chọn/hover */
-.sh-leadership-3d .sh-lead-spotlight {
+.sh-leadership-3d .sh-lux__spotlight {
     position: absolute;
     inset: 0;
-    z-index: 4;
     pointer-events: none;
-    opacity: 0.72;
-    background: radial-gradient(circle at 50% 42%, rgba(255, 222, 144, 0.26), transparent 55%);
-    transition: background 0.35s ease, opacity 0.35s ease;
+    background: radial-gradient(circle at 46% 42%, rgba(255, 219, 134, 0.24), transparent 56%);
+    transition: background 0.35s ease;
 }
 
-.sh-leadership-3d[data-spotlight="director"] .sh-leadership-3d .sh-lead-spotlight {
-    opacity: 1;
-    background: radial-gradient(circle at 38% 42%, rgba(255, 222, 138, 0.42), rgba(201, 33, 39, 0.14) 36%, transparent 64%);
+.sh-leadership-3d[data-spotlight="director"] .sh-lux__spotlight {
+    background: radial-gradient(circle at 41% 42%, rgba(255, 224, 142, 0.42), rgba(145, 24, 34, 0.14) 36%, transparent 64%);
 }
 
-.sh-leadership-3d[data-spotlight="secretary"] .sh-leadership-3d .sh-lead-spotlight {
-    opacity: 1;
-    background: radial-gradient(circle at 67% 44%, rgba(255, 227, 152, 0.44), rgba(242, 196, 100, 0.14) 36%, transparent 64%);
+.sh-leadership-3d[data-spotlight="secretary"] .sh-lux__spotlight {
+    background: radial-gradient(circle at 67% 45%, rgba(255, 228, 154, 0.42), rgba(229, 183, 90, 0.12) 36%, transparent 64%);
 }
 
-/* SÁCH BAY 3D XUNG QUANH KHÔNG GIAN THƯ VIỆN */
-.sh-leadership-3d .sh-lead-flying-books {
+.sh-leadership-3d .sh-lux__flybooks {
     position: absolute;
     inset: 0;
-    z-index: 5;
     pointer-events: none;
-    transform-style: preserve-3d;
 }
 
-.sh-leadership-3d .sh-lead-flybook {
+.sh-leadership-3d .sh-lux__flybook {
     position: absolute;
-    width: var(--bw, 66px);
+    width: var(--bw, 76px);
     aspect-ratio: 0.69;
-    border-radius: 5px;
-    transform-style: preserve-3d;
-    filter: drop-shadow(0 16px 20px rgba(24, 3, 6, 0.55));
+    filter: drop-shadow(0 18px 22px rgba(15, 2, 4, 0.62));
 }
 
-.sh-leadership-3d .sh-lead-flybook__inner {
-    position: relative;
+.sh-leadership-3d .sh-lux__flybook-in {
     width: 100%;
     height: 100%;
-    border-radius: 5px;
     transform:
-        translate3d(
-            calc(var(--shl-px) * var(--depth, 18px)),
-            calc(var(--shl-py) * var(--depthY, 14px)),
-            0
-        )
-        rotateX(var(--rx, 10deg))
-        rotateY(var(--ry, -22deg))
-        rotateZ(var(--rz, -8deg));
-    animation: var(--anim, shLeadFloatA) var(--dur, 6.4s) ease-in-out infinite;
+        translate3d(calc(var(--shl-px) * var(--dx, 18px)), calc(var(--shl-py) * var(--dy, 12px)), 0)
+        rotateY(var(--ry, 22deg))
+        rotateZ(var(--rz, -10deg));
+    animation: shLuxFloat var(--dur, 6.4s) ease-in-out infinite;
     animation-delay: var(--delay, 0s);
 }
 
-/* Gáy sách đỏ đô & mép trang sách vàng kem tạo khối 3D thật */
-.sh-leadership-3d .sh-lead-flybook__inner::before {
-    content: "";
-    position: absolute;
-    left: -5px;
-    top: 2px;
-    bottom: 2px;
-    width: 7px;
-    border-radius: 3px 0 0 3px;
-    background: linear-gradient(90deg, #5f0a10, #b81d24);
-}
-
-.sh-leadership-3d .sh-lead-flybook__inner::after {
-    content: "";
-    position: absolute;
-    right: -4px;
-    top: 3px;
-    bottom: 3px;
-    width: 6px;
-    border-radius: 0 3px 3px 0;
-    background: linear-gradient(90deg, #efe0be, #fff8eb);
-    border-right: 1px solid rgba(156, 107, 25, 0.45);
-}
-
-.sh-leadership-3d .sh-lead-flybook__inner img {
+.sh-leadership-3d .sh-lux__flybook-in img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
     border-radius: 4px;
-    border: 1.5px solid rgba(255, 224, 145, 0.55);
+    border: 1px solid rgba(245, 216, 150, 0.5);
 }
 
-.sh-leadership-3d .sh-lead-flybook--1 { left: 5%;  top: 12%; --bw: 70px; --rx: 12deg;  --ry: 24deg;  --rz: -11deg; --depth: 22px; --depthY: 16px; --dur: 6.2s; --anim: shLeadFloatA; }
-.sh-leadership-3d .sh-lead-flybook--2 { right: 5%; top: 10%; --bw: 66px; --rx: 8deg;   --ry: -26deg; --rz: 12deg;  --depth: 26px; --depthY: 18px; --dur: 7.0s; --delay: -1.8s; --anim: shLeadFloatB; }
-.sh-leadership-3d .sh-lead-flybook--3 { left: 7%;  bottom: 23%; --bw: 56px; --rx: -8deg; --ry: 20deg;  --rz: 9deg;   --depth: 16px; --depthY: 12px; --dur: 5.8s; --delay: -3.1s; --anim: shLeadFloatC; }
-.sh-leadership-3d .sh-lead-flybook--4 { right: 6%; bottom: 26%; --bw: 58px; --rx: 10deg;  --ry: -20deg; --rz: -9deg;  --depth: 30px; --depthY: 20px; --dur: 6.6s; --delay: -2.4s; --anim: shLeadFloatA; }
+.sh-leadership-3d .sh-lux__flybook--1 { left: 4%; top: 14%; --bw: 78px; --ry: 24deg; --rz: -11deg; --dx: 22px; --dy: 14px; }
+.sh-leadership-3d .sh-lux__flybook--2 { right: 5%; top: 14%; --bw: 74px; --ry: -24deg; --rz: 12deg; --dx: 26px; --dy: 16px; --delay: -1.8s; }
+.sh-leadership-3d .sh-lux__flybook--3 { left: 6%; bottom: 21%; --bw: 64px; --ry: 20deg; --rz: 9deg; --dx: 16px; --dy: 12px; --delay: -3.2s; }
+.sh-leadership-3d .sh-lux__flybook--4 { right: 6%; bottom: 22%; --bw: 62px; --ry: -22deg; --rz: -9deg; --dx: 24px; --dy: 14px; --delay: -2.4s; }
 
-/* Sách mở đang bay nhẹ ở phần trên thư viện */
-.sh-leadership-3d .sh-lead-wingsbook {
-    position: absolute;
-    width: var(--wb-w, 72px);
-    z-index: 6;
-    pointer-events: none;
-    filter: drop-shadow(0 12px 18px rgba(24, 3, 6, 0.48)) drop-shadow(0 0 12px rgba(255, 220, 128, 0.35));
-    transform: translate3d(calc(var(--shl-px) * var(--depth, 20px)), calc(var(--shl-py) * var(--depthY, 15px)), 0);
-}
-
-.sh-leadership-3d .sh-lead-wingsbook--top { left: 17%; top: 7%; --wb-w: 64px; --depth: 18px; --depthY: 14px; }
-.sh-leadership-3d .sh-lead-wingsbook--right { right: 15%; top: 11%; --wb-w: 54px; --depth: 24px; --depthY: 18px; }
-
-.sh-leadership-3d .sh-lead-wingsbook svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    animation: shLeadFloatB 5.6s ease-in-out infinite;
-}
-
-.sh-leadership-3d .sh-lead-wingsbook--right svg {
-    animation-delay: -2.6s;
-    transform: rotate(10deg);
-}
-
-/* Đốm sáng vàng & bụi sách lấp lánh */
-.sh-leadership-3d .sh-lead-particles {
+.sh-leadership-3d .sh-lux__motes {
     position: absolute;
     inset: 0;
-    z-index: 7;
     pointer-events: none;
-    transform: translate3d(calc(var(--shl-px) * 16px), calc(var(--shl-py) * 12px), 0);
 }
 
-.sh-leadership-3d .sh-lead-mote {
+.sh-leadership-3d .sh-lux__mote {
     position: absolute;
     left: var(--x);
     top: var(--y);
@@ -485,315 +186,437 @@
     height: var(--sz, 5px);
     border-radius: 50%;
     background: radial-gradient(circle, #fff8dc 0%, #f5c358 65%, transparent 100%);
-    box-shadow: 0 0 10px rgba(255, 219, 128, 0.8);
-    animation: shLeadMoteRise var(--dur, 6s) ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(255, 219, 128, 0.78);
+    animation: shLuxMote var(--dur, 6s) ease-in-out infinite;
     animation-delay: var(--delay, 0s);
 }
 
-.sh-leadership-3d .sh-lead-spark {
+.sh-leadership-3d .sh-lux__duo {
     position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: var(--sz, 13px);
-    height: var(--sz, 13px);
-    color: var(--clr, #ffe294);
-    animation: shLeadSparkle var(--dur, 4.2s) ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
-}
-
-.sh-leadership-3d .sh-lead-spark svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-    fill: currentColor;
-}
-
-/* ---------------- HAI NHÂN VẬT (NAM ÁO ĐỎ: GIÁM ĐỐC · NỮ ÁO ĐEN: THƯ KÝ) ---------------- */
-.sh-leadership-3d .sh-lead-duo-wrap {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: min(86%, 435px);
-    height: 92%;
-    z-index: 8;
+    left: 53%;
+    bottom: 2%;
+    width: min(84%, 580px);
+    height: 88%;
     display: flex;
     align-items: flex-end;
     justify-content: center;
     pointer-events: none;
-    transform: translateX(-50%) translate3d(calc(var(--shl-px) * 12px), calc(var(--shl-py) * 7px), 16px);
+    transform: translateX(-50%) translate3d(calc(var(--shl-px) * 10px), calc(var(--shl-py) * 6px), 0);
 }
 
-/* Hào quang vàng kem mềm ngay phía sau hai nhân vật */
-.sh-leadership-3d .sh-lead-duo-wrap::before {
-    content: "";
-    position: absolute;
-    left: 10%;
-    right: 10%;
-    top: 12%;
-    bottom: 10%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 227, 152, 0.34) 0%, rgba(233, 182, 79, 0.14) 48%, transparent 72%);
-    z-index: -1;
-}
-
-.sh-leadership-3d .sh-lead-duo-wrap picture {
+.sh-leadership-3d .sh-lux__duo picture {
+    width: 100%;
+    height: 100%;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    width: 100%;
-    height: 100%;
 }
 
-.sh-leadership-3d .sh-lead-duo-img {
+.sh-leadership-3d .sh-lux__duo-img {
     width: 100%;
     height: auto;
     max-height: 100%;
     object-fit: contain;
     object-position: bottom center;
     display: block;
-    filter:
-        drop-shadow(0 18px 28px rgba(18, 2, 4, 0.66))
-        drop-shadow(0 0 24px rgba(255, 214, 122, 0.24));
+    filter: drop-shadow(0 18px 28px rgba(16, 2, 4, 0.65));
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
 }
 
-/* BẢNG CHỨC DANH NỔI GẦN TỪNG NHÂN VẬT */
-.sh-leadership-3d .sh-lead-pin {
-    position: absolute;
-    z-index: 11;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.44rem 0.78rem;
-    border-radius: 0.75rem;
-    background: rgba(255, 249, 236, 0.94);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(226, 175, 78, 0.65);
-    box-shadow: 0 10px 24px rgba(34, 4, 7, 0.38);
-    color: #3a090d;
-    pointer-events: auto;
-    cursor: pointer;
-    transform: translate3d(calc(var(--shl-px) * 19px), calc(var(--shl-py) * 11px), 24px);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-}
-
-.sh-leadership-3d .sh-lead-pin:hover,
-.sh-leadership-3d .sh-lead-pin.is-active {
-    border-color: var(--shl-red-bright);
-    box-shadow: 0 14px 28px rgba(34, 4, 7, 0.46), 0 0 0 3px rgba(255, 224, 138, 0.45);
-}
-
-.sh-leadership-3d .sh-lead-pin--director {
-    left: 4%;
-    bottom: 18%;
-}
-
-.sh-leadership-3d .sh-lead-pin--secretary {
-    right: 4%;
-    bottom: 18%;
-}
-
-.sh-leadership-3d .sh-lead-pin__dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex: none;
-}
-
-.sh-leadership-3d .sh-lead-pin--director .sh-leadership-3d .sh-lead-pin__dot {
-    background: #c92127;
-    box-shadow: 0 0 0 3px rgba(201, 33, 39, 0.2);
-}
-
-.sh-leadership-3d .sh-lead-pin--secretary .sh-leadership-3d .sh-lead-pin__dot {
-    background: #1c1917;
-    box-shadow: 0 0 0 3px rgba(212, 154, 42, 0.35);
-}
-
-.sh-leadership-3d .sh-lead-pin__meta {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.18;
-}
-
-.sh-leadership-3d .sh-lead-pin__meta strong {
-    font-size: 0.82rem;
-    font-weight: 800;
-    color: #6b0d14;
-}
-
-.sh-leadership-3d .sh-lead-pin__meta span {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #6e5534;
-}
-
-/* CUỐN SÁCH MỞ 3D PHÁT SÁNG VÀNG Ở TIỀN CẢNH DƯỚI */
-.sh-leadership-3d .sh-lead-openbook-pedestal {
+.sh-leadership-3d .sh-lux__openbook {
     position: absolute;
     left: 50%;
-    bottom: -10px;
-    width: min(88%, 450px);
-    z-index: 10;
+    bottom: -6px;
+    width: min(84%, 520px);
     pointer-events: none;
-    transform: translateX(-50%) translate3d(calc(var(--shl-px) * 18px), calc(var(--shl-py) * 9px), 28px);
+    transform: translateX(-50%) translate3d(calc(var(--shl-px) * 16px), calc(var(--shl-py) * 8px), 0);
 }
 
-.sh-leadership-3d .sh-lead-openbook-pedestal::before {
+.sh-leadership-3d .sh-lux__openbook::before {
     content: "";
     position: absolute;
     left: 16%;
     right: 16%;
     bottom: 34%;
-    height: 64px;
+    height: 76px;
     border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(255, 224, 134, 0.62) 0%, rgba(255, 200, 88, 0.14) 58%, transparent 78%);
-    animation: shLeadBookGlow 4.4s ease-in-out infinite;
+    background: radial-gradient(ellipse, rgba(255, 224, 134, 0.52) 0%, rgba(255, 200, 88, 0.12) 60%, transparent 80%);
 }
 
-.sh-leadership-3d .sh-lead-openbook-pedestal svg {
+.sh-leadership-3d .sh-lux__openbook svg {
     width: 100%;
     height: auto;
     display: block;
-    filter: drop-shadow(0 -4px 18px rgba(255, 212, 118, 0.32));
+    filter: drop-shadow(0 -6px 20px rgba(255, 212, 118, 0.28));
 }
 
-/* ---------------- KEYFRAMES CÔ LẬP ---------------- */
-@keyframes shLeadFloatA {
+/* Hòa chuyển mượt giữa không gian thư viện trái và cột nội dung phải */
+.sh-leadership-3d .sh-lux__stage-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+        linear-gradient(to right, rgba(35, 4, 8, 0) 78%, rgba(44, 5, 10, 0.88) 100%),
+        linear-gradient(to top, rgba(24, 3, 6, 0.52) 0%, rgba(24, 3, 6, 0) 14%);
+}
+
+/* Nhãn tên đặt tinh gọn ở hai bên tiền cảnh dưới — không che mặt hay sách mở */
+.sh-leadership-3d .sh-lux__stage-names {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.25rem;
+    z-index: 4;
+    padding-inline: clamp(1rem, 2.5vw, 1.8rem);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.sh-leadership-3d .sh-lux__nameplate {
+    pointer-events: auto;
+    appearance: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.14rem;
+    padding: 0.45rem 0.78rem;
+    border-radius: 0.55rem;
+    background: rgba(29, 5, 8, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(229, 183, 90, 0.36);
+    color: var(--shl-cream);
+    text-align: left;
+    transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+
+.sh-leadership-3d .sh-lux__nameplate--sec {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.sh-leadership-3d .sh-lux__nameplate strong {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--shl-cream);
+}
+
+.sh-leadership-3d .sh-lux__nameplate span {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--shl-gold-soft);
+}
+
+.sh-leadership-3d .sh-lux__nameplate:hover,
+.sh-leadership-3d .sh-lux__nameplate:focus-visible,
+.sh-leadership-3d .sh-lux__nameplate.is-active {
+    background: rgba(68, 7, 14, 0.9);
+    border-color: var(--shl-gold-soft);
+    transform: translateY(-2px);
+    outline: none;
+}
+
+/* ---------------- BÊN PHẢI (~40%): NỘI DUNG BAN ĐIỀU HÀNH ---------------- */
+.sh-leadership-3d .sh-lux__editorial {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.15rem;
+    padding: clamp(1.85rem, 3.6vw, 3.1rem) clamp(1.5rem, 3vw, 2.75rem);
+    background: linear-gradient(155deg, rgba(48, 6, 11, 0.55) 0%, rgba(28, 3, 7, 0.82) 100%);
+    border-left: 1px solid rgba(229, 183, 90, 0.18);
+}
+
+/* Staggered scroll entrance chỉ chạy khi JS kích hoạt */
+.sh-leadership-3d.sh-lead-js-ready [data-shl-stagger] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--stagger-i, 0) * 90ms);
+}
+
+.sh-leadership-3d.sh-lead-js-ready.is-revealed [data-shl-stagger] {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.sh-leadership-3d .sh-lux__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--shl-gold-soft);
+}
+
+.sh-leadership-3d .sh-lux__kicker::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--shl-gold);
+}
+
+.sh-leadership-3d .sh-lux__heading {
+    margin: 0;
+    font-size: clamp(1.48rem, 2.4vw, 2.12rem);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--shl-cream);
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid rgba(229, 183, 90, 0.25);
+}
+
+.sh-leadership-3d .sh-lux__roster {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.sh-leadership-3d .sh-lux__member {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(229, 183, 90, 0.16);
+    padding: 0.78rem 0.65rem 0.82rem 0;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: stretch;
+    gap: 0.9rem;
+    color: inherit;
+    transition: background 0.26s ease, padding-left 0.26s ease, border-color 0.26s ease;
+}
+
+.sh-leadership-3d .sh-lux__member-bar {
+    width: 3px;
+    border-radius: 3px;
+    background: rgba(229, 183, 90, 0.35);
+    transition: background 0.26s ease, box-shadow 0.26s ease;
+    flex: none;
+}
+
+.sh-leadership-3d .sh-lux__member-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+}
+
+.sh-leadership-3d .sh-lux__member-name {
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #fffaf0;
+}
+
+.sh-leadership-3d .sh-lux__member-role {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--shl-gold);
+}
+
+.sh-leadership-3d .sh-lux__member-unit {
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: rgba(251, 244, 228, 0.76);
+}
+
+.sh-leadership-3d .sh-lux__member:hover,
+.sh-leadership-3d .sh-lux__member:focus-visible,
+.sh-leadership-3d .sh-lux__member.is-active {
+    background: linear-gradient(90deg, rgba(229, 183, 90, 0.11) 0%, rgba(229, 183, 90, 0) 90%);
+    padding-left: 0.55rem;
+    border-bottom-color: rgba(229, 183, 90, 0.45);
+    outline: none;
+}
+
+.sh-leadership-3d .sh-lux__member:hover .sh-lux__member-bar,
+.sh-leadership-3d .sh-lux__member:focus-visible .sh-lux__member-bar,
+.sh-leadership-3d .sh-lux__member.is-active .sh-lux__member-bar {
+    background: var(--shl-gold-soft);
+    box-shadow: 0 0 12px rgba(245, 216, 150, 0.72);
+}
+
+.sh-leadership-3d .sh-lux__intro {
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.66;
+    color: rgba(251, 244, 228, 0.86);
+}
+
+.sh-leadership-3d .sh-lux__flourish {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    color: rgba(235, 196, 114, 0.78);
+    padding-top: 0.1rem;
+}
+
+.sh-leadership-3d .sh-lux__flourish-svg {
+    width: 158px;
+    height: auto;
+    display: block;
+}
+
+.sh-leadership-3d .sh-lux__seal-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: rgba(235, 196, 114, 0.72);
+}
+
+.sh-leadership-3d .sh-lux__actions {
+    padding-top: 0.25rem;
+}
+
+.sh-leadership-3d .sh-lux__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 0.55rem;
+    background: linear-gradient(135deg, #f3ce78 0%, #d49a35 100%);
+    color: #290408;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    box-shadow: 0 12px 26px rgba(15, 2, 4, 0.38);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.sh-leadership-3d .sh-lux__cta:hover,
+.sh-leadership-3d .sh-lux__cta:focus-visible {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow: 0 16px 32px rgba(15, 2, 4, 0.48), 0 0 18px rgba(245, 216, 150, 0.36);
+    outline: none;
+}
+
+/* ---------------- KEYFRAMES ---------------- */
+@keyframes shLuxFloat {
     0%, 100% {
         transform:
-            translate3d(calc(var(--shl-px) * var(--depth, 18px)), calc(var(--shl-py) * var(--depthY, 14px)), 0)
-            rotateX(var(--rx, 10deg)) rotateY(var(--ry, -22deg)) rotateZ(var(--rz, -8deg));
+            translate3d(calc(var(--shl-px) * var(--dx, 18px)), calc(var(--shl-py) * var(--dy, 12px)), 0)
+            rotateY(var(--ry, 22deg)) rotateZ(var(--rz, -10deg));
     }
     50% {
         transform:
-            translate3d(calc(var(--shl-px) * var(--depth, 18px)), calc(var(--shl-py) * var(--depthY, 14px) - 11px), 10px)
-            rotateX(calc(var(--rx, 10deg) + 4deg)) rotateY(calc(var(--ry, -22deg) - 5deg)) rotateZ(calc(var(--rz, -8deg) + 3deg));
+            translate3d(calc(var(--shl-px) * var(--dx, 18px)), calc(var(--shl-py) * var(--dy, 12px) - 10px), 0)
+            rotateY(calc(var(--ry, 22deg) + 4deg)) rotateZ(calc(var(--rz, -10deg) + 3deg));
     }
 }
 
-@keyframes shLeadFloatB {
-    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-    50% { transform: translate3d(0, -10px, 8px) rotate(3deg); }
-}
-
-@keyframes shLeadFloatC {
-    0%, 100% {
-        transform:
-            translate3d(calc(var(--shl-px) * var(--depth, 16px)), calc(var(--shl-py) * var(--depthY, 12px)), 0)
-            rotateX(var(--rx, -8deg)) rotateY(var(--ry, 20deg)) rotateZ(var(--rz, 9deg));
-    }
-    50% {
-        transform:
-            translate3d(calc(var(--shl-px) * var(--depth, 16px)), calc(var(--shl-py) * var(--depthY, 12px) - 9px), 8px)
-            rotateX(calc(var(--rx, -8deg) + 5deg)) rotateY(calc(var(--ry, 20deg) + 6deg)) rotateZ(calc(var(--rz, 9deg) - 3deg));
-    }
-}
-
-@keyframes shLeadRayPulse {
-    0%, 100% { opacity: 0.72; }
-    50% { opacity: 1; }
-}
-
-@keyframes shLeadSparkle {
-    0%, 100% { opacity: 0.28; transform: scale(0.75) rotate(0deg); }
-    50% { opacity: 1; transform: scale(1.12) rotate(18deg); }
-}
-
-@keyframes shLeadMoteRise {
+@keyframes shLuxMote {
     0%, 100% { opacity: 0.35; transform: translateY(0) scale(0.9); }
-    50% { opacity: 0.95; transform: translateY(-16px) scale(1.2); }
+    50% { opacity: 0.95; transform: translateY(-16px) scale(1.18); }
 }
 
-@keyframes shLeadBookGlow {
-    0%, 100% { opacity: 0.7; transform: scaleX(0.96); }
-    50% { opacity: 1; transform: scaleX(1.06); }
-}
-
-/* ---------------- RESPONSIVE DESKTOP NHỎ / TABLET / MOBILE ---------------- */
-@media (max-width: 960px) {
-    .sh-leadership-3d__grid {
-        grid-template-columns: minmax(0, 1fr);
+/* ---------------- RESPONSIVE TABLET & MOBILE ---------------- */
+@media (max-width: 1023px) {
+    .sh-leadership-3d .sh-lux__frame {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        min-height: 590px;
     }
 
-    .sh-leadership-3d__stage {
-        height: clamp(340px, 56vw, 430px);
+    .sh-leadership-3d .sh-lux__stage-col {
+        min-height: 590px;
+    }
+}
+
+@media (max-width: 860px) {
+    .sh-leadership-3d .sh-lux__frame {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: auto;
+    }
+
+    .sh-leadership-3d .sh-lux__stage-col {
+        min-height: 450px;
+        height: 450px;
+    }
+
+    .sh-leadership-3d .sh-lux__stage-vignette {
+        background:
+            linear-gradient(to top, rgba(31, 4, 8, 0.92) 0%, rgba(31, 4, 8, 0) 28%);
+    }
+
+    .sh-leadership-3d .sh-lux__editorial {
+        border-left: none;
+        border-top: 1px solid rgba(229, 183, 90, 0.2);
     }
 }
 
 @media (max-width: 640px) {
     .sh-leadership-3d {
-        padding: 1.05rem;
         border-radius: 1rem;
     }
 
-    .sh-leadership-3d::before {
-        inset: 6px;
-        border-radius: 0.78rem;
+    .sh-leadership-3d .sh-lux__stage-col {
+        min-height: 390px;
+        height: 390px;
     }
 
-    .sh-leadership-3d__roles {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0.65rem;
+    .sh-leadership-3d .sh-lux__flybook--1 { --bw: 52px; left: 3%; top: 10%; }
+    .sh-leadership-3d .sh-lux__flybook--2 { --bw: 50px; right: 3%; top: 10%; }
+    .sh-leadership-3d .sh-lux__flybook--3,
+    .sh-leadership-3d .sh-lux__flybook--4 { display: none; }
+
+    .sh-leadership-3d .sh-lux__duo {
+        width: min(94%, 380px);
+        height: 86%;
     }
 
-    .sh-leadership-3d__stage {
-        height: 335px;
+    .sh-leadership-3d .sh-lux__stage-names {
+        bottom: 0.85rem;
+        padding-inline: 0.75rem;
     }
 
-    .sh-leadership-3d .sh-lead-flybook--1 { --bw: 50px; left: 3%; top: 10%; }
-    .sh-leadership-3d .sh-lead-flybook--2 { --bw: 48px; right: 3%; top: 10%; }
-    .sh-leadership-3d .sh-lead-flybook--3 { --bw: 42px; left: 4%; bottom: 26%; }
-    .sh-leadership-3d .sh-lead-flybook--4 { --bw: 42px; right: 4%; bottom: 26%; }
-    .sh-leadership-3d .sh-lead-wingsbook--top { --wb-w: 48px; left: 20%; top: 6%; }
-    .sh-leadership-3d .sh-lead-wingsbook--right { display: none; }
-
-    .sh-leadership-3d .sh-lead-duo-wrap {
-        width: min(94%, 345px);
-        height: 90%;
+    .sh-leadership-3d .sh-lux__nameplate {
+        padding: 0.34rem 0.56rem;
     }
 
-    .sh-leadership-3d .sh-lead-pin {
-        padding: 0.32rem 0.56rem;
-        border-radius: 0.6rem;
-    }
-
-    .sh-leadership-3d .sh-lead-pin--director {
-        left: 3%;
-        bottom: 17%;
-    }
-
-    .sh-leadership-3d .sh-lead-pin--secretary {
-        right: 3%;
-        bottom: 17%;
-    }
-
-    .sh-leadership-3d .sh-lead-pin__meta strong {
+    .sh-leadership-3d .sh-lux__nameplate strong {
         font-size: 0.74rem;
     }
 
-    .sh-leadership-3d .sh-lead-pin__meta span {
-        font-size: 0.64rem;
+    .sh-leadership-3d .sh-lux__nameplate span {
+        font-size: 0.6rem;
+    }
+
+    .sh-leadership-3d .sh-lux__editorial {
+        padding: 1.45rem 1.2rem 1.7rem;
+        gap: 0.95rem;
+    }
+
+    .sh-leadership-3d .sh-lux__cta {
+        width: 100%;
+        justify-content: center;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sh-leadership-3d.sh-lead-js-ready,
-    .sh-leadership-3d__stage,
-    .sh-leadership-3d .sh-lead-flybook__inner,
-    .sh-leadership-3d .sh-lead-wingsbook svg,
-    .sh-leadership-3d .sh-lead-rays,
-    .sh-leadership-3d .sh-lead-mote,
-    .sh-leadership-3d .sh-lead-spark,
-    .sh-leadership-3d .sh-lead-openbook-pedestal::before {
+    .sh-leadership-3d.sh-lead-js-ready [data-shl-stagger],
+    .sh-leadership-3d .sh-lux__flybook-in,
+    .sh-leadership-3d .sh-lux__mote {
         animation: none !important;
         transition: none !important;
-    }
-
-    .sh-leadership-3d.sh-lead-js-ready {
-        opacity: 1;
-        transform: none;
+        opacity: 1 !important;
+        transform: none !important;
     }
 }
