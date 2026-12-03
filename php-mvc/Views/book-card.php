@@ -31,17 +31,33 @@ $quickPayload = $isDetailed ? [
     'description' => $fullDesc ?: 'Ấn phẩm chính hãng được tuyển chọn và phân phối bởi Nhà sách Sách Hay.',
 ] : null;
 ?>
-<article class="book-card<?= $isDetailed ? ' book-card-detailed' : '' ?>">
+<?php
+[$coverW, $coverH] = Catalog::imageDimensions((string) $book['cover_path']);
+$coverWebp = Catalog::webpAlternate((string) $book['cover_path']);
+$isToyCard = ($categoryName === 'Mô Hình - Đồ Chơi' || $categoryName === 'Văn Phòng Phẩm');
+?>
+<article class="book-card<?= $isDetailed ? ' book-card-detailed' : '' ?><?= $isToyCard ? ' book-card-toy' : '' ?>">
     <div class="book-cover-wrap">
         <a href="/books/<?= $e($book['id']) ?>" class="book-cover-link" tabindex="-1" aria-hidden="true">
             <?php if ($discount): ?><span class="discount">-<?= $discount ?>%</span><?php endif; ?>
-            <img src="<?= $e($book['cover_path']) ?>" alt="Bìa <?= $e($book['title']) ?>" loading="lazy">
+            <picture>
+                <?php if ($coverWebp): ?><source type="image/webp" srcset="<?= $e($coverWebp) ?>"><?php endif; ?>
+                <img src="<?= $e($book['cover_path']) ?>" alt="<?= $isToyCard ? 'Hình sản phẩm ' : 'Bìa ' ?><?= $e($book['title']) ?>" width="<?= $coverW ?>" height="<?= $coverH ?>"<?= !empty($cardEager) ? ' fetchpriority="high"' : ' loading="lazy"' ?> decoding="async">
+            </picture>
         </a>
+        <button type="button"
+                class="btn-wishlist-heart"
+                data-wishlist-btn="<?= $e($book['id']) ?>"
+                data-wishlist-title="<?= $e($book['title']) ?>"
+                aria-pressed="false"
+                aria-label="Lưu <?= $e($book['title']) ?> vào yêu thích"
+                title="Lưu vào yêu thích">♡</button>
         <?php if ($isDetailed): ?>
             <button type="button"
                     class="btn-quick-view"
                     data-quick-view="<?= $e(json_encode($quickPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"
                     onclick="openBookQuickView(this)"
+                    aria-label="Xem nhanh <?= $e($book['title']) ?>"
                     title="Xem nhanh thông tin sách">
                 👁️ Xem nhanh
             </button>
@@ -65,6 +81,16 @@ $quickPayload = $isDetailed ? [
         <?php endif; ?>
 
         <h3><?= $e($book['title']) ?></h3>
+        <?php
+        $cardRating = isset($ratingMap[$book['id']]) ? $ratingMap[$book['id']] : null;
+        if ($cardRating && (int) $cardRating['count'] > 0):
+        ?>
+            <div class="book-rating-inline" aria-label="Đánh giá <?= $e((string) $cardRating['average']) ?> trên 5 sao từ <?= (int) $cardRating['count'] ?> nhận xét">
+                <span aria-hidden="true">★</span>
+                <strong><?= $e(number_format((float) $cardRating['average'], 1)) ?></strong>
+                <small>(<?= (int) $cardRating['count'] ?>)</small>
+            </div>
+        <?php endif; ?>
 
         <?php if ($isDetailed): ?>
             <?php if ($authorName): ?>
@@ -78,7 +104,7 @@ $quickPayload = $isDetailed ? [
                 <p class="book-card-desc"><?= $e($descSnippet) ?></p>
             <?php endif; ?>
             <div class="book-card-specs">
-                <?php if ($isbnCode): ?><span>ISBN: <code><?= $e($isbnCode) ?></code></span><?php endif; ?>
+                <?php if ($isbnCode): ?><span><?= ($categoryName === 'Mô Hình - Đồ Chơi' || $categoryName === 'Văn Phòng Phẩm') ? 'SKU' : 'ISBN' ?>: <code><?= $e($isbnCode) ?></code></span><?php endif; ?>
                 <span>Kho: <strong class="<?= $stockCount > 0 ? 'in-stock' : 'no-stock' ?>"><?= $stockCount > 0 ? $stockCount . ' sản phẩm' : 'Tạm hết' ?></strong></span>
             </div>
         <?php endif; ?>

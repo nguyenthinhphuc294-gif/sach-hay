@@ -8,9 +8,15 @@ $assets = [
     '/media/reading-room.webp'=>'images/store-banners/phuc-thinh-reading-room.webp',
     '/media/promo.mp4'=>'videos/promo-video.mp4',
     '/media/hero-books.jpg'=>'images/hero-books.jpg',
+    '/media/hero-books.webp'=>'images/hero-books.webp',
     '/media/hero-manga.jpg'=>'images/hero-manga.jpg',
+    '/media/hero-manga.webp'=>'images/hero-manga.webp',
     '/media/hero-stationery.jpg'=>'images/hero-stationery.jpg',
+    '/media/hero-stationery.webp'=>'images/hero-stationery.webp',
     '/media/flash-sale.jpg'=>'images/flash-sale.jpg',
+    '/media/flash-sale.webp'=>'images/flash-sale.webp',
+    '/media/about-hero-bg.jpg'=>'images/about-hero-bg.jpg',
+    '/media/about-hero-bg.webp'=>'images/about-hero-bg.webp',
 ];
 if (!in_array($method, ['GET','HEAD'], true) || !isset($assets[$path])) {
     http_response_code(isset($assets[$path]) ? 405 : 404);
@@ -29,7 +35,7 @@ $mime = match (pathinfo($file, PATHINFO_EXTENSION)) {
     'mp4' => 'video/mp4', 'jpg' => 'image/jpeg', default => 'image/webp',
 };
 header('Content-Type: ' . $mime);
-header('Cache-Control: public, max-age=3600');
+header('Cache-Control: public, max-age=86400, stale-while-revalidate=604800');
 if ($video) {
     header('Accept-Ranges: bytes');
     if (isset($_SERVER['HTTP_RANGE'])) {

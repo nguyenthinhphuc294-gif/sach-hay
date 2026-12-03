@@ -5,16 +5,20 @@
 function switchAuthTab(tab) {
     const panels = {
         'login': document.getElementById('auth-panel-login'),
-        'register': document.getElementById('auth-panel-register')
+        'register': document.getElementById('auth-panel-register'),
+        'lookup': document.getElementById('auth-panel-lookup')
     };
     for (const k in panels) {
         if (panels[k]) {
-            panels[k].style.display = (k === tab) ? 'block' : 'none';
+            const active = k === tab;
+            panels[k].style.display = active ? 'block' : 'none';
+            panels[k].hidden = !active;
         }
     }
     const tabs = {
         'login': document.getElementById('tab-btn-login'),
-        'register': document.getElementById('tab-btn-register')
+        'register': document.getElementById('tab-btn-register'),
+        'lookup': document.getElementById('tab-btn-lookup')
     };
     for (const t in tabs) {
         if (tabs[t]) {
@@ -41,7 +45,11 @@ function togglePass(inputId, btn) {
     if (!input) return;
     const isPass = input.type === 'password';
     input.type = isPass ? 'text' : 'password';
-    const eye = btn.querySelector('.eye-icon');
+    if (btn) {
+        btn.setAttribute('aria-pressed', isPass ? 'true' : 'false');
+        btn.setAttribute('aria-label', isPass ? 'Ẩn mật khẩu' : 'Xem mật khẩu');
+    }
+    const eye = btn ? btn.querySelector('.eye-icon') : null;
     if (eye) eye.textContent = isPass ? '🙈' : '👁️';
 }
 
@@ -51,18 +59,26 @@ function validateRegister(form) {
     const err = document.getElementById('reg-match-error');
     if (p1 && p2 && p1.value !== p2.value) {
         if (err) err.style.display = 'block';
+        p2.setAttribute('aria-invalid', 'true');
         p2.focus();
         return false;
     }
+    if (p2) p2.removeAttribute('aria-invalid');
     if (err) err.style.display = 'none';
     return true;
 }
+
+window.switchAuthTab = switchAuthTab;
+window.togglePass = togglePass;
+window.validateRegister = validateRegister;
 
 window.addEventListener('DOMContentLoaded', () => {
     const hash = (window.location.hash || '').replace('#', '');
     if (document.getElementById('auth-panel-login')) {
         if (hash === 'register') {
             switchAuthTab('register');
+        } else if (hash === 'lookup' || (window.location.pathname === '/orders' && document.getElementById('auth-panel-lookup'))) {
+            switchAuthTab('lookup');
         } else {
             switchAuthTab('login');
         }
@@ -132,6 +148,35 @@ if (hero) {
     }, 5000);
 }
 
+const siteHeader = document.querySelector('.site-header');
+function updateHeaderHeightVar() {
+    if (!siteHeader) return;
+    const isSticky = window.getComputedStyle(siteHeader).position === 'sticky';
+    const h = isSticky ? Math.round(siteHeader.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty('--sh-header-h', h + 'px');
+}
+updateHeaderHeightVar();
+window.addEventListener('resize', updateHeaderHeightVar, { passive: true });
+
+let lastKeyNavAt = 0;
+document.addEventListener('keydown', e => {
+    if (e.key === 'Tab' || e.key.startsWith('Arrow')) {
+        lastKeyNavAt = performance.now();
+    }
+}, { capture: true, passive: true });
+document.addEventListener('focusin', e => {
+    if (!siteHeader || performance.now() - lastKeyNavAt > 250) return;
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('.site-header, dialog, .sh-chat, .side-promo, .pdp-lightbox, #bookQuickViewModal')) return;
+    if (window.getComputedStyle(siteHeader).position !== 'sticky') return;
+    const headerBottom = siteHeader.getBoundingClientRect().bottom;
+    const rect = target.getBoundingClientRect();
+    if (headerBottom > 0 && rect.top < headerBottom + 12) {
+        window.scrollBy({ top: rect.top - (headerBottom + 18), behavior: 'auto' });
+    }
+});
+
 const pearRunway = document.getElementById('sachhay-pear-runway');
 const pearSticky = document.getElementById('sachhay-pear-sticky');
 const pearFrame = document.getElementById('sachhay-intro-frame');
@@ -142,16 +187,8 @@ if (pearRunway && pearSticky && pearFrame) {
     // 2. Full-bleed 100% width directly underneath <header class="site-header">.
     // 3. Driven by the user's own manual scroll (wheel / touch / scrollbar), NEVER auto-scrolling!
     // 4. At the end of the animation runway, smoothly fades into the Sách Hay homepage below.
-    const siteHeader = document.querySelector('.site-header');
     let promoNotified = false;
     let rafPending = false;
-
-    function updateHeaderHeightVar() {
-        if (!siteHeader) return;
-        const isSticky = window.getComputedStyle(siteHeader).position === 'sticky';
-        const h = isSticky ? Math.round(siteHeader.getBoundingClientRect().height) : 0;
-        document.documentElement.style.setProperty('--sh-header-h', h + 'px');
-    }
 
     function syncPearRunway() {
         rafPending = false;
@@ -278,7 +315,7 @@ document.addEventListener('submit', async event => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
     const actionInput = form.querySelector('input[name="action"]');
-    if (!actionInput || actionInput.value !== 'add') return;
+    if (!actionInput || (actionInput.value !== 'add' && actionInput.value !== 'add_batch')) return;
 
     const formAction = form.getAttribute('action') || '';
     if (!formAction.endsWith('/cart')) return;
@@ -329,10 +366,16 @@ document.addEventListener('submit', async event => {
             }, 1200);
         }
 
-        // 3. Floating toast notification
+        // 3. Reload if form requests immediate cart recalculation
+        if (form.dataset.cartReload === '1') {
+            window.location.reload();
+            return;
+        }
+
+        // 4. Floating toast notification
         showToast(data.message || 'Đã thêm sản phẩm vào giỏ hàng!');
     } catch (err) {
-        alert(err.message || 'Lỗi thêm vào giỏ hàng');
+        showToast(err.message || 'Không thể thêm vào giỏ hàng. Vui lòng thử lại.', 'error');
         if (button) {
             button.innerHTML = originalText;
             button.disabled = false;
@@ -340,18 +383,23 @@ document.addEventListener('submit', async event => {
     }
 });
 
-function showToast(text) {
+function showToast(text, variant = 'success') {
     let toast = document.getElementById('sachhay-toast');
     if (!toast) {
         toast = document.createElement('div');
         toast.id = 'sachhay-toast';
         toast.className = 'sachhay-toast';
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
         document.body.appendChild(toast);
     }
+    toast.classList.toggle('is-error', variant === 'error');
+    toast.setAttribute('role', variant === 'error' ? 'alert' : 'status');
     toast.textContent = '';
     const iconSpan = document.createElement('span');
     iconSpan.className = 'toast-icon';
-    iconSpan.textContent = '✓';
+    iconSpan.setAttribute('aria-hidden', 'true');
+    iconSpan.textContent = variant === 'error' ? '!' : '✓';
     const textSpan = document.createElement('span');
     textSpan.textContent = String(text || '');
     toast.append(iconSpan, ' ', textSpan);
@@ -359,8 +407,9 @@ function showToast(text) {
     clearTimeout(toast._timer);
     toast._timer = setTimeout(() => {
         toast.classList.remove('show');
-    }, 2800);
+    }, 3000);
 }
+window.showToast = showToast;
 
 
 // ==========================================================================
@@ -394,13 +443,30 @@ function showToast(text) {
             }
         });
 
-        // Close on Escape
+        // Close on Escape and restore focus to bell
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !pop.hasAttribute('hidden')) {
                 pop.setAttribute('hidden', '');
                 btn.setAttribute('aria-expanded', 'false');
+                btn.focus();
             }
         });
+
+        // Category dropdown: close on outside click or Escape
+        const catMenu = document.querySelector('.category-menu');
+        if (catMenu) {
+            document.addEventListener('click', (e) => {
+                if (catMenu.open && !catMenu.contains(e.target)) {
+                    catMenu.open = false;
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && catMenu.open) {
+                    catMenu.open = false;
+                    catMenu.querySelector('summary')?.focus();
+                }
+            });
+        }
 
         // Restore read state from localStorage
         try {
@@ -479,26 +545,32 @@ function updateNotifBadge() {
     }
     if (tag) {
         tag.textContent = unread > 0 ? (unread + ' mới') : '0 mới';
-        if (unread === 0) {
-            tag.style.background = '#e5e7eb';
-            tag.style.color = '#6b7280';
-        }
+        tag.classList.toggle('is-empty', unread === 0);
     }
 }
 
 function filterNotifCategory(cat, btn) {
     const chips = document.querySelectorAll('.ntab-chip');
-    chips.forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
+    chips.forEach(c => {
+        const isMatch = c === btn;
+        c.classList.toggle('active', isMatch);
+        c.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
 
     const items = document.querySelectorAll('.notif-item');
+    let visibleCount = 0;
     items.forEach(item => {
         if (cat === 'all' || item.dataset.category === cat) {
             item.style.display = 'flex';
+            visibleCount++;
         } else {
             item.style.display = 'none';
         }
     });
+    const emptyState = document.getElementById('notif-empty-state');
+    if (emptyState) {
+        emptyState.hidden = visibleCount > 0;
+    }
 }
 
 // ==========================================================================
@@ -527,4 +599,316 @@ function filterNotifCategory(cat, btn) {
     }, { threshold: 0.12 });
 
     observer.observe(bentoSection);
+})();
+
+// ==========================================================================
+// WISHLIST & RECENTLY VIEWED (GUEST localStorage + AUTH SQLite SYNC)
+// ==========================================================================
+(function () {
+    const WISHLIST_KEY = 'sachhay-wishlist';
+    const RECENT_KEY = 'sachhay-recent';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const isAuthenticated = document.body?.dataset?.authenticated === '1';
+    let cachedWishlistIds = [];
+
+    function readJsonList(key) {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+            return Array.isArray(parsed)
+                ? parsed.filter(v => typeof v === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(v)).slice(0, 40)
+                : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function writeJsonList(key, ids) {
+        try {
+            localStorage.setItem(key, JSON.stringify(ids.slice(0, 40)));
+        } catch {}
+    }
+
+    function applyWishlistUi(ids) {
+        cachedWishlistIds = ids;
+        const idSet = new Set(ids);
+        document.querySelectorAll('[data-wishlist-btn]').forEach(btn => {
+            const bid = btn.getAttribute('data-wishlist-btn') || '';
+            const saved = idSet.has(bid);
+            btn.classList.toggle('is-saved', saved);
+            btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+            if (btn.classList.contains('pdp-btn-wishlist')) {
+                btn.textContent = saved ? '♥ Đã yêu thích' : '♡ Yêu thích';
+            } else {
+                btn.textContent = saved ? '♥' : '♡';
+            }
+            const title = btn.getAttribute('data-wishlist-title') || 'sách';
+            btn.setAttribute('aria-label', saved ? `Bỏ lưu ${title} khỏi yêu thích` : `Lưu ${title} vào yêu thích`);
+        });
+        document.querySelectorAll('[data-wishlist-badge]').forEach(badge => {
+            badge.textContent = String(ids.length);
+            badge.hidden = ids.length === 0;
+        });
+        const pageCountEl = document.getElementById('wishlist-page-count');
+        if (pageCountEl) pageCountEl.textContent = String(ids.length);
+    }
+
+    function formatPriceVnd(n) {
+        return Number(n || 0).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function buildDynamicBookCard(item) {
+        const card = document.createElement('article');
+        card.className = 'book-card';
+
+        const coverWrap = document.createElement('div');
+        coverWrap.className = 'book-cover-wrap';
+
+        const coverLink = document.createElement('a');
+        coverLink.className = 'book-cover-link';
+        coverLink.href = '/books/' + encodeURIComponent(item.id);
+        coverLink.tabIndex = -1;
+        coverLink.setAttribute('aria-hidden', 'true');
+
+        if (item.discountPercent > 0) {
+            const disc = document.createElement('span');
+            disc.className = 'discount';
+            disc.textContent = '-' + item.discountPercent + '%';
+            coverLink.appendChild(disc);
+        }
+
+        const img = document.createElement('img');
+        img.src = item.coverImage || '';
+        img.alt = 'Bìa ' + (item.title || '');
+        img.width = 240;
+        img.height = 336;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        coverLink.appendChild(img);
+
+        const heartBtn = document.createElement('button');
+        heartBtn.type = 'button';
+        heartBtn.className = 'btn-wishlist-heart';
+        heartBtn.setAttribute('data-wishlist-btn', item.id);
+        heartBtn.setAttribute('data-wishlist-title', item.title || 'sách');
+        heartBtn.setAttribute('aria-pressed', 'false');
+        heartBtn.textContent = '♡';
+
+        coverWrap.append(coverLink, heartBtn);
+
+        const body = document.createElement('a');
+        body.className = 'book-card-body';
+        body.href = '/books/' + encodeURIComponent(item.id);
+
+        const byline = document.createElement('p');
+        byline.className = 'muted book-byline';
+        byline.textContent = [item.categoryName, item.author].filter(Boolean).join(' · ');
+
+        const h3 = document.createElement('h3');
+        h3.textContent = item.title || '';
+
+        body.append(byline, h3);
+
+        if (item.reviewCount > 0) {
+            const ratingEl = document.createElement('div');
+            ratingEl.className = 'book-rating-inline';
+            ratingEl.textContent = `★ ${Number(item.rating || 0).toFixed(1)} (${item.reviewCount})`;
+            body.appendChild(ratingEl);
+        }
+
+        const foot = document.createElement('div');
+        foot.className = 'book-card-foot';
+
+        const prices = document.createElement('div');
+        prices.className = 'book-prices';
+        const now = document.createElement('span');
+        now.className = 'price';
+        now.textContent = formatPriceVnd(item.price);
+        prices.appendChild(now);
+        if (item.originalPrice > item.price) {
+            const del = document.createElement('del');
+            del.className = 'original-price';
+            del.textContent = formatPriceVnd(item.originalPrice);
+            prices.appendChild(del);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'book-card-actions';
+        if (item.stock > 0) {
+            const form = document.createElement('form');
+            form.action = '/cart';
+            form.method = 'post';
+            [['csrf', csrfToken], ['action', 'add'], ['book', item.id], ['quantity', '1']].forEach(([n, v]) => {
+                const inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = n;
+                inp.value = v;
+                form.appendChild(inp);
+            });
+            const submit = document.createElement('button');
+            submit.type = 'submit';
+            submit.className = 'secondary with-icon';
+            submit.textContent = '🛒 Thêm vào giỏ';
+            form.appendChild(submit);
+            actions.appendChild(form);
+        } else {
+            const out = document.createElement('p');
+            out.className = 'muted out-btn';
+            out.textContent = 'Tạm hết hàng';
+            actions.appendChild(out);
+        }
+
+        foot.append(prices, actions);
+        card.append(coverWrap, body, foot);
+        return card;
+    }
+
+    async function hydrateWishlistPageIfPresent(ids) {
+        const grid = document.getElementById('wishlist-books-grid');
+        const empty = document.getElementById('wishlist-empty-state');
+        if (!grid) return;
+        if (isAuthenticated) {
+            if (empty) empty.hidden = ids.length > 0;
+            grid.hidden = ids.length === 0;
+            return;
+        }
+        if (ids.length === 0) {
+            grid.textContent = '';
+            grid.hidden = true;
+            if (empty) empty.hidden = false;
+            return;
+        }
+        try {
+            const res = await fetch('/api/wishlist/hydrate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-SachHay-Request': '1' },
+                body: JSON.stringify({ ids, csrf: csrfToken }),
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const items = Array.isArray(data.items) ? data.items : [];
+            grid.textContent = '';
+            items.forEach(item => grid.appendChild(buildDynamicBookCard(item)));
+            grid.hidden = items.length === 0;
+            if (empty) empty.hidden = items.length > 0;
+            applyWishlistUi(ids);
+        } catch {}
+    }
+
+    async function initWishlist() {
+        const localIds = readJsonList(WISHLIST_KEY);
+        if (isAuthenticated) {
+            try {
+                const res = await fetch('/api/wishlist/hydrate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-SachHay-Request': '1' },
+                    body: JSON.stringify({ ids: localIds, sync: localIds.length > 0, csrf: csrfToken }),
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const serverIds = Array.isArray(data.ids) ? data.ids : [];
+                    if (localIds.length > 0) writeJsonList(WISHLIST_KEY, []);
+                    applyWishlistUi(serverIds);
+                    return;
+                }
+            } catch {}
+        }
+        applyWishlistUi(localIds);
+        hydrateWishlistPageIfPresent(localIds);
+    }
+
+    document.addEventListener('click', async event => {
+        const btn = event.target instanceof Element ? event.target.closest('[data-wishlist-btn]') : null;
+        if (!btn) return;
+        event.preventDefault();
+        event.stopPropagation();
+
+        const bookId = btn.getAttribute('data-wishlist-btn') || '';
+        const title = btn.getAttribute('data-wishlist-title') || 'sách';
+        if (!bookId) return;
+
+        let nextIds = [];
+        let saved = false;
+        if (isAuthenticated) {
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/wishlist/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-SachHay-Request': '1' },
+                    body: JSON.stringify({ bookId, csrf: csrfToken }),
+                });
+                const data = await res.json();
+                if (!res.ok || data.authenticated === false) {
+                    throw new Error(data.message || 'Không thể cập nhật yêu thích.');
+                }
+                saved = Boolean(data.saved);
+                nextIds = Array.isArray(data.ids) ? data.ids : [];
+            } catch (err) {
+                showToast(err.message || 'Có lỗi xảy ra.', 'error');
+                btn.disabled = false;
+                return;
+            }
+            btn.disabled = false;
+        } else {
+            const cur = readJsonList(WISHLIST_KEY);
+            if (cur.includes(bookId)) {
+                nextIds = cur.filter(x => x !== bookId);
+                saved = false;
+            } else {
+                nextIds = [bookId, ...cur].slice(0, 40);
+                saved = true;
+            }
+            writeJsonList(WISHLIST_KEY, nextIds);
+        }
+
+        applyWishlistUi(nextIds);
+        showToast(saved ? `Đã lưu "${title}" vào Yêu thích ♥` : `Đã bỏ "${title}" khỏi Yêu thích`);
+
+        const wishlistGrid = document.getElementById('wishlist-books-grid');
+        if (wishlistGrid && !saved) {
+            const cardEl = btn.closest('.book-card');
+            if (cardEl) cardEl.remove();
+            const remaining = wishlistGrid.querySelectorAll('.book-card').length;
+            const emptyEl = document.getElementById('wishlist-empty-state');
+            wishlistGrid.hidden = remaining === 0;
+            if (emptyEl) emptyEl.hidden = remaining > 0;
+        }
+    });
+
+    async function initRecentStrip() {
+        const section = document.getElementById('pdp-recent-section');
+        const grid = document.getElementById('pdp-recent-grid');
+        if (!section) return;
+        const currentBookId = section.getAttribute('data-current-book') || '';
+        const list = readJsonList(RECENT_KEY);
+        const updated = currentBookId ? [currentBookId, ...list.filter(x => x !== currentBookId)].slice(0, 12) : list;
+        if (currentBookId) writeJsonList(RECENT_KEY, updated);
+        const others = updated.filter(x => x !== currentBookId).slice(0, 5);
+        if (!grid || others.length === 0) return;
+
+        try {
+            const res = await fetch('/api/wishlist/hydrate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-SachHay-Request': '1' },
+                body: JSON.stringify({ ids: others, csrf: csrfToken }),
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const items = Array.isArray(data.items) ? data.items : [];
+            if (items.length === 0) return;
+            grid.textContent = '';
+            items.forEach(item => grid.appendChild(buildDynamicBookCard(item)));
+            section.hidden = false;
+            applyWishlistUi(cachedWishlistIds);
+        } catch {}
+    }
+
+    window.SachHayWishlist = {
+        getIds: () => cachedWishlistIds.slice(),
+        buildCard: buildDynamicBookCard,
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initWishlist();
+        initRecentStrip();
+    });
 })();

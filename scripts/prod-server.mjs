@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -49,7 +50,41 @@ const MIME_TYPES = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.txt': 'text/plain; charset=UTF-8',
+  '.xml': 'application/xml; charset=UTF-8',
+  '.webmanifest': 'application/manifest+json; charset=UTF-8',
 };
+
+const COMPRESSIBLE_EXTS = new Set(['.css', '.js', '.mjs', '.html', '.svg', '.json', '.xml', '.txt', '.ttf', '.otf', '.webmanifest']);
+const LONG_CACHE_EXTS = new Set(['.woff2', '.woff', '.ttf', '.otf', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.ico']);
+
+function chooseEncoding(req) {
+  const accept = String(req.headers['accept-encoding'] || '').toLowerCase();
+  if (accept.includes('br')) return 'br';
+  if (accept.includes('gzip')) return 'gzip';
+  return null;
+}
+
+function appendVary(existing, token) {
+  if (!existing) return token;
+  const parts = String(existing).split(',').map(s => s.trim().toLowerCase());
+  return parts.includes(token.toLowerCase()) ? existing : `${existing}, ${token}`;
+}
+
+const CSP_POLICY = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "media-src 'self' blob:",
+  "connect-src 'self' blob:",
+  "worker-src 'self' blob:",
+  "frame-src 'self' https://maps.google.com https://www.google.com",
+].join('; ');
 
 const FORBIDDEN_EXT_RE =
   /\.(?:sqlite|sqlite3|db|db-wal|db-shm|sqlite-wal|sqlite-shm|sql|env|log|bak|old|orig|swp|ini|bat|cmd|ps1|sh|cjs|hash|attempts|yml|yaml|py)$/i;
@@ -85,6 +120,7 @@ function setSecurityHeaders(req, res) {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', CSP_POLICY);
   if (isHttpsRequest(req)) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
@@ -131,7 +167,12 @@ function tryServeStatic(req, res) {
   const mime = MIME_TYPES[ext] || 'application/octet-stream';
   setSecurityHeaders(req, res);
   res.setHeader('Content-Type', mime);
-  res.setHeader('Cache-Control', ext === '.html' ? 'public, max-age=300' : 'public, max-age=86400');
+  const cacheControl = ext === '.html'
+    ? 'public, max-age=300'
+    : (LONG_CACHE_EXTS.has(ext)
+      ? 'public, max-age=604800, stale-while-revalidate=604800'
+      : 'public, max-age=86400, stale-while-revalidate=604800');
+  res.setHeader('Cache-Control', cacheControl);
   res.setHeader('Accept-Ranges', 'bytes');
 
   const total = stat.size;
@@ -154,6 +195,22 @@ function tryServeStatic(req, res) {
       return true;
     }
     fs.createReadStream(realCandidate, { start, end }).pipe(res);
+    return true;
+  }
+
+  const encoding = total >= 1024 && COMPRESSIBLE_EXTS.has(ext) ? chooseEncoding(req) : null;
+  if (encoding) {
+    res.setHeader('Content-Encoding', encoding);
+    res.setHeader('Vary', appendVary(res.getHeader('Vary'), 'Accept-Encoding'));
+    res.writeHead(200);
+    if (req.method === 'HEAD') {
+      res.end();
+      return true;
+    }
+    const compressor = encoding === 'br'
+      ? zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } })
+      : zlib.createGzip({ level: 6 });
+    fs.createReadStream(realCandidate).pipe(compressor).pipe(res);
     return true;
   }
 
@@ -283,6 +340,24 @@ const server = http.createServer((req, res) => {
     proxyRes => {
       const outHeaders = { ...proxyRes.headers };
       delete outHeaders['x-powered-by'];
+      const ct = String(outHeaders['content-type'] || '').toLowerCase();
+      const canCompress =
+        req.method !== 'HEAD' &&
+        (proxyRes.statusCode || 200) !== 204 &&
+        !outHeaders['content-encoding'] &&
+        /^(?:text\/|application\/(?:json|xml|javascript)|image\/svg\+xml)/i.test(ct);
+      const encoding = canCompress ? chooseEncoding(req) : null;
+      if (encoding) {
+        delete outHeaders['content-length'];
+        outHeaders['content-encoding'] = encoding;
+        outHeaders['vary'] = appendVary(outHeaders['vary'], 'Accept-Encoding');
+        res.writeHead(proxyRes.statusCode || 502, outHeaders);
+        const compressor = encoding === 'br'
+          ? zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } })
+          : zlib.createGzip({ level: 6 });
+        proxyRes.pipe(compressor).pipe(res);
+        return;
+      }
       res.writeHead(proxyRes.statusCode || 502, outHeaders);
       proxyRes.pipe(res);
     }

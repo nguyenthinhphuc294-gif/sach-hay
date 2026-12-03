@@ -253,4 +253,66 @@ final class Orders
             $this->db->run('INSERT INTO sepay_events VALUES(?,?,?,?,?)', [(string) $event['id'],$code,$event['transferAmount'],$result,$timestamp]);
         });
     }
+
+    public function lookupPublic(string $orderCode, string $contact): array
+    {
+        $code = strtoupper(Http::text($orderCode, 40, 5));
+        if (!preg_match('/^[A-Z0-9-]+$/D', $code)) {
+            Http::invalid('Mã đơn hàng không đúng định dạng.');
+        }
+        $needle = trim($contact);
+        $isPhone = preg_match('/^0\d{9}$/D', $needle) === 1;
+        $isEmail = !$isPhone && filter_var(strtolower($needle), FILTER_VALIDATE_EMAIL) !== false;
+        if (!$isPhone && !$isEmail) {
+            Http::invalid('Vui lòng nhập SĐT 10 số hoặc Email dùng khi đặt đơn.');
+        }
+
+        $row = $this->db->one('SELECT * FROM orders WHERE upper(order_code)=?', [$code]);
+        if (!$row) {
+            throw new ApiError(404, 'ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng khớp với mã đơn và SĐT/Email đã nhập.');
+        }
+        $data = json_decode($row['payload'], true, 64, JSON_THROW_ON_ERROR);
+        $ord = $data['order'] ?? [];
+        $orderPhone = (string) ($ord['phone'] ?? '');
+        $orderEmail = strtolower((string) ($ord['email'] ?? ''));
+        $matched = $isPhone
+            ? ($orderPhone !== '' && hash_equals($orderPhone, $needle))
+            : ($orderEmail !== '' && hash_equals($orderEmail, strtolower($needle)));
+        if (!$matched) {
+            throw new ApiError(404, 'ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng khớp với mã đơn và SĐT/Email đã nhập.');
+        }
+
+        $maskedPhone = strlen($orderPhone) >= 7
+            ? substr($orderPhone, 0, 3) . '****' . substr($orderPhone, -3)
+            : '***';
+        $customerName = trim((string) ($ord['customerName'] ?? 'Khách hàng'));
+        $maskedName = mb_strlen($customerName, 'UTF-8') > 2
+            ? mb_substr($customerName, 0, 2, 'UTF-8') . str_repeat('*', min(5, max(2, mb_strlen($customerName, 'UTF-8') - 3))) . mb_substr($customerName, -1, 1, 'UTF-8')
+            : $customerName;
+        $areaParts = array_filter([trim((string) ($ord['district'] ?? '')), trim((string) ($ord['province'] ?? ''))]);
+
+        return [
+            'orderCode' => (string) ($ord['orderCode'] ?? $row['order_code']),
+            'status' => (string) ($ord['status'] ?? 'pending'),
+            'statusHistory' => is_array($ord['statusHistory'] ?? null) ? $ord['statusHistory'] : [],
+            'paymentMethod' => (string) ($ord['paymentMethod'] ?? $row['payment_method']),
+            'paymentStatus' => $row['bank'] !== null ? (string) ($row['payment_status'] ?? 'pending') : null,
+            'createdAt' => (string) ($ord['createdAt'] ?? $row['created_at']),
+            'subtotal' => (int) ($ord['subtotal'] ?? 0),
+            'discount' => (int) ($ord['discount'] ?? 0),
+            'shippingFee' => (int) ($ord['shippingFee'] ?? 0),
+            'total' => (int) ($ord['total'] ?? $row['total']),
+            'voucherCode' => $ord['voucherCode'] ?? null,
+            'customerLabel' => $maskedName . ' · ' . $maskedPhone,
+            'deliveryArea' => $areaParts !== [] ? implode(', ', $areaParts) : 'Nhận tại Nhà sách Sách Hay',
+            'items' => array_map(static fn(array $line): array => [
+                'bookId' => (string) ($line['bookId'] ?? ''),
+                'title' => (string) ($line['title'] ?? ''),
+                'quantity' => (int) ($line['quantity'] ?? 1),
+                'price' => (int) ($line['price'] ?? 0),
+                'total' => (int) ($line['total'] ?? 0),
+                'coverImage' => (string) ($line['coverImage'] ?? ''),
+            ], is_array($ord['items'] ?? null) ? $ord['items'] : []),
+        ];
+    }
 }

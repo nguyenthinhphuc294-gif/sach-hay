@@ -88,14 +88,20 @@ final class BookChatbot
             'van phong pham','but','so tay','vo ghi','giay note','dung cu hoc tap','but bi',
             'highlight','may tinh','casio','gom','tay','thuoc ke','kep buom','bia ho so','qua tang van phong',
         ],
+        'Mô Hình - Đồ Chơi' => [
+            'mo hinh','do choi','gundam','gunpla','figure','anime figure','nendoroid','pop up parade',
+            'bandai','banpresto','good smile','keeppley','lap rap','lego','xe mo hinh','diecast',
+            'jada toys','fast and furious','batmobile','blind box','hop mu','palverse','pokemon',
+            'hunter x hunter','spy x family','demon slayer','naruto figure','transformers','robot','sieu nhan',
+        ],
     ];
 
     /** @var array<string, list<string>> */
     private const SEMANTIC_EXPANSIONS = [
         'lap trinh' => ['cong nghe', 'ai', 'tu duy', 'ky nang', 'khoi nghiep', 'logic'],
         'cong nghe' => ['ai', 'tuong lai', 'khoi nghiep', 'kinh doanh', 'tu duy'],
-        'tang qua' => ['qua tang', 'dac nhan tam', 'nha gia kim', 'mat biec', 'hoang tu be', 'so tay'],
-        'sinh nhat' => ['qua tang', 'van hoc', 'tam ly', 'so tay', 'ban chay'],
+        'tang qua' => ['qua tang', 'dac nhan tam', 'nha gia kim', 'mat biec', 'hoang tu be', 'so tay', 'gundam', 'figure'],
+        'sinh nhat' => ['qua tang', 'van hoc', 'tam ly', 'so tay', 'ban chay', 'figure', 'blind box'],
         'nguoi yeu' => ['lang man', 'tinh cam', 'mat biec', 'hoang tu be', 'nguyen nhat anh'],
         'buon' => ['chua lanh', 'cam xuc', 'hanh phuc', 'can bang', 'binh yen', 'an uong', 'tam ly'],
         'stress' => ['chua lanh', 'can bang', 'cam xuc', 'thien', 'binh yen', 'tu duy'],
@@ -103,7 +109,8 @@ final class BookChatbot
         'nguoi moi' => ['dac nhan tam', 'nha gia kim', 'tuoi tre', 'thoi quen', 'de doc'],
         'sinh vien' => ['ky nang', 'tu duy', 'tai chinh', 'tieng anh', 'giao tiep', 'thoi quen'],
         'hoc sinh' => ['giao khoa', 'tham khao', 'luyen thi', 'van phong pham', 'ky nang'],
-        'cho be' => ['thieu nhi', 'co tich', 'doraemon', 'ehon', 'truyen ke'],
+        'cho be' => ['thieu nhi', 'co tich', 'doraemon', 'ehon', 'truyen ke', 'do choi', 'keeppley', 'xe mo hinh'],
+        'suu tam' => ['mo hinh', 'gundam', 'figure', 'nendoroid', 'blind box', 'xe mo hinh', 'palverse'],
     ];
 
     private const STORE_ADDRESS = 'Phước Tân, Biên Hòa, Đồng Nai';
@@ -513,8 +520,9 @@ final class BookChatbot
         $wantsSale = (bool) preg_match('/\b(flash sale|giam gia|khuyen mai|uu dai|dang sale|san sale|giam sau|re hon|giam nhieu|sale)\b/', $qNorm);
         $wantsPopular = (bool) preg_match('/\b(ban chay|noi bat|hot|pho bien|moi bat dau|nen doc|goi y|de doc|nhap mon|hay nhat|top)\b/', $qNorm);
         $wantsStationery = (bool) preg_match('/\b(van phong pham|but|so tay|vo|gom|tay|thuoc|may tinh|casio|dung cu|kep|giay note|san pham|do dung)\b/', $qNorm);
+        $wantsToy = (bool) preg_match('/\b(mo hinh|do choi|gundam|gunpla|figure|nendoroid|lego|lap rap|keeppley|xe mo hinh|blind box|hop mu|palverse|pokemon|robot|banpresto|jada toys|transformers)\b/', $qNorm);
 
-        return compact('minBudget', 'maxBudget', 'wantsCheap', 'wantsExpensive', 'wantsSale', 'wantsPopular', 'wantsStationery');
+        return compact('minBudget', 'maxBudget', 'wantsCheap', 'wantsExpensive', 'wantsSale', 'wantsPopular', 'wantsStationery', 'wantsToy');
     }
 
     private static function toVndAmount(int $num, string $unit, string $fallbackUnit = ''): int
@@ -631,6 +639,9 @@ final class BookChatbot
             $add = 0.0;
             $cat = (string) ($b['category'] ?? '');
             $isStationery = ($cat === 'Văn Phòng Phẩm');
+            $isToy = ($cat === 'Mô Hình - Đồ Chơi');
+            $isNonBookWanted = ($isStationery && $intent['wantsStationery']) || ($isToy && !empty($intent['wantsToy']));
+            $isNonBook = ($isStationery || $isToy);
 
             if ($matchedCategories !== [] && isset($matchedCategories[$cat])) {
                 $add += 48.0;
@@ -672,13 +683,13 @@ final class BookChatbot
                 $add += 26.0 + min(25.0, (float) $b['discountPercent']);
             }
 
-            if ($intent['wantsCheap'] && !$isStationery) {
+            if ($intent['wantsCheap'] && !$isNonBook) {
                 $add += max(0.0, 24.0 - ($price / 10000.0));
-            } elseif ($intent['wantsCheap'] && $isStationery && $intent['wantsStationery']) {
+            } elseif ($intent['wantsCheap'] && $isNonBookWanted) {
                 $add += max(0.0, 24.0 - ($price / 10000.0));
             }
 
-            if ($intent['wantsExpensive'] && (!$isStationery || $intent['wantsStationery'])) {
+            if ($intent['wantsExpensive'] && (!$isNonBook || $isNonBookWanted)) {
                 $add += min(30.0, $price / 15000.0);
             }
 
@@ -690,7 +701,7 @@ final class BookChatbot
                 if (!empty($b['inStock'])) {
                     $add += 8.0;
                 }
-                if ($isStationery && !$intent['wantsStationery'] && !isset($matchedCategories['Văn Phòng Phẩm'])) {
+                if ($isNonBook && !$isNonBookWanted && !isset($matchedCategories[$cat])) {
                     $add -= 15.0;
                 }
                 if ($wantsMoreDifferent && $excludeBookIds !== [] && in_array($id, $excludeBookIds, true)) {
@@ -709,7 +720,7 @@ final class BookChatbot
                     continue;
                 }
                 $cat = (string) $b['category'];
-                if ($cat === 'Văn Phòng Phẩm' && !$intent['wantsStationery']) {
+                if (($cat === 'Văn Phòng Phẩm' && !$intent['wantsStationery']) || ($cat === 'Mô Hình - Đồ Chơi' && empty($intent['wantsToy']))) {
                     continue;
                 }
                 if (($seenCat[$cat] ?? 0) >= 2 && !$intent['wantsSale']) {
@@ -976,7 +987,7 @@ final class BookChatbot
             if ((int) ($b['discountPercent'] ?? 0) > 0 && !empty($b['inStock'])) {
                 $onSale[] = $b;
             }
-            if ($cat !== 'Văn Phòng Phẩm') {
+            if ($cat !== 'Văn Phòng Phẩm' && $cat !== 'Mô Hình - Đồ Chơi') {
                 $booksOnly[] = $b;
             }
         }
@@ -1325,7 +1336,8 @@ PROMPT;
 
         if (preg_match('/\b(ban la ai|ten gi|lam duoc gi|biet lam gi|co thong minh|giup duoc gi|chuc nang)\b/', $qNorm)) {
             $vCount = count($snap['vouchers']) ?: 43;
-            return "Mình là **Trợ lý tư vấn của nhà sách Sách Hay**! Hiện mình nắm toàn bộ **{$snap['totalItems']} sản phẩm** thuộc **8 danh mục** và **{$vCount} mã voucher** đang hoạt động.\n\n"
+            $catTotal = count($snap['catCounts']);
+            return "Mình là **Trợ lý tư vấn của nhà sách Sách Hay**! Hiện mình nắm toàn bộ **{$snap['totalItems']} sản phẩm** thuộc **{$catTotal} danh mục** và **{$vCount} mã voucher** đang hoạt động.\n\n"
                 . "Bạn có thể hỏi mình bất cứ điều gì về:\n"
                 . "• **Tìm & so sánh sách**: theo tên, tác giả, chủ đề, tâm trạng hoặc tầm giá (vd: *\"sách kinh tế dưới 120k\"*)\n"
                 . "• **Săn ưu đãi**: mã giảm giá, freeship từ 0đ, sách Flash Sale giảm sâu\n"
@@ -1541,7 +1553,8 @@ PROMPT;
             foreach ($snap['catCounts'] as $cName => $cnt) {
                 $catLines[] = "• **{$cName}:** {$cnt} sản phẩm";
             }
-            $sections[] = "Hiện Sách Hay có **{$snap['totalItems']} sản phẩm** (trong đó **{$snap['onSaleCount']}** sản phẩm đang giảm giá) chia thành 8 nhóm chính:\n"
+            $catTotal = count($snap['catCounts']);
+            $sections[] = "Hiện Sách Hay có **{$snap['totalItems']} sản phẩm** (trong đó **{$snap['onSaleCount']}** sản phẩm đang giảm giá) chia thành {$catTotal} nhóm chính:\n"
                 . implode("\n", $catLines)
                 . "\nBạn có thể duyệt toàn bộ tại /books hoặc nhắn cho mình thể loại bạn thích để mình lọc giúp nhé!";
         }
@@ -1668,20 +1681,25 @@ PROMPT;
             }
         }
 
-        // Hỏi sách rẻ nhất / đắt nhất
+        // Hỏi sách/sản phẩm rẻ nhất / đắt nhất
         if ($intent['wantsCheap'] && preg_match('/\b(re nhat|thap nhat)\b/', $qNorm)) {
-            $pool = $intent['wantsStationery'] ? $index : $snap['booksOnly'];
+            $wantAnyProduct = $intent['wantsStationery'] || !empty($intent['wantsToy']);
+            $pool = !empty($intent['wantsToy'])
+                ? array_values(array_filter($index, static fn(array $b): bool => ($b['category'] ?? '') === 'Mô Hình - Đồ Chơi'))
+                : ($intent['wantsStationery'] ? $index : $snap['booksOnly']);
             $inStockPool = array_values(array_filter($pool, static fn(array $b): bool => !empty($b['inStock'])));
             usort($inStockPool, static fn(array $a, array $b): int => (int) $a['price'] <=> (int) $b['price']);
             $picks = array_slice($inStockPool, 0, 3);
             if ($picks !== []) {
-                $label = $intent['wantsStationery'] ? 'sản phẩm' : 'đầu sách';
+                $label = $wantAnyProduct ? 'sản phẩm' : 'đầu sách';
                 return "Các {$label} có mức giá mềm nhất đang còn hàng tại Sách Hay:\n"
                     . $this->formatBookBullets($picks);
             }
         }
         if ($intent['wantsExpensive']) {
-            $pool = $intent['wantsStationery'] ? $index : $snap['booksOnly'];
+            $pool = !empty($intent['wantsToy'])
+                ? array_values(array_filter($index, static fn(array $b): bool => ($b['category'] ?? '') === 'Mô Hình - Đồ Chơi'))
+                : ($intent['wantsStationery'] ? $index : $snap['booksOnly']);
             $inStockPool = array_values(array_filter($pool, static fn(array $b): bool => !empty($b['inStock'])));
             usort($inStockPool, static fn(array $a, array $b): int => (int) $b['price'] <=> (int) $a['price']);
             $picks = array_slice($inStockPool, 0, 3);

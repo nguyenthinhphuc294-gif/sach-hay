@@ -22,7 +22,7 @@ $marqueeBooks = [
     ['id' => 'book-77', 'title' => 'Chú Thuật Hồi Chiến - Tập 1'],
 ];
 ?>
-<link rel="stylesheet" href="/about.css?v=2">
+<link rel="stylesheet" href="/about.css?v=5">
 
 <div class="about-page">
     <nav class="about-crumb" aria-label="Đường dẫn">
@@ -46,13 +46,12 @@ $marqueeBooks = [
         </div>
 
         <div class="about-hero-split__visual" aria-label="Chồng sách nổi bật tại Sách Hay">
-            <svg class="about-shelf-arch" viewBox="0 0 460 320" fill="none" aria-hidden="true">
-                <rect x="24" y="20" width="412" height="276" rx="28" fill="#fff6f4" stroke="#f2d0cd" stroke-width="1.5"/>
-                <circle cx="230" cy="158" r="112" fill="#ffe6e2"/>
-                <circle cx="352" cy="74" r="18" fill="#ffd97d" opacity="0.65"/>
-                <path d="M58 264H402" stroke="#d9aba6" stroke-width="5" stroke-linecap="round"/>
-                <path d="M84 273H376" stroke="#ecd3ce" stroke-width="3" stroke-linecap="round"/>
-            </svg>
+            <div class="about-visual-backdrop" aria-hidden="true">
+                <picture>
+                    <source type="image/webp" srcset="/media/about-hero-bg.webp">
+                    <img src="/media/about-hero-bg.jpg" alt="" width="960" height="644" fetchpriority="high" decoding="async">
+                </picture>
+            </div>
 
             <div class="about-book-fan">
                 <?php foreach ($heroStackBooks as $idx => $bk): ?>
@@ -61,13 +60,15 @@ $marqueeBooks = [
                         class="about-fan-item about-fan-item--<?= $idx + 1 ?>"
                         title="Xem sách <?= $e($bk['title']) ?>"
                     >
-                        <img
-                            src="/covers/about/<?= $e($bk['id']) ?>.webp"
-                            alt="Bìa sách <?= $e($bk['title']) ?>"
-                            width="<?= (int) $bk['w'] ?>"
-                            height="<?= (int) $bk['h'] ?>"
-                            <?= $idx === 2 ? 'fetchpriority="high"' : 'loading="lazy"' ?>
-                        >
+                        <span class="about-fan-card">
+                            <img
+                                src="/covers/about/<?= $e($bk['id']) ?>.webp"
+                                alt="Bìa sách <?= $e($bk['title']) ?>"
+                                width="<?= (int) $bk['w'] ?>"
+                                height="<?= (int) $bk['h'] ?>"
+                                <?= $idx === 2 ? 'fetchpriority="high"' : 'loading="lazy"' ?>
+                            >
+                        </span>
                     </a>
                 <?php endforeach; ?>
             </div>
@@ -236,7 +237,7 @@ $marqueeBooks = [
                     </div>
 
                     <div class="about-field">
-                        <label for="contact-name">Họ tên</label>
+                        <label for="contact-name">Họ tên <span aria-hidden="true" style="color: var(--red);">*</span></label>
                         <input
                             id="contact-name"
                             name="name"
@@ -244,38 +245,41 @@ $marqueeBooks = [
                             autocomplete="name"
                             minlength="2"
                             maxlength="100"
+                            aria-describedby="contact-name-error"
                             required
                             placeholder="Ví dụ: Nguyễn Minh Anh"
                         >
-                        <p class="about-field-error" data-error-for="name" hidden></p>
+                        <p id="contact-name-error" class="about-field-error" data-error-for="name" hidden></p>
                     </div>
 
                     <div class="about-field">
-                        <label for="contact-email">Email</label>
+                        <label for="contact-email">Email <span aria-hidden="true" style="color: var(--red);">*</span></label>
                         <input
                             id="contact-email"
                             name="email"
                             type="email"
                             autocomplete="email"
                             maxlength="254"
+                            aria-describedby="contact-email-error"
                             required
                             placeholder="ban@example.com"
                         >
-                        <p class="about-field-error" data-error-for="email" hidden></p>
+                        <p id="contact-email-error" class="about-field-error" data-error-for="email" hidden></p>
                     </div>
 
                     <div class="about-field">
-                        <label for="contact-message">Nội dung</label>
+                        <label for="contact-message">Nội dung <span aria-hidden="true" style="color: var(--red);">*</span></label>
                         <textarea
                             id="contact-message"
                             name="message"
                             minlength="10"
                             maxlength="2000"
                             rows="5"
+                            aria-describedby="contact-message-error"
                             required
                             placeholder="Nhập câu hỏi, mã đơn hàng hoặc tựa sách bạn cần tìm…"
                         ></textarea>
-                        <p class="about-field-error" data-error-for="message" hidden></p>
+                        <p id="contact-message-error" class="about-field-error" data-error-for="message" hidden></p>
                     </div>
 
                     <div class="about-form-status" data-form-status role="status" aria-live="polite" hidden></div>
@@ -329,4 +333,4 @@ $marqueeBooks = [
     </section>
 </div>
 
-<script src="/about.js?v=2" defer></script>
+<script src="/about.js?v=3" defer></script>

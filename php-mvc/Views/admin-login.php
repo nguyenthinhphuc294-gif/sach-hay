@@ -20,12 +20,13 @@
                 <div class="form-group">
                     <div class="label-row">
                         <label for="admin-password">Mật khẩu</label>
-                        <a href="javascript:void(0)" onclick="alert('Để đặt lại mật khẩu quản trị viên, vui lòng chạy tệp set-admin-password.bat trực tiếp trên máy chủ.');" class="sub-link">Quên mật khẩu?</a>
+                        <button type="button" class="link-inline-btn sub-link" onclick="const h = document.getElementById('admin-forgot-hint'); if (h) h.hidden = !h.hidden;">Quên mật khẩu?</button>
                     </div>
+                    <p id="admin-forgot-hint" class="inline-alert is-info" hidden>Để đặt lại mật khẩu quản trị viên, vui lòng chạy tệp <code>set-admin-password.bat</code> trực tiếp trên máy chủ.</p>
                     <div class="password-wrapper">
                         <input type="password" id="admin-password" name="password" required minlength="6" maxlength="72" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn">
-                        <button type="button" class="toggle-password" onclick="togglePass('admin-password', this)" aria-label="Xem mật khẩu" title="Xem/Ẩn mật khẩu">
-                            <span class="eye-icon">👁️</span>
+                        <button type="button" class="toggle-password" onclick="togglePass('admin-password', this)" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
+                            <span class="eye-icon" aria-hidden="true">👁️</span>
                         </button>
                     </div>
                 </div>
@@ -46,14 +47,3 @@
         </div>
     </div>
 </div>
-
-<script>
-function togglePass(inputId, btn) {
-    var input = document.getElementById(inputId);
-    if (!input) return;
-    var isPass = input.type === 'password';
-    input.type = isPass ? 'text' : 'password';
-    var eye = btn.querySelector('.eye-icon');
-    if (eye) eye.textContent = isPass ? '🙈' : '👁️';
-}
-</script>

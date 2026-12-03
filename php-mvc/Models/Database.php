@@ -19,7 +19,7 @@ final class Database extends PDO
         $this->exec('PRAGMA foreign_keys=ON');
         $this->sqliteCreateFunction('sachhay_lower', static fn(string $value): string => mb_strtolower($value, 'UTF-8'), 1);
         $ready = $this->one("SELECT name FROM sqlite_master WHERE name='schema_ready'");
-        if (!$ready || $this->one('SELECT version FROM schema_ready')['version'] < 3) {
+        if (!$ready || $this->one('SELECT version FROM schema_ready')['version'] < 4) {
             $this->write(function (): void {
                 if (!$this->one("SELECT name FROM sqlite_master WHERE name='schema_ready'")) {
                     $this->install();
@@ -35,6 +35,12 @@ final class Database extends PDO
                 if ($version < 3) {
                     $this->exec('CREATE TABLE IF NOT EXISTS newsletter_subscribers (email TEXT PRIMARY KEY, created_at TEXT NOT NULL)');
                     $this->exec('UPDATE schema_ready SET version=3');
+                }
+                if ($version < 4) {
+                    $this->exec('CREATE TABLE IF NOT EXISTS wishlists (customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE, created_at TEXT NOT NULL, PRIMARY KEY(customer_id, book_id))');
+                    $this->exec('CREATE TABLE IF NOT EXISTS book_reviews (id TEXT PRIMARY KEY, book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE, customer_id TEXT REFERENCES customers(id) ON DELETE SET NULL, reviewer_name TEXT NOT NULL, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, verified_purchase INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)');
+                    $this->exec('CREATE INDEX IF NOT EXISTS book_reviews_book ON book_reviews(book_id, created_at DESC)');
+                    $this->exec('UPDATE schema_ready SET version=4');
                 }
             });
         }

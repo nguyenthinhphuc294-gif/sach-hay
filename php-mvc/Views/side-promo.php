@@ -36,7 +36,7 @@ $rightMascotImg = $findCustomMascot([
 $leftPromoHref = !empty($home) ? '#flash-sale-title' : '/books?sort=sale';
 $rightPromoHref = '/books';
 ?>
-<link rel="stylesheet" href="/side-promo.css?v=2">
+<link rel="stylesheet" href="/side-promo.css?v=3">
 
 <!-- Dải trang trí & quảng cáo bên trái: Mèo may mắn Sách Hay -->
 <aside class="side-promo side-promo--left" data-side-promo="left" aria-label="Khuyến mãi Flash Sale giờ vàng">

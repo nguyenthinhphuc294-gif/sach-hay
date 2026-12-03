@@ -39,18 +39,19 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
 ?>
 
 <div class="cart-portal-wrapper">
+    <h1 class="sr-only"><?= !$lines ? 'Giỏ hàng của bạn đang trống' : ($checkout ? 'Đặt hàng và thanh toán' : 'Giỏ hàng của bạn') ?></h1>
     <!-- 1. THANH TIẾN TRÌNH MUA HÀNG (STEP BAR) -->
-    <div class="cart-step-bar">
-        <a href="/cart" class="cart-step-item <?= !$checkout ? 'active' : 'completed' ?>">
+    <div class="cart-step-bar" aria-label="Các bước đặt hàng">
+        <a href="/cart" class="cart-step-item <?= !$checkout ? 'active' : 'completed' ?>"<?= !$checkout ? ' aria-current="step"' : '' ?>>
             <span class="step-num"><?= $checkout ? '✓' : '1' ?></span>
             <span class="step-text">Giỏ Hàng (<span id="step-bar-count"><?= $totalItems ?></span> sản phẩm)</span>
         </a>
-        <span class="step-arrow">&rarr;</span>
-        <a href="/checkout" class="cart-step-item <?= $checkout ? 'active' : '' ?>">
+        <span class="step-arrow" aria-hidden="true">&rarr;</span>
+        <a href="/checkout" class="cart-step-item <?= $checkout ? 'active' : '' ?>"<?= $checkout ? ' aria-current="step"' : '' ?>>
             <span class="step-num">2</span>
             <span class="step-text">Đặt Hàng &amp; Thanh Toán</span>
         </a>
-        <span class="step-arrow">&rarr;</span>
+        <span class="step-arrow" aria-hidden="true">&rarr;</span>
         <span class="cart-step-item disabled">
             <span class="step-num">3</span>
             <span class="step-text">Hoàn Tất Đơn</span>
@@ -63,7 +64,7 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
             <div class="empty-cart-icon-wrap">
                 <span class="empty-icon">🛒</span>
             </div>
-            <h2>Giỏ Hàng Của Bạn Đang Trống</h2>
+            <h2 class="cart-empty-title">Giỏ Hàng Của Bạn Đang Trống</h2>
             <p class="empty-subtext">Bạn chưa thêm cuốn sách nào vào giỏ hàng. Hãy khám phá hàng ngàn tựa sách hay cùng ưu đãi Freeship độc quyền!</p>
             <?php if (!empty($_GET['voucher'])): ?>
                 <div class="empty-voucher-alert">
@@ -99,6 +100,42 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
             </div>
         </div>
 
+        <?php if (!$checkout && $freeshipRemaining > 0 && !empty($freeshipSuggestions)): ?>
+            <section class="freeship-booster-card" aria-label="Gợi ý mua thêm để đủ Freeship">
+                <div class="freeship-booster-head">
+                    <div>
+                        <strong>💡 Thêm 1 cuốn vừa vặn để nhận Freeship 250k</strong>
+                        <span>Còn thiếu <b><?= $money($freeshipRemaining) ?></b> — gợi ý sách sẵn kho phù hợp:</span>
+                    </div>
+                    <a href="/books?collection=under-50k" class="freeship-booster-more">Xem thêm giá tốt →</a>
+                </div>
+                <div class="freeship-booster-grid">
+                    <?php foreach ($freeshipSuggestions as $fsBook):
+                        [$fsW, $fsH] = Catalog::imageDimensions((string) $fsBook['cover_path']);
+                    ?>
+                        <article class="fs-boost-item">
+                            <a href="/books/<?= $e($fsBook['id']) ?>" class="fs-boost-thumb">
+                                <img src="<?= $e($fsBook['cover_path']) ?>" alt="Bìa <?= $e($fsBook['title']) ?>" width="<?= $fsW ?>" height="<?= $fsH ?>" loading="lazy" decoding="async">
+                            </a>
+                            <div class="fs-boost-info">
+                                <a href="/books/<?= $e($fsBook['id']) ?>" class="fs-boost-title"><?= $e($fsBook['title']) ?></a>
+                                <div class="fs-boost-foot">
+                                    <span class="fs-boost-price"><?= $money((int) $fsBook['price']) ?></span>
+                                    <form action="/cart" method="post" data-cart-reload="1">
+                                        <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+                                        <input type="hidden" name="action" value="add">
+                                        <input type="hidden" name="book" value="<?= $e($fsBook['id']) ?>">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="fs-boost-add">+ Thêm</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endif; ?>
+
         <!-- 3. BỐ CỤC 2 CỘT CHÍNH (MAIN GRID) -->
         <div class="cart-main-grid">
             <!-- CỘT TRÁI: CHI TIẾT SẢN PHẨM HOẶC FORM CHECKOUT -->
@@ -111,7 +148,8 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                             <div class="col-head-check">
                                 <label class="custom-cart-checkbox" title="Chọn / Bỏ chọn tất cả">
                                     <input type="checkbox" id="select-all-checkbox" <?= ($selectedTitlesCount === count($lines) && count($lines) > 0) ? 'checked' : '' ?> onchange="toggleSelectAllCart(this)">
-                                    <span class="checkbox-box"></span>
+                                    <span class="checkbox-box" aria-hidden="true"></span>
+                                    <span class="sr-only">Chọn tất cả sản phẩm</span>
                                 </label>
                             </div>
                             <span class="col-head-product">Tựa Sách &amp; Chi Tiết (<?= count($lines) ?> tựa)</span>
@@ -140,15 +178,17 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                                                    class="cart-item-checkbox" 
                                                    <?= $isLineSelected ? 'checked' : '' ?> 
                                                    onchange="onItemCheckChange(this)">
-                                            <span class="checkbox-box"></span>
+                                            <span class="checkbox-box" aria-hidden="true"></span>
+                                            <span class="sr-only">Chọn <?= $e($book['title'] ?? 'sản phẩm') ?></span>
                                         </label>
                                     </div>
 
                                     <!-- Cột thông tin sách -->
                                     <div class="item-product-cell">
                                         <?php if ($book): ?>
+                                            <?php [$cartCoverW, $cartCoverH] = Catalog::imageDimensions((string) $book['cover_path']); ?>
                                             <a href="/books/<?= $e($line['bookId']) ?>" class="item-cover-link">
-                                                <img src="<?= $e($book['cover_path']) ?>" alt="<?= $e($book['title']) ?>" class="item-cover-img" loading="lazy">
+                                                <img src="<?= $e($book['cover_path']) ?>" alt="<?= $e($book['title']) ?>" width="<?= $cartCoverW ?>" height="<?= $cartCoverH ?>" class="item-cover-img" loading="lazy" decoding="async">
                                             </a>
                                             <div class="item-meta">
                                                 <a href="/books/<?= $e($line['bookId']) ?>" class="item-title"><?= $e($book['title']) ?></a>
@@ -175,9 +215,9 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                                             <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                                             <input type="hidden" name="book" value="<?= $e($line['bookId']) ?>">
                                             <div class="qty-stepper">
-                                                <button type="button" class="btn-step" onclick="stepCartQty(this, -1)" title="Giảm 1">-</button>
-                                                <input type="number" name="quantity" min="1" max="<?= min(99, $book['stock'] ?? 99) ?>" value="<?= $line['quantity'] ?>" class="qty-input" onchange="stepCartQty(this, 0)">
-                                                <button type="button" class="btn-step" onclick="stepCartQty(this, 1)" title="Tăng 1">+</button>
+                                                <button type="button" class="btn-step" onclick="stepCartQty(this, -1)" aria-label="Giảm số lượng <?= $e($book['title'] ?? '') ?>" title="Giảm 1">-</button>
+                                                <input type="number" name="quantity" min="1" max="<?= min(99, $book['stock'] ?? 99) ?>" value="<?= $line['quantity'] ?>" class="qty-input" aria-label="Số lượng <?= $e($book['title'] ?? '') ?>" onchange="stepCartQty(this, 0)">
+                                                <button type="button" class="btn-step" onclick="stepCartQty(this, 1)" aria-label="Tăng số lượng <?= $e($book['title'] ?? '') ?>" title="Tăng 1">+</button>
                                             </div>
                                         </form>
                                     </div>
@@ -214,7 +254,7 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                             <div class="checkout-confirmed-banner">
                                 <div class="confirmed-badge-icon">✓</div>
                                 <div>
-                                    <h3 style="margin:0 0 .25rem; font-size:1.05rem; color:#15803d;">Thông Tin Đơn Hàng Đã Sẵn Sàng</h3>
+                                    <h2 style="margin:0 0 .25rem; font-size:1.05rem; color:#15803d;">Thông Tin Đơn Hàng Đã Sẵn Sàng</h2>
                                     <p class="muted" style="margin:0; font-size:.84rem;">
                                         Người nhận: <strong><?= $e($purchase['input']['customerName']) ?></strong> (<?= $e($purchase['input']['phone']) ?>) · Giao đến: <?= $e($purchase['input']['address']) ?>, <?= $e($purchase['input']['ward'] ?? '') ?>, <?= $e($purchase['input']['district'] ?? '') ?>, <?= $e($purchase['input']['province'] ?? '') ?>
                                     </p>
@@ -229,21 +269,21 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                             <div class="form-section-card">
                                 <div class="fsec-header">
                                     <span class="fsec-num">1</span>
-                                    <h3>Thông Tin Người Nhận Hàng</h3>
+                                    <h2>Thông Tin Người Nhận Hàng</h2>
                                 </div>
                                 <div class="form-row-2">
                                     <div class="form-field">
                                         <label for="co-name">Họ và tên người nhận <span class="required">*</span></label>
-                                        <input id="co-name" name="customerName" required maxlength="100" value="<?= $e($defaultName) ?>" placeholder="Ví dụ: Nguyễn Văn A">
+                                        <input id="co-name" name="customerName" required maxlength="100" autocomplete="name" value="<?= $e($defaultName) ?>" placeholder="Ví dụ: Nguyễn Văn A">
                                     </div>
                                     <div class="form-field">
                                         <label for="co-phone">Số điện thoại liên hệ <span class="required">*</span></label>
-                                        <input id="co-phone" name="phone" type="tel" required pattern="0[0-9]{9}" value="<?= $e($defaultPhone) ?>" placeholder="Ví dụ: 0912345678 (10 số)">
+                                        <input id="co-phone" name="phone" type="tel" required pattern="0[0-9]{9}" autocomplete="tel" title="Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0" value="<?= $e($defaultPhone) ?>" placeholder="Ví dụ: 0912345678 (10 số)">
                                     </div>
                                 </div>
                                 <div class="form-field">
                                     <label for="co-email">Địa chỉ Email nhận thông tin đơn <span class="required">*</span></label>
-                                    <input id="co-email" name="email" type="email" required value="<?= $e($defaultEmail) ?>" placeholder="email@gmail.com để nhận hóa đơn">
+                                    <input id="co-email" name="email" type="email" required autocomplete="email" value="<?= $e($defaultEmail) ?>" placeholder="email@gmail.com để nhận hóa đơn">
                                 </div>
                             </div>
 
@@ -251,16 +291,16 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                             <div class="form-section-card">
                                 <div class="fsec-header">
                                     <span class="fsec-num">2</span>
-                                    <h3>Địa Chỉ Giao Hàng Tận Nơi</h3>
+                                    <h2>Địa Chỉ Giao Hàng Tận Nơi</h2>
                                 </div>
                                 <div class="form-row-3">
                                     <div class="form-field">
                                         <label for="co-prov">Tỉnh / Thành phố <span class="required">*</span></label>
-                                        <input id="co-prov" name="province" required maxlength="150" value="<?= $e($purchase['input']['province'] ?? 'Đồng Nai') ?>" placeholder="Tỉnh / Thành phố">
+                                        <input id="co-prov" name="province" required maxlength="150" autocomplete="address-level1" value="<?= $e($purchase['input']['province'] ?? 'Đồng Nai') ?>" placeholder="Tỉnh / Thành phố">
                                     </div>
                                     <div class="form-field">
                                         <label for="co-dist">Quận / Huyện <span class="required">*</span></label>
-                                        <input id="co-dist" name="district" required maxlength="150" value="<?= $e($purchase['input']['district'] ?? 'Biên Hòa') ?>" placeholder="Quận / Huyện">
+                                        <input id="co-dist" name="district" required maxlength="150" autocomplete="address-level2" value="<?= $e($purchase['input']['district'] ?? 'Biên Hòa') ?>" placeholder="Quận / Huyện">
                                     </div>
                                     <div class="form-field">
                                         <label for="co-ward">Phường / Xã <span class="required">*</span></label>
@@ -269,7 +309,7 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                                 </div>
                                 <div class="form-field">
                                     <label for="co-addr">Địa chỉ cụ thể (Số nhà, tên đường...) <span class="required">*</span></label>
-                                    <input id="co-addr" name="address" required maxlength="150" value="<?= $e($defaultAddress) ?>" placeholder="Ví dụ: 123 Đường Nguyễn Ái Quốc, KP 3">
+                                    <input id="co-addr" name="address" required maxlength="150" autocomplete="street-address" value="<?= $e($defaultAddress) ?>" placeholder="Ví dụ: 123 Đường Nguyễn Ái Quốc, KP 3">
                                 </div>
                             </div>
 
@@ -277,7 +317,7 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                             <div class="form-section-card">
                                 <div class="fsec-header">
                                     <span class="fsec-num">3</span>
-                                    <h3>Phương Thức Thanh Toán</h3>
+                                    <h2>Phương Thức Thanh Toán</h2>
                                 </div>
                                 <div class="payment-methods-grid">
                                     <?php 
@@ -321,10 +361,11 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                             <div class="form-section-card">
                                 <div class="fsec-header">
                                     <span class="fsec-num">4</span>
-                                    <h3>Ghi Chú Đơn Hàng (Tùy chọn)</h3>
+                                    <h2>Ghi Chú Đơn Hàng (Tùy chọn)</h2>
                                 </div>
                                 <div class="form-field">
-                                    <textarea name="notes" rows="2" maxlength="400" placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao, đóng gói cẩn thận..."><?= $e($purchase['input']['notes'] ?? '') ?></textarea>
+                                    <label for="co-notes" class="sr-only">Ghi chú đơn hàng (tùy chọn)</label>
+                                    <textarea id="co-notes" name="notes" rows="2" maxlength="400" placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao, đóng gói cẩn thận..."><?= $e($purchase['input']['notes'] ?? '') ?></textarea>
                                 </div>
                             </div>
 
@@ -339,7 +380,7 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
             <!-- CỘT PHẢI: BẢNG TÓM TẮT ĐƠN HÀNG (STICKY SUMMARY) -->
             <div class="cart-col-right">
                 <div class="order-summary-card">
-                    <h3 class="summary-title">Tóm Tắt Đơn Hàng</h3>
+                    <h2 class="summary-title">Tóm Tắt Đơn Hàng</h2>
 
                     <?php if ($checkout && !empty($lines)): ?>
                         <!-- XEM TRƯỚC CÁC SẢN PHẨM ĐÃ CHỌN ĐỂ THANH TOÁN TẠI /CHECKOUT -->
@@ -353,8 +394,9 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                                     $b = $item['book'];
                                     if (!$b) continue;
                                 ?>
+                                    <?php [$csW, $csH] = Catalog::imageDimensions((string) $b['cover_path']); ?>
                                     <div class="cs-item">
-                                        <img src="<?= $e($b['cover_path']) ?>" alt="" class="cs-thumb">
+                                        <img src="<?= $e($b['cover_path']) ?>" alt="" width="<?= $csW ?>" height="<?= $csH ?>" class="cs-thumb" loading="lazy" decoding="async">
                                         <div class="cs-info">
                                             <div class="cs-book-title" title="<?= $e($b['title']) ?>"><?= $e($b['title']) ?></div>
                                             <div class="cs-book-meta"><?= $item['quantity'] ?> × <?= $money($b['price']) ?></div>
@@ -434,9 +476,10 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                     </div>
 
                     <!-- NÚT HÀNH ĐỘNG CHÍNH -->
+                    <p id="basket-inline-alert" class="inline-alert" role="alert" hidden></p>
                     <div class="summary-actions">
                         <?php if (!$checkout): ?>
-                            <button type="button" id="btn-proceed-checkout" onclick="proceedToCheckout()" class="btn-checkout-primary <?= $activeCount === 0 ? 'disabled' : '' ?>">
+                            <button type="button" id="btn-proceed-checkout" onclick="proceedToCheckout()" class="btn-checkout-primary <?= $activeCount === 0 ? 'disabled' : '' ?>" aria-disabled="<?= $activeCount === 0 ? 'true' : 'false' ?>">
                                 Tiến Hành Đặt Hàng (<span id="selected-items-count"><?= $activeCount ?></span>) &rarr;
                             </button>
                         <?php else: ?>
@@ -560,8 +603,11 @@ function recalcCartTotals() {
     if (btnProceed) {
         if (checkedCount === 0) {
             btnProceed.classList.add('disabled');
+            btnProceed.setAttribute('aria-disabled', 'true');
         } else {
             btnProceed.classList.remove('disabled');
+            btnProceed.setAttribute('aria-disabled', 'false');
+            clearBasketAlert();
         }
     }
 
@@ -645,12 +691,33 @@ function syncSelectedState() {
     }, 250);
 }
 
+function showBasketAlert(msg) {
+    const alertEl = document.getElementById('basket-inline-alert');
+    if (alertEl) {
+        alertEl.textContent = msg;
+        alertEl.hidden = false;
+    }
+    if (typeof window.showToast === 'function') {
+        window.showToast(msg, 'error');
+    }
+}
+
+function clearBasketAlert() {
+    const alertEl = document.getElementById('basket-inline-alert');
+    if (alertEl) {
+        alertEl.hidden = true;
+        alertEl.textContent = '';
+    }
+}
+
 function proceedToCheckout() {
     const checked = Array.from(document.querySelectorAll('.cart-item-checkbox:checked')).map(cb => cb.value);
     if (checked.length === 0) {
-        alert('Vui lòng tích chọn ít nhất 1 sản phẩm để tiến hành đặt hàng.');
+        showBasketAlert('Vui lòng tích chọn ít nhất 1 sản phẩm để tiến hành đặt hàng.');
+        document.querySelector('.cart-item-checkbox')?.focus();
         return;
     }
+    clearBasketAlert();
     window.location.href = '/checkout?selected=' + encodeURIComponent(checked.join(','));
 }
 
@@ -673,9 +740,11 @@ function stepCartQty(btn, delta) {
         return;
     }
     if (newVal > max) {
-        alert('Số lượng tối đa còn trong kho là ' + max + ' cuốn.');
+        input.value = max;
+        showBasketAlert('Số lượng tối đa còn trong kho là ' + max + ' cuốn.');
         return;
     }
+    clearBasketAlert();
     input.value = newVal;
 
     // Giữ nguyên các sản phẩm đang được tích chọn khi submit form cập nhật số lượng
@@ -704,9 +773,11 @@ function applyCouponCode() {
     const input = document.getElementById('summary-voucher-input');
     const code = input ? input.value.trim().toUpperCase() : '';
     if (!code) {
-        alert('Vui lòng nhập mã giảm giá.');
+        showBasketAlert('Vui lòng nhập hoặc chọn mã giảm giá trước khi áp dụng.');
+        input?.focus();
         return;
     }
+    clearBasketAlert();
     const hiddenInput = document.getElementById('hidden-voucher-input');
     const checkoutForm = document.getElementById('checkout-main-form');
     if (hiddenInput && checkoutForm) {

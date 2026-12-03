@@ -1727,8 +1727,8 @@ body.admin-app-body [tabindex]:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     border-radius: 6px;
     border: 1px solid var(--adm-border);
     background: var(--adm-surface);
@@ -1847,15 +1847,38 @@ body.admin-app-body [tabindex]:focus-visible {
 }
 
 .modal-btn-close {
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
     border: none;
     background: transparent;
-    font-size: 1.25rem;
+    font-size: 1.35rem;
     color: var(--adm-text-muted);
     cursor: pointer;
     line-height: 1;
+}
+
+.adm-empty-filter-box {
+    text-align: center;
+    padding: 2rem 1.25rem;
+    color: var(--adm-text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.adm-empty-filter-box strong {
+    color: var(--adm-text);
+    font-size: 0.94rem;
+}
+
+.adm-empty-filter-box span {
+    font-size: 0.83rem;
+    margin-bottom: 0.35rem;
 }
 
 .modal-btn-close:hover {
@@ -2127,6 +2150,15 @@ body.admin-app-body [tabindex]:focus-visible {
     .search-field-wrap {
         max-width: none;
         width: 100%;
+    }
+
+    .form-group-field input,
+    .form-group-field select,
+    .form-group-field textarea,
+    .search-field-wrap input,
+    .filter-input-search,
+    .filter-select {
+        font-size: 16px;
     }
 }
 

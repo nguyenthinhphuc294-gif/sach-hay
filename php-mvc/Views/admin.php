@@ -173,9 +173,9 @@ if ($ordPrev7 > 0) {
 
 $serverUrl = Http::configuredAppUrl();
 ?>
-<link rel="stylesheet" href="/admin.css?v=4">
+<link rel="stylesheet" href="/admin.css?v=5">
 <script>window.__ADMIN_CHART_DATA = <?= $chartJson ?>;</script>
-<script src="/admin.js?v=4" defer></script>
+<script src="/admin.js?v=5" defer></script>
 
 <div class="admin-layout-container">
     <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" onclick="toggleAdminSidebar(false)"></div>
@@ -800,7 +800,7 @@ $serverUrl = Http::configuredAppUrl();
                             <span class="search-field-icon" aria-hidden="true">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                             </span>
-                            <input type="text" id="searchRevenueOrder" placeholder="Tìm theo mã đơn, khách hàng..." oninput="filterRevenueTable()">
+                            <input type="text" id="searchRevenueOrder" placeholder="Tìm theo mã đơn, khách hàng..." aria-label="Tìm theo mã đơn hoặc khách hàng" oninput="filterRevenueTable()">
                         </div>
                     </div>
 
@@ -860,6 +860,11 @@ $serverUrl = Http::configuredAppUrl();
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
+                            <div id="emptyRevenueNotice" class="adm-empty-filter-box" style="display: none;">
+                                <strong>Không tìm thấy giao dịch phù hợp</strong>
+                                <span>Hãy thử mã đơn hoặc tên khách hàng khác.</span>
+                                <button type="button" class="btn-secondary-neutral" onclick="resetRevenueFilter()">Đặt lại tìm kiếm</button>
+                            </div>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -975,9 +980,10 @@ $serverUrl = Http::configuredAppUrl();
                         </tbody>
                     </table>
 
-                    <div id="emptySearchNotice" style="display: none; text-align: center; padding: 2rem 1.25rem; color: var(--adm-text-secondary);">
-                        <strong style="display: block; margin-bottom: 0.2rem; color: var(--adm-text);">Không tìm thấy tựa sách phù hợp</strong>
-                        <span style="font-size: 0.83rem;">Hãy thử từ khóa khác hoặc chọn lại bộ lọc danh mục.</span>
+                    <div id="emptySearchNotice" class="adm-empty-filter-box" style="display: none;">
+                        <strong>Không tìm thấy tựa sách phù hợp</strong>
+                        <span>Hãy thử từ khóa khác hoặc chọn lại bộ lọc danh mục.</span>
+                        <button type="button" class="btn-secondary-neutral" onclick="resetBookFilters()">Đặt lại bộ lọc</button>
                     </div>
                 </div>
             </section>
@@ -1080,6 +1086,12 @@ $serverUrl = Http::configuredAppUrl();
                                 </div>
                             </div>
                         <?php endforeach; ?>
+                    </div>
+
+                    <div id="emptyOrdersFilterNotice" class="adm-card adm-empty-filter-box" style="display: none;">
+                        <strong>Không có đơn hàng nào ở trạng thái này</strong>
+                        <span>Bạn có thể chuyển sang trạng thái khác hoặc xem tất cả đơn hàng hiện có.</span>
+                        <button type="button" class="btn-secondary-neutral" onclick="resetOrderStatusFilter()">Xem tất cả đơn</button>
                     </div>
 
                     <nav style="display: flex; justify-content: center; gap: 0.6rem; margin-top: 1.25rem;" aria-label="Phân trang đơn hàng">
@@ -1263,9 +1275,10 @@ $serverUrl = Http::configuredAppUrl();
                         </tbody>
                     </table>
 
-                    <div id="emptyVouchersNotice" style="display: none; text-align: center; padding: 2rem 1.25rem; color: var(--adm-text-secondary);">
-                        <strong style="display: block; margin-bottom: 0.2rem; color: var(--adm-text);">Không tìm thấy mã giảm giá phù hợp</strong>
-                        <span style="font-size: 0.83rem;">Hãy thử từ khóa khác hoặc đặt lại bộ lọc.</span>
+                    <div id="emptyVouchersNotice" class="adm-empty-filter-box" style="display: none;">
+                        <strong>Không tìm thấy mã giảm giá phù hợp</strong>
+                        <span>Hãy thử từ khóa khác hoặc đặt lại bộ lọc.</span>
+                        <button type="button" class="btn-secondary-neutral" onclick="resetVoucherFilters()">Đặt lại bộ lọc</button>
                     </div>
                 </div>
             </section>
@@ -1360,7 +1373,7 @@ $serverUrl = Http::configuredAppUrl();
 <!-- =========================================================================
      MODAL THÊM / SỬA SÁCH
      ========================================================================= -->
-<div class="admin-modal-overlay" id="bookModalDialog" onclick="checkModalBackdrop(event)">
+<div class="admin-modal-overlay" id="bookModalDialog" aria-hidden="true" onclick="checkModalBackdrop(event)">
     <div class="admin-modal-box" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
         <div class="modal-head">
             <h3 id="modalHeading">Thêm sách mới vào kho</h3>
@@ -1446,7 +1459,7 @@ $serverUrl = Http::configuredAppUrl();
 <!-- =========================================================================
      MODAL THÊM / SỬA MÃ GIẢM GIÁ
      ========================================================================= -->
-<div class="admin-modal-overlay" id="voucherModalDialog" onclick="checkVoucherModalBackdrop(event)">
+<div class="admin-modal-overlay" id="voucherModalDialog" aria-hidden="true" onclick="checkVoucherModalBackdrop(event)">
     <div class="admin-modal-box" role="dialog" aria-modal="true" aria-labelledby="voucherModalHeading" style="max-width: 620px;">
         <div class="modal-head">
             <h3 id="voucherModalHeading">Tạo mã giảm giá mới</h3>

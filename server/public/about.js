@@ -95,6 +95,7 @@
 
         // Vầng sáng thở nhẹ phía sau chồng sách + bọc từng cuốn vào khe lơ lửng lệch pha
         const visual = hero.querySelector('.about-hero-split__visual');
+        const backdropImg = hero.querySelector('.about-visual-backdrop img');
         const bookFan = hero.querySelector('.about-book-fan');
         if (visual) {
             const aura = document.createElement('div');
@@ -113,7 +114,7 @@
             });
         }
 
-        // Tạm dừng animation khi khung Hero ra khỏi màn hình & điều khiển Parallax chuột
+        // Parallax nhẹ trên lớp ảnh nền phía sau (giữ chồng sách đứng vững để hover không bao giờ rung giật)
         let heroVisible = true;
         let targetX = 0;
         let targetY = 0;
@@ -123,13 +124,13 @@
 
         function stepParallax() {
             rafId = 0;
-            if (!bookFan || prefersReducedMotion || window.innerWidth <= 640 || !heroVisible) {
-                if (bookFan) bookFan.style.transform = '';
+            if (!backdropImg || prefersReducedMotion || window.innerWidth <= 640 || !heroVisible) {
+                if (backdropImg) backdropImg.style.transform = '';
                 curX = curY = targetX = targetY = 0;
                 return;
             }
-            curX += (targetX - curX) * 0.1;
-            curY += (targetY - curY) * 0.1;
+            curX += (targetX - curX) * 0.08;
+            curY += (targetY - curY) * 0.08;
 
             if (Math.abs(targetX - curX) < 0.002 && Math.abs(targetY - curY) < 0.002) {
                 curX = targetX;
@@ -137,13 +138,11 @@
             }
 
             if (curX === 0 && curY === 0) {
-                bookFan.style.transform = '';
+                backdropImg.style.transform = '';
             } else {
-                const tx = (curX * 8).toFixed(2);
-                const ty = (curY * 5).toFixed(2);
-                const rx = (-curY * 4.5).toFixed(2);
-                const ry = (curX * 6.5).toFixed(2);
-                bookFan.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+                const tx = (-curX * 5).toFixed(2);
+                const ty = (-curY * 4).toFixed(2);
+                backdropImg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.03)`;
             }
 
             if (curX !== targetX || curY !== targetY) {
@@ -173,9 +172,9 @@
         }, { passive: true });
 
         window.addEventListener('resize', () => {
-            if (window.innerWidth <= 640 && bookFan) {
+            if (window.innerWidth <= 640 && backdropImg) {
                 targetX = targetY = curX = curY = 0;
-                bookFan.style.transform = '';
+                backdropImg.style.transform = '';
             }
         }, { passive: true });
 
@@ -185,9 +184,9 @@
                     for (const entry of entries) {
                         heroVisible = entry.isIntersecting;
                         hero.classList.toggle('is-offscreen', !heroVisible);
-                        if (!heroVisible && bookFan) {
+                        if (!heroVisible && backdropImg) {
                             targetX = targetY = curX = curY = 0;
-                            bookFan.style.transform = '';
+                            backdropImg.style.transform = '';
                         }
                     }
                 },

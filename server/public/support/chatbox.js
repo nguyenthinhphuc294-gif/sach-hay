@@ -118,16 +118,70 @@
     return frag;
   }
 
-  // Tạo thẻ sách gợi ý trong khung chat (ảnh, tên, tác giả, giá, nút "Xem sách")
+  async function addBookFromChat(book, btn) {
+    const bookId = String(book?.id || '').trim();
+    if (!/^[a-zA-Z0-9_-]{1,80}$/.test(bookId)) return;
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrf = csrfMeta ? csrfMeta.getAttribute('content') || '' : '';
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Đang thêm...';
+
+    try {
+      const fd = new FormData();
+      fd.set('csrf', csrf);
+      fd.set('action', 'add');
+      fd.set('book', bookId);
+      fd.set('quantity', '1');
+
+      const res = await fetch('/cart', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Không thể thêm vào giỏ.');
+
+      document.querySelectorAll('[data-cart-badge]').forEach(badge => {
+        badge.textContent = String(data.cartCount || 0);
+        if (data.cartCount > 0) {
+          badge.style.display = 'flex';
+        }
+      });
+      btn.classList.add('is-added');
+      btn.textContent = '✓ Đã thêm';
+      if (typeof window.showToast === 'function') {
+        window.showToast(data.message || ('Đã thêm "' + (book.title || 'sách') + '" vào giỏ hàng!'));
+      }
+      setTimeout(() => {
+        btn.classList.remove('is-added');
+        btn.textContent = origText;
+        btn.disabled = false;
+      }, 1500);
+    } catch (err) {
+      btn.textContent = origText;
+      btn.disabled = false;
+      if (typeof window.showToast === 'function') {
+        window.showToast(err.message || 'Không thể thêm vào giỏ.', 'error');
+      }
+    }
+  }
+
+  // Tạo thẻ sách gợi ý trong khung chat (ảnh, tên, tác giả, giá, nút "Xem sách" và "+ Thêm giỏ")
   function createBookCardElement(book) {
-    const card = document.createElement('a');
+    const card = document.createElement('div');
     card.className = 'sh-book-card';
-    card.href = safeBookUrl(book.url);
+
+    const mainLink = document.createElement('a');
+    mainLink.className = 'sh-book-card__main';
+    mainLink.href = safeBookUrl(book.url);
 
     const img = document.createElement('img');
     img.className = 'sh-book-card__img';
     img.src = book.image || FALLBACK_COVER;
     img.alt = '';
+    img.width = 44;
+    img.height = 60;
     img.loading = 'lazy';
     img.addEventListener('error', () => {
       img.src = FALLBACK_COVER;
@@ -144,20 +198,33 @@
     authorEl.className = 'sh-book-card__author';
     authorEl.textContent = [book.author, book.category].filter(Boolean).join(' · ');
 
-    const foot = document.createElement('div');
-    foot.className = 'sh-book-card__foot';
-
     const priceEl = document.createElement('span');
     priceEl.className = 'sh-book-card__price';
     priceEl.textContent = formatVnd(book.price, book.priceFormatted);
 
-    const ctaEl = document.createElement('span');
+    body.append(titleEl, authorEl, priceEl);
+    mainLink.append(img, body);
+
+    const foot = document.createElement('div');
+    foot.className = 'sh-book-card__foot';
+
+    const ctaEl = document.createElement('a');
     ctaEl.className = 'sh-book-card__cta';
+    ctaEl.href = safeBookUrl(book.url);
     ctaEl.textContent = 'Xem sách →';
 
-    foot.append(priceEl, ctaEl);
-    body.append(titleEl, authorEl, foot);
-    card.append(img, body);
+    const inStock = book.inStock !== false;
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'sh-book-card__add';
+    addBtn.disabled = !inStock;
+    addBtn.textContent = inStock ? '+ Thêm giỏ' : 'Tạm hết';
+    if (inStock) {
+      addBtn.addEventListener('click', () => addBookFromChat(book, addBtn));
+    }
+
+    foot.append(ctaEl, addBtn);
+    card.append(mainLink, foot);
     return card;
   }
 

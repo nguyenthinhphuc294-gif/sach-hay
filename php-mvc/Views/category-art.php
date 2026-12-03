@@ -7,7 +7,7 @@ $catKey = $catKey ?? ($icon ?? '');
 ?>
 <?php if ($catKey === 'van-hoc' || $catKey === 'book_vh'): ?>
 <!-- 1. VĂN HỌC (Literature): Cuốn sách tinh hoa mở ra, ruy-băng đỏ ruby, sao hoàng kim -->
-<svg class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" focusable="false" class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="vh-cover" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#3b82f6"/>
@@ -42,7 +42,7 @@ $catKey = $catKey ?? ($icon ?? '');
 
 <?php elseif ($catKey === 'kinh-te' || $catKey === 'trending'): ?>
 <!-- 2. KINH TẾ (Economics): Biểu đồ cột 3D tăng trưởng bứt phá, mũi tên xanh ngọc, đồng xu vàng -->
-<svg class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" focusable="false" class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="kt-bar1" x1="12" y1="36" x2="20" y2="52" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#34d399"/>
@@ -86,7 +86,7 @@ $catKey = $catKey ?? ($icon ?? '');
 
 <?php elseif ($catKey === 'ky-nang-song' || $catKey === 'smile'): ?>
 <!-- 3. KỸ NĂNG SỐNG (Life Skills): Bóng đèn trí tuệ phát sáng, trái tim khai phóng tâm hồn -->
-<svg class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" focusable="false" class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="kn-bulb" x1="18" y1="10" x2="46" y2="42" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#fef08a"/>
@@ -116,7 +116,7 @@ $catKey = $catKey ?? ($icon ?? '');
 
 <?php elseif ($catKey === 'truyen-tranh' || $catKey === 'layers'): ?>
 <!-- 4. TRUYỆN TRANH (Manga & Comics): Khung thoại manga bùng nổ năng lượng, ngôi sao năng động -->
-<svg class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" focusable="false" class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="tt-bubble" x1="12" y1="8" x2="52" y2="48" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#f43f5e"/>
@@ -141,7 +141,7 @@ $catKey = $catKey ?? ($icon ?? '');
 
 <?php elseif ($catKey === 'thieu-nhi' || $catKey === 'sparkles'): ?>
 <!-- 5. THIẾU NHI (Children's Books): Khinh khí cầu sắc màu mơ ước, bồng bềnh mây trắng -->
-<svg class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" focusable="false" class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="tn-balloon1" x1="18" y1="8" x2="46" y2="38" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#f97316"/>
@@ -174,7 +174,7 @@ $catKey = $catKey ?? ($icon ?? '');
 
 <?php elseif ($catKey === 'giao-khoa' || $catKey === 'book_gk'): ?>
 <!-- 6. GIÁO KHOA (Textbooks): Mũ cử nhân tốt nghiệp vinh danh, văn bằng danh dự thắt nơ đỏ -->
-<svg class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" focusable="false" class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="gk-cap" x1="10" y1="18" x2="54" y2="38" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#1e293b"/>
@@ -209,7 +209,7 @@ $catKey = $catKey ?? ($icon ?? '');
 
 <?php elseif ($catKey === 'ngoai-van' || $catKey === 'globe'): ?>
 <!-- 7. NGOẠI VĂN (Foreign Literature): Quả địa cầu 3D đa sắc, quỹ đạo ngôn ngữ thế giới A - 文 -->
-<svg class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" focusable="false" class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="nv-ocean" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#38bdf8"/>
@@ -249,7 +249,7 @@ $catKey = $catKey ?? ($icon ?? '');
 
 <?php else: ?>
 <!-- 8. VĂN PHÒNG PHẨM (Stationery): Cặp bút chì gỗ & bút máy nghệ thuật sắc màu -->
-<svg class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" focusable="false" class="cat-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="vp-pencil" x1="16" y1="12" x2="32" y2="48" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#fbbf24"/>

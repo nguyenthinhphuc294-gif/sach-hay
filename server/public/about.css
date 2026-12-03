@@ -316,7 +316,6 @@ body:has(.about-page) {
     min-height: 17.8rem;
     display: grid;
     place-items: center;
-    perspective: 920px;
 }
 
 .about-hero-aura {
@@ -326,28 +325,56 @@ body:has(.about-page) {
     border-radius: 50%;
     background: radial-gradient(
         ellipse at 50% 52%,
-        rgba(255, 222, 152, 0.56) 0%,
-        rgba(242, 124, 138, 0.34) 40%,
-        rgba(201, 33, 39, 0.13) 66%,
+        rgba(255, 222, 152, 0.52) 0%,
+        rgba(242, 124, 138, 0.28) 40%,
+        rgba(201, 33, 39, 0.1) 66%,
         rgba(255, 240, 236, 0) 80%
     );
     filter: blur(12px);
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
     will-change: transform, opacity;
     animation: about-aura-breathe 5.6s ease-in-out infinite;
 }
 
-.about-shelf-arch {
+.about-visual-backdrop {
     position: absolute;
-    inset: 0;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(100%, 27.5rem);
+    border-radius: 1.35rem;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    background: #f5e6dc;
+    border: 1.5px solid rgba(226, 178, 172, 0.85);
+    box-shadow: 0 14px 32px rgba(137, 16, 21, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.about-visual-backdrop picture,
+.about-visual-backdrop img {
+    display: block;
     width: 100%;
     height: 100%;
-    max-width: 28rem;
-    margin: auto;
+    object-fit: cover;
+    object-position: center 72%;
+}
+
+.about-visual-backdrop img {
+    transform: scale(1.03);
+    will-change: transform;
+}
+
+.about-visual-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 50% 48%, rgba(255, 248, 238, 0.12) 0%, rgba(48, 22, 16, 0.26) 100%),
+        linear-gradient(180deg, rgba(255, 248, 245, 0.14) 0%, rgba(255, 244, 240, 0.04) 48%, rgba(42, 18, 14, 0.26) 100%);
     pointer-events: none;
-    z-index: 1;
-    opacity: 0.92;
 }
 
 .about-book-fan {
@@ -359,17 +386,20 @@ body:has(.about-page) {
     justify-content: center;
     z-index: 2;
     padding-bottom: 1.1rem;
-    transform-style: preserve-3d;
-    will-change: transform;
 }
 
-/* Khe lơ lửng lệch pha cho từng cuốn (chỉ animate transform) */
+/* Khe lơ lửng lệch pha cho từng cuốn (tạm dừng ngay khi đưa chuột vào chồng sách để tránh rung giật hit-box) */
 .about-fan-slot {
     position: absolute;
     bottom: 1.35rem;
     pointer-events: none;
     will-change: transform;
     animation: about-book-float var(--float-dur, 4.4s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.about-book-fan:hover .about-fan-slot,
+.about-fan-slot:focus-within {
+    animation-play-state: paused;
 }
 
 .about-fan-slot--1 { z-index: 1; --float-dur: 4.3s; --float-delay: -0.4s; }
@@ -383,17 +413,26 @@ body:has(.about-page) {
     z-index: 10;
 }
 
+/* Giữ hitbox <a> đứng yên cố định theo từng vị trí, chỉ nâng lớp ảnh .about-fan-card bên trong để không bao giờ bị giật hover */
 .about-fan-item {
     position: relative;
     display: block;
     pointer-events: auto;
     border-radius: 0.45rem;
+    overflow: visible;
+    transform-origin: bottom center;
+}
+
+.about-fan-card {
+    position: relative;
+    display: block;
+    pointer-events: none;
+    border-radius: 0.45rem;
     overflow: hidden;
     background: #ffffff;
     box-shadow: -6px 12px 24px rgba(45, 18, 18, 0.22), 0 0 0 2px #ffffff;
-    transform-origin: bottom center;
     will-change: transform;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 
 /* Fallback nếu JS chưa bọc .about-fan-slot */
@@ -402,8 +441,8 @@ body:has(.about-page) {
     bottom: 1.35rem;
 }
 
-/* 4. Vệt sáng mờ quét chéo qua bìa sách mỗi ~7.2 giây */
-.about-fan-item::after {
+/* 4. Vệt sáng mờ quét chéo qua bìa sách mỗi ~7.4 giây */
+.about-fan-card::after {
     content: "";
     position: absolute;
     top: -35%;
@@ -442,6 +481,8 @@ body:has(.about-page) {
 .about-fan-item--3 {
     --sheen-delay: 0.95s;
     transform: translate3d(0, -0.25rem, 0) rotate(0deg) scale(1.05);
+}
+.about-fan-item--3 .about-fan-card {
     box-shadow: 0 16px 32px rgba(137, 16, 21, 0.28), 0 0 0 2.5px #ffffff;
 }
 .about-fan-item--4 {
@@ -453,24 +494,10 @@ body:has(.about-page) {
     transform: translate3d(8.6rem, 0.45rem, 0) rotate(14deg) scale(0.88);
 }
 
-.about-fan-item:hover,
-.about-fan-item:focus-visible {
+.about-fan-item:hover .about-fan-card,
+.about-fan-item:focus-visible .about-fan-card {
+    transform: translate3d(0, -12px, 0) scale(1.07);
     box-shadow: 0 20px 36px rgba(137, 16, 21, 0.34), 0 0 0 3px #ffd97d;
-}
-.about-fan-item--1:hover, .about-fan-item--1:focus-visible {
-    transform: translate3d(-8.6rem, -0.75rem, 0) rotate(-8deg) scale(0.99);
-}
-.about-fan-item--2:hover, .about-fan-item--2:focus-visible {
-    transform: translate3d(-4.5rem, -0.9rem, 0) rotate(-3deg) scale(1.05);
-}
-.about-fan-item--3:hover, .about-fan-item--3:focus-visible {
-    transform: translate3d(0, -1.05rem, 0) rotate(-1.5deg) scale(1.13);
-}
-.about-fan-item--4:hover, .about-fan-item--4:focus-visible {
-    transform: translate3d(4.5rem, -0.9rem, 0) rotate(3deg) scale(1.05);
-}
-.about-fan-item--5:hover, .about-fan-item--5:focus-visible {
-    transform: translate3d(8.6rem, -0.75rem, 0) rotate(8deg) scale(0.99);
 }
 
 /* Keyframes chỉ dùng transform & opacity */
@@ -1042,7 +1069,7 @@ body:has(.about-page) {
 
 .about-field input::placeholder,
 .about-field textarea::placeholder {
-    color: #847a78;
+    color: #685f5d;
 }
 
 .about-field input:focus,

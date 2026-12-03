@@ -12,16 +12,26 @@ $shortcuts = [
     ['giao-khoa', 'Giáo Khoa', ['category'=>'Sách Giáo Khoa'], 'cyan'],
     ['ngoai-van', 'Ngoại Văn', ['category'=>'Sách Ngoại Văn'], 'teal'],
     ['van-phong-pham', 'Văn Phòng Phẩm', ['category'=>'Văn Phòng Phẩm'], 'indigo'],
+    ['mo-hinh-do-choi', 'Mô Hình - Đồ Chơi', ['category'=>'Mô Hình - Đồ Chơi'], 'orange'],
 ];
 ?>
 <section class="storefront-banners" aria-label="Khuyến mãi nổi bật">
     <div class="storefront-slider" data-hero-slider>
-        <?php foreach ($slides as $index=>[$image,$heading,$caption,$params]): ?>
+        <?php foreach ($slides as $index=>[$image,$heading,$caption,$params]):
+            $webpImage = preg_replace('/\.jpg$/', '.webp', $image);
+            [$slideW, $slideH] = Catalog::imageDimensions('/media/' . $image);
+            $headingTag = $index === 0 ? 'h1' : 'h2';
+        ?>
             <article class="storefront-slide" data-hero-slide<?= $index ? ' hidden' : '' ?>>
-                <img src="/media/<?= $e($image) ?>" alt=""<?= $index ? ' loading="lazy"' : ' fetchpriority="high"' ?>>
+                <picture>
+                    <?php if ($webpImage !== $image): ?>
+                        <source type="image/webp" srcset="/media/<?= $e($webpImage) ?>">
+                    <?php endif; ?>
+                    <img src="/media/<?= $e($image) ?>" alt="" width="<?= $slideW ?>" height="<?= $slideH ?>" decoding="async"<?= $index ? ' loading="lazy"' : ' fetchpriority="high"' ?>>
+                </picture>
                 <div class="banner-copy">
                     <p class="eyebrow">ĐẶC QUYỀN SÁCH HAY</p>
-                    <h1><?= $e($heading) ?></h1><p><?= $e($caption) ?></p>
+                    <<?= $headingTag ?>><?= $e($heading) ?></<?= $headingTag ?>><p><?= $e($caption) ?></p>
                     <a class="button" href="<?= $e($browseUrl($params)) ?>">Khám phá ngay</a>
                 </div>
             </article>
@@ -33,8 +43,8 @@ $shortcuts = [
         <?php endforeach; ?></div>
     </div>
     <div class="side-banners">
-        <a href="<?= $e($browseUrl(['category'=>'Manga - Comic'])) ?>"><img src="/media/hero-manga.jpg" alt=""><span><small>Xu hướng trẻ</small>Manga &amp; Comic</span></a>
-        <a href="<?= $e($browseUrl(['category'=>'Văn Phòng Phẩm'])) ?>"><img src="/media/hero-stationery.jpg" alt=""><span><small>Góc học tập</small>Văn phòng phẩm</span></a>
+        <a href="<?= $e($browseUrl(['category'=>'Manga - Comic'])) ?>"><picture><source type="image/webp" srcset="/media/hero-manga.webp"><img src="/media/hero-manga.jpg" alt="" width="1200" height="896" decoding="async"></picture><span><small>Xu hướng trẻ</small>Manga &amp; Comic</span></a>
+        <a href="<?= $e($browseUrl(['category'=>'Văn Phòng Phẩm'])) ?>"><picture><source type="image/webp" srcset="/media/hero-stationery.webp"><img src="/media/hero-stationery.jpg" alt="" width="1200" height="896" decoding="async"></picture><span><small>Góc học tập</small>Văn phòng phẩm</span></a>
     </div>
 </section>
 <?php
@@ -51,6 +61,7 @@ $catBentoMeta = [
     'giao-khoa' => ['featured' => false, 'unit' => 'đầu sách', 'desc' => 'Bộ sách chuẩn chương trình mới'],
     'ngoai-van' => ['featured' => false, 'unit' => 'đầu sách', 'desc' => 'Ấn bản tiếng Anh nguyên gốc'],
     'van-phong-pham' => ['featured' => false, 'unit' => 'sản phẩm', 'desc' => 'Bút viết, sổ tay & máy tính'],
+    'mo-hinh-do-choi' => ['featured' => true, 'badge' => 'Mới lên kệ', 'unit' => 'sản phẩm', 'desc' => 'Gundam, Anime Figure, lắp ráp & xe mô hình chính hãng'],
 ];
 $catBentoPublicDir = __DIR__ . '/../../server/public';
 ?>
@@ -58,7 +69,7 @@ $catBentoPublicDir = __DIR__ . '/../../server/public';
     <div class="cat-bento-header">
         <div class="cat-bento-heading-group">
             <h2 id="cat-bento-heading" class="cat-bento-title">Khám phá theo thể loại</h2>
-            <p class="cat-bento-subtitle">Tuyển chọn những tựa sách bán chạy và góc học tập được yêu thích tại Sách Hay</p>
+            <p class="cat-bento-subtitle">Tuyển chọn đầu sách bán chạy, góc học tập &amp; mô hình sưu tầm tại Sách Hay</p>
         </div>
         <a href="/books" class="cat-bento-viewall">
             <span>Xem tất cả sách</span>
@@ -71,6 +82,8 @@ $catBentoPublicDir = __DIR__ . '/../../server/public';
     <div class="cat-bento-grid">
         <?php foreach ($shortcuts as $catIdx => [$key, $label, $params, $color]):
             $catDbName = (string) ($params['category'] ?? '');
+            $catSlug = Catalog::categoryToSlug($catDbName);
+            $catCardUrl = $catSlug !== null ? ('/danh-muc/' . $catSlug) : $browseUrl($params);
             $catMeta = $catBentoMeta[$key] ?? ['featured' => false, 'unit' => 'đầu sách', 'desc' => ''];
             $isFeatured = !empty($catMeta['featured']);
             $catCountVal = $catBentoCountMap[$catDbName] ?? 0;
@@ -90,7 +103,7 @@ $catBentoPublicDir = __DIR__ . '/../../server/public';
             $coverLeft = $localCovers[1] ?? $coverCenter;
             $coverRight = $localCovers[2] ?? $coverCenter;
         ?>
-            <a href="<?= $e($browseUrl($params)) ?>"
+            <a href="<?= $e($catCardUrl) ?>"
                class="cat-bento-card cat-bento-theme--<?= $e($key) ?> cat-bento-card--<?= $e($key) ?><?= $isFeatured ? ' cat-bento-card--featured' : '' ?>"
                style="--cat-idx: <?= (int) $catIdx ?>;">
                 <span class="cat-bento-sheen" aria-hidden="true"></span>
@@ -152,9 +165,11 @@ $catBentoPublicDir = __DIR__ . '/../../server/public';
     <section class="panel ranking">
         <div class="section-head"><div class="with-icon"><span class="category-icon amber"><?php $icon = 'trophy'; require __DIR__ . '/store-icon.php'; ?></span><div><h2>Bảng Xếp Hạng Sách Bán Chạy Nhất</h2><p class="muted">Các tựa sách có số lượt bán cao nhất tại Sách Hay</p></div></div><a class="with-icon" href="/books?sort=popular">Xem bảng xếp hạng <?php $icon = 'right'; require __DIR__ . '/store-icon.php'; ?></a></div>
         <ol>
-            <?php foreach ($ranking as $index=>$rankedBook): ?>
+            <?php foreach ($ranking as $index=>$rankedBook):
+                [$rCoverW, $rCoverH] = Catalog::imageDimensions((string) $rankedBook['cover_path']);
+            ?>
                 <li><span class="rank-badge">#<?= $index + 1 ?></span>
-                    <a href="/books/<?= $e($rankedBook['id']) ?>"><img src="<?= $e($rankedBook['cover_path']) ?>" alt="" loading="lazy"><span><?= $e($rankedBook['title']) ?></span></a>
+                    <a href="/books/<?= $e($rankedBook['id']) ?>"><img src="<?= $e($rankedBook['cover_path']) ?>" alt="" width="<?= $rCoverW ?>" height="<?= $rCoverH ?>" loading="lazy" decoding="async"><span><?= $e($rankedBook['title']) ?></span></a>
                     <span class="price"><?= $money($rankedBook['price']) ?></span>
                 </li>
             <?php endforeach; ?>

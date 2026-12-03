@@ -45,7 +45,10 @@ require __DIR__ . '/Http.php';
 Http::sendSecurityHeaders();
 
 $isApi = str_starts_with($path, '/api/');
-if ($isApi) header('Cache-Control: no-store');
+if ($isApi) {
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex, nofollow');
+}
 foreach (['Models/Database','Models/Accounts','Models/Catalog','Models/Orders','Models/BookChatbot','Controllers/StoreController','Controllers/PageController'] as $file) {
     require __DIR__ . '/' . $file . '.php';
 }
@@ -101,6 +104,57 @@ try {
             require __DIR__ . '/media.php';
             return;
         }
+        if (in_array($method, ['GET', 'HEAD'], true) && $path === '/robots.txt') {
+            header('Content-Type: text/plain; charset=UTF-8');
+            header('Cache-Control: public, max-age=3600');
+            $robotsBody = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin/\nDisallow: /api/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /account\nDisallow: /orders\n\nSitemap: " . Http::url('/sitemap.xml') . "\n";
+            if ($method === 'HEAD') {
+                header('Content-Length: ' . strlen($robotsBody));
+                return;
+            }
+            echo $robotsBody;
+            return;
+        }
+        if (in_array($method, ['GET', 'HEAD'], true) && $path === '/sitemap.xml') {
+            $db = new Database();
+            $rows = $db->run("SELECT id, created_at FROM books WHERE active=1 ORDER BY created_at DESC, id DESC LIMIT 5000")->fetchAll();
+            $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+            $xml .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
+            foreach ([['/', '1.0', 'daily'], ['/books', '0.9', 'daily'], ['/about', '0.7', 'monthly']] as [$locPath, $prio, $freq]) {
+                $xml .= "  <url>\n";
+                $xml .= "    <loc>" . htmlspecialchars(Http::url($locPath), ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</loc>\n";
+                $xml .= "    <changefreq>$freq</changefreq>\n";
+                $xml .= "    <priority>$prio</priority>\n";
+                $xml .= "  </url>\n";
+            }
+            foreach (array_keys(Catalog::categorySlugMap()) as $catSlug) {
+                $xml .= "  <url>\n";
+                $xml .= "    <loc>" . htmlspecialchars(Http::url('/danh-muc/' . $catSlug), ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</loc>\n";
+                $xml .= "    <changefreq>weekly</changefreq>\n";
+                $xml .= "    <priority>0.85</priority>\n";
+                $xml .= "  </url>\n";
+            }
+            foreach ($rows as $row) {
+                $lastmod = substr((string) ($row['created_at'] ?? ''), 0, 10);
+                $xml .= "  <url>\n";
+                $xml .= "    <loc>" . htmlspecialchars(Http::url('/books/' . $row['id']), ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</loc>\n";
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $lastmod)) {
+                    $xml .= "    <lastmod>$lastmod</lastmod>\n";
+                }
+                $xml .= "    <changefreq>weekly</changefreq>\n";
+                $xml .= "    <priority>0.8</priority>\n";
+                $xml .= "  </url>\n";
+            }
+            $xml .= "</urlset>\n";
+            header('Content-Type: application/xml; charset=UTF-8');
+            header('Cache-Control: public, max-age=3600');
+            if ($method === 'HEAD') {
+                header('Content-Length: ' . strlen($xml));
+                return;
+            }
+            echo $xml;
+            return;
+        }
         (new PageController(new Database()))->dispatch($path, $method);
         return;
     }
@@ -109,6 +163,12 @@ try {
     if ($path === '/api/catalog/books') $controller->catalog($method, null, false);
     if (preg_match('~^/api/catalog/books/(book-[a-f0-9-]{1,36})/cover$~D', $path, $match))
         $controller->catalog($method, $match[1], false);
+    if (preg_match('~^/api/books/([a-zA-Z0-9_-]{1,80})/reviews$~D', $path, $match))
+        $controller->bookReviews($method, $match[1]);
+    if ($path === '/api/wishlist' || $path === '/api/wishlist/toggle' || $path === '/api/wishlist/hydrate')
+        $controller->wishlist($method, substr($path, strlen('/api/wishlist')));
+    if ($method === 'POST' && $path === '/api/orders/lookup')
+        $controller->orderLookup();
     if (preg_match('~^/api/admin-session\.php/books(?:/(book-[a-f0-9-]{32,36}))?$~D', $path, $match))
         $controller->catalog($method, $match[1] ?? null, true);
     if (str_starts_with($path, '/api/checkout/')) $controller->checkout($method, substr($path, strlen('/api/checkout')));

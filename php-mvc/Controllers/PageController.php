@@ -53,9 +53,17 @@ final class PageController
 
     private function show(string $path): void
     {
-        if ($path === '/' || $path === '/books') {
+        $slugMap = Catalog::categorySlugMap();
+        $slugCategory = null;
+        if (preg_match('~^/danh-muc/([a-z0-9-]+)$~D', $path, $slugMatch)) {
+            if (!isset($slugMap[$slugMatch[1]])) {
+                $this->notFound();
+            }
+            $slugCategory = $slugMap[$slugMatch[1]];
+        }
+        if ($path === '/' || $path === '/books' || $slugCategory !== null) {
             $query = $this->query('q', 120);
-            $category = $this->query('category', 160);
+            $category = $slugCategory ?? $this->query('category', 160);
             $sort = $this->query('sort', 20);
             $home = $path === '/';
             $priceRange = $this->query('price', 20);
@@ -75,6 +83,10 @@ final class PageController
             $discountOnly = $this->query('discount', 4) === '1';
             $inStockOnly = $this->query('in_stock', 4) === '1';
             $publisher = $this->query('publisher', 160);
+            $authorFilter = $this->query('author', 120);
+            $subtag = $this->query('subtag', 60);
+            $collectionRaw = $this->query('collection', 30);
+            $collection = isset(Catalog::collectionPresets()[$collectionRaw]) ? $collectionRaw : '';
             $perPageRaw = (int) $this->query('per_page', 4);
             $perPage = !$home ? (in_array($perPageRaw, [12, 16, 24, 36], true) ? $perPageRaw : 16) : 12;
 
@@ -84,14 +96,18 @@ final class PageController
                 'discount' => $discountOnly,
                 'inStock' => $inStockOnly,
                 'publisher' => $publisher,
+                'author' => $authorFilter,
+                'subtag' => $subtag,
+                'collection' => $collection,
                 'perPage' => $perPage,
             ];
             $result = $this->catalog->browse($query, $category, $sort, $this->page(), $extra);
             $categories = $this->catalog->categories();
             $categoryCounts = $home ? [] : $this->catalog->categoryCounts();
-            $catalogSummary = $home ? [] : $this->catalog->catalogSummary($category, $query);
+            $catalogSummary = $home ? [] : $this->catalog->catalogSummary($category, $query, $extra);
             $homeShelves = [];
             $ranking = [];
+            $ratingIds = array_column($result['books'], 'id');
             if ($home) {
                 $ranking = array_slice($this->catalog->browse('', '', 'popular')['books'], 0, 6);
                 $homeShelves[] = ['title'=>'Flash Sale','style'=>'sale','params'=>['sort'=>'sale'],
@@ -102,10 +118,24 @@ final class PageController
                     $homeShelves[] = ['title'=>$label,'style'=>'category','params'=>['category'=>$label],
                         'books'=>array_slice($this->catalog->browse('', $label)['books'], 0, 5)];
                 }
+                foreach ($homeShelves as $sh) {
+                    $ratingIds = array_merge($ratingIds, array_column($sh['books'], 'id'));
+                }
+                $ratingIds = array_merge($ratingIds, array_column($ranking, 'id'));
             }
-            $pageTitle = $home ? 'Nhà sách trực tuyến' : ($sort === 'sale' ? 'Flash Sale Giờ Vàng' : ($category ? $category . ' | Tất cả sách' : 'Tất cả sách'));
+            $ratingMap = $this->catalog->ratingMap($ratingIds);
+            $collectionLabels = Catalog::collectionPresets();
+            $pageTitle = $home
+                ? 'Nhà sách trực tuyến'
+                : ($query !== ''
+                    ? ('Tìm kiếm "' . $query . '" | Tất cả sách')
+                    : ($authorFilter !== ''
+                        ? ('Tác giả ' . $authorFilter . ' | Tất cả sách')
+                        : ($collection !== ''
+                            ? (trim(preg_replace('/^[^\p{L}\p{N}]+/u', '', $collectionLabels[$collection])) . ' | Tất cả sách')
+                            : ($sort === 'sale' ? 'Flash Sale Giờ Vàng' : ($category ? $category . ' | Tất cả sách' : 'Tất cả sách')))));
             $this->render('books', $pageTitle,
-                $result + compact('home','category','sort','categories','homeShelves','ranking','categoryCounts','catalogSummary','priceRange','minPrice','maxPrice','discountOnly','inStockOnly','publisher','perPage') + ['q'=>$query]);
+                $result + compact('home','category','sort','categories','homeShelves','ranking','categoryCounts','catalogSummary','priceRange','minPrice','maxPrice','discountOnly','inStockOnly','publisher','authorFilter','subtag','collection','perPage','ratingMap') + ['q'=>$query]);
             return;
         }
         if (preg_match('~^/books/([a-zA-Z0-9_-]{1,80})$~D', $path, $match)) {
@@ -113,6 +143,10 @@ final class PageController
             if (!$book) $this->notFound();
             $details = Catalog::details($book);
             $relatedBooks = $this->catalog->related((string)($details['categoryName'] ?? ''), $book['id'], 5);
+            $seriesData = $this->catalog->sameSeries((string)$book['title'], (string)($details['categoryName'] ?? ''), $book['id'], 6);
+            $reviewsData = $this->catalog->bookReviews($book['id']);
+            $allCardIds = array_merge([$book['id']], array_column($relatedBooks, 'id'), array_column($seriesData['books'], 'id'));
+            $ratingMap = $this->catalog->ratingMap($allCardIds);
             $promoVouchers = $this->db->run(
                 "SELECT code, kind, value, minimum, cap FROM vouchers WHERE active=1 ORDER BY CASE WHEN kind='shipping' THEN 1 WHEN kind='percentage' THEN 2 ELSE 3 END, value DESC LIMIT 4"
             )->fetchAll();
@@ -120,7 +154,12 @@ final class PageController
                 'book' => $book,
                 'details' => $details,
                 'relatedBooks' => $relatedBooks,
+                'seriesBooks' => $seriesData['books'],
+                'seriesTitle' => $seriesData['seriesTitle'],
+                'reviewsData' => $reviewsData,
+                'ratingMap' => $ratingMap,
                 'promoVouchers' => $promoVouchers,
+                'customerEmail' => $_SESSION['customer_email'] ?? '',
             ]);
             return;
         }
@@ -128,6 +167,13 @@ final class PageController
             case '/about':
             case '/contact':
                 $this->render('about', 'Về chúng tôi & Liên hệ');
+                break;
+            case '/wishlist':
+                $savedIds = $this->customer !== null ? $this->catalog->getWishlistIds($this->customer) : [];
+                $wishlistBooks = $savedIds !== [] ? $this->catalog->byIds($savedIds) : [];
+                $this->render('wishlist', 'Sách yêu thích', [
+                    'wishlistBooks' => $wishlistBooks,
+                ]);
                 break;
             case '/cart':
             case '/checkout':
@@ -197,6 +243,34 @@ final class PageController
         $accounts = new Accounts($this->db);
         switch ($path) {
             case '/cart':
+                if ($action === 'add_batch') {
+                    $bookIds = is_array($data['books'] ?? null) ? array_slice($data['books'], 0, 12) : [];
+                    $added = 0;
+                    foreach ($bookIds as $rawBid) {
+                        if (!is_string($rawBid) || !preg_match('/^[a-zA-Z0-9_-]{1,80}$/D', $rawBid)) continue;
+                        $bRow = $this->catalog->book($rawBid);
+                        if (!$bRow || (int) $bRow['stock'] < 1) continue;
+                        $nextQty = min(min(99, (int) $bRow['stock']), ($_SESSION['cart'][$rawBid] ?? 0) + 1);
+                        if (!isset($_SESSION['cart'][$rawBid]) && count($_SESSION['cart'] ?? []) >= 30) break;
+                        $_SESSION['cart'][$rawBid] = $nextQty;
+                        if (isset($_SESSION['selected_items']) && !in_array($rawBid, $_SESSION['selected_items'], true)) {
+                            $_SESSION['selected_items'][] = $rawBid;
+                        }
+                        $added++;
+                    }
+                    unset($_SESSION['purchase']);
+                    $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+                        || str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+                    if ($isAjax) {
+                        Http::json([
+                            'success' => $added > 0,
+                            'addedCount' => $added,
+                            'cartCount' => count($_SESSION['cart'] ?? []),
+                            'message' => $added > 0 ? "Đã thêm {$added} cuốn trong bộ vào giỏ hàng!" : 'Không thể thêm sản phẩm vào giỏ hàng.',
+                        ]);
+                    }
+                    $this->redirect('/cart', $added > 0 ? "Đã thêm {$added} cuốn trong bộ vào giỏ hàng." : '');
+                }
                 if (isset($data['selected']) && is_string($data['selected'])) {
                     $selArr = array_filter(array_map('trim', explode(',', $data['selected'])));
                     $_SESSION['selected_items'] = $selArr;
@@ -359,10 +433,20 @@ final class PageController
             ];
         }
         $vouchers = $this->db->run("SELECT code, kind, value, minimum, cap, valid_until FROM vouchers WHERE active = 1 ORDER BY CASE WHEN kind = 'shipping' THEN 1 WHEN kind = 'percentage' THEN 2 ELSE 3 END, value DESC")->fetchAll();
+        $activeSubtotal = 0;
+        foreach ($lines as $l) {
+            if (!empty($l['book']) && ($isCheckout || !isset($l['selected']) || $l['selected'])) {
+                $activeSubtotal += (int) $l['book']['price'] * (int) $l['quantity'];
+            }
+        }
+        $freeshipSuggestions = (!$isCheckout && $activeSubtotal > 0 && $activeSubtotal < 250000)
+            ? $this->catalog->freeshipSuggestions(250000 - $activeSubtotal, array_keys($_SESSION['cart'] ?? []), 4)
+            : [];
         $this->render('basket', $isCheckout ? 'Thanh toán' : 'Giỏ hàng', [
             'lines'=>$lines, 'checkout'=>$isCheckout, 'purchase'=>$_SESSION['purchase'] ?? null,
             'bankAvailable'=>Orders::bank() !== null,
             'vouchers'=>$vouchers,
+            'freeshipSuggestions'=>$freeshipSuggestions,
             'customerName'=>$_SESSION['customer_name'] ?? null,
             'customerPhone'=>$_SESSION['customer_phone'] ?? null,
             'customerAddress'=>$_SESSION['customer_address'] ?? null,
@@ -466,6 +550,211 @@ final class PageController
         return max(1, min(10000, (int) $this->query('page', 6)));
     }
 
+    private function seoMeta(string $view, string $title, array $data, string $reqPath, string $canonicalUrl): array
+    {
+        $baseUrl = Http::baseUrl();
+        $defaultImage = Http::url('/media/hero-books.jpg');
+        $description = 'Sách Hay — Nhà sách trực tuyến. Khám phá sách văn học, kỹ năng, kinh tế, manga và văn phòng phẩm chính hãng.';
+        $robotsMeta = 'index, follow, max-image-preview:large, max-snippet:-1';
+        $ogType = 'website';
+        $ogImage = $defaultImage;
+        $structuredData = [];
+        $allowSpeculationRules = false;
+
+        if ($view === 'books' && !empty($data['home'])) {
+            $description = 'Nhà sách trực tuyến Sách Hay — Sách hay chọn lọc thuộc nhiều thể loại: Văn học, Kinh tế, Tâm lý - Kỹ năng, Manga - Comic, Thiếu nhi và Văn phòng phẩm chính hãng.';
+            $allowSpeculationRules = true;
+            $structuredData[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BookStore',
+                'name' => 'Nhà sách Sách Hay',
+                'url' => $baseUrl . '/',
+                'logo' => Http::url('/favicon.svg'),
+                'image' => $defaultImage,
+                'email' => 'mailto:nguyenthinhphuc294@gmail.com',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'Phước Tân',
+                    'addressLocality' => 'Biên Hòa',
+                    'addressRegion' => 'Đồng Nai',
+                    'addressCountry' => 'VN',
+                ],
+            ];
+            $structuredData[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebSite',
+                'name' => 'Sách Hay',
+                'url' => $baseUrl . '/',
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => $baseUrl . '/books?q={search_term_string}',
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ];
+        } elseif ($view === 'books') {
+            $q = trim((string) ($data['q'] ?? ''));
+            $cat = trim((string) ($data['category'] ?? ''));
+            $sort = trim((string) ($data['sort'] ?? ''));
+            $total = (int) ($data['total'] ?? 0);
+            if ($q !== '') {
+                $robotsMeta = 'noindex, follow';
+                $description = "Kết quả tìm kiếm \"$q\" tại Nhà sách Sách Hay: {$total} sản phẩm phù hợp.";
+            } elseif ($sort === 'sale') {
+                $description = "Flash Sale Giờ Vàng tại Sách Hay — {$total} tựa sách và sản phẩm ưu đãi chính hãng, giao nhanh toàn quốc.";
+            } elseif ($cat !== '') {
+                $itemKind = ($cat === 'Mô Hình - Đồ Chơi' || $cat === 'Văn Phòng Phẩm') ? 'sản phẩm' : 'tựa sách';
+                $description = "Khám phá {$total} {$itemKind} thuộc danh mục {$cat} chính hãng tại Nhà sách Sách Hay — giao nhanh toàn quốc.";
+            } else {
+                $description = "Kho sách trực tuyến Sách Hay với {$total} đầu sách, văn phòng phẩm và mô hình đồ chơi chính hãng đa dạng thể loại.";
+            }
+            $allowSpeculationRules = true;
+            $crumbs = [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang chủ', 'item' => Http::url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tất cả sách', 'item' => Http::url('/books')],
+            ];
+            if ($cat !== '') {
+                $crumbs[] = ['@type' => 'ListItem', 'position' => 3, 'name' => $cat, 'item' => Http::url('/books?category=' . rawurlencode($cat))];
+            }
+            $structuredData[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => $crumbs,
+            ];
+            $structuredData[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'CollectionPage',
+                'name' => $title . ' | Sách Hay',
+                'description' => $description,
+                'url' => $canonicalUrl,
+            ];
+        } elseif ($view === 'book' && !empty($data['book'])) {
+            $book = $data['book'];
+            $details = is_array($data['details'] ?? null) ? $data['details'] : [];
+            $author = trim((string) ($details['author'] ?? ''));
+            $publisher = trim((string) ($details['publisher'] ?? ''));
+            $isbn = trim((string) ($details['isbn'] ?? ''));
+            $cat = trim((string) ($details['categoryName'] ?? ''));
+            $rawDesc = trim(preg_replace('/\s+/u', ' ', (string) ($details['description'] ?? '')));
+            $price = (int) ($book['price'] ?? 0);
+            $priceText = number_format($price, 0, ',', '.') . 'đ';
+            if ($rawDesc !== '') {
+                $excerpt = mb_strlen($rawDesc, 'UTF-8') > 130 ? mb_substr($rawDesc, 0, 127, 'UTF-8') . '...' : $rawDesc;
+                $description = $book['title'] . ($author !== '' ? " — $author" : '') . ". Giá $priceText tại Sách Hay. $excerpt";
+            } else {
+                $description = "Mua {$book['title']}" . ($author !== '' ? " của {$author}" : '') . ($cat !== '' ? " ({$cat})" : '') . " chính hãng giá {$priceText} tại Nhà sách Sách Hay.";
+            }
+            if (mb_strlen($description, 'UTF-8') > 165) {
+                $description = mb_substr($description, 0, 162, 'UTF-8') . '...';
+            }
+            $ogType = 'book';
+            $coverPath = (string) ($book['cover_path'] ?? '');
+            $ogImage = $coverPath !== '' ? (preg_match('~^https?://~i', $coverPath) ? $coverPath : Http::url($coverPath)) : $defaultImage;
+            $allowSpeculationRules = true;
+
+            $crumbs = [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang chủ', 'item' => Http::url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tất cả sách', 'item' => Http::url('/books')],
+            ];
+            $pos = 3;
+            if ($cat !== '') {
+                $crumbs[] = ['@type' => 'ListItem', 'position' => $pos++, 'name' => $cat, 'item' => Http::url('/books?category=' . rawurlencode($cat))];
+            }
+            $crumbs[] = ['@type' => 'ListItem', 'position' => $pos, 'name' => (string) $book['title'], 'item' => $canonicalUrl];
+            $structuredData[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => $crumbs,
+            ];
+            $isNonBookSchema = ($cat === 'Mô Hình - Đồ Chơi' || $cat === 'Văn Phòng Phẩm');
+            $bookSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => $isNonBookSchema ? 'Product' : ['Book', 'Product'],
+                'name' => (string) $book['title'],
+                'url' => $canonicalUrl,
+                'image' => $ogImage,
+                'description' => $rawDesc !== '' ? $rawDesc : $description,
+                'offers' => [
+                    '@type' => 'Offer',
+                    'priceCurrency' => 'VND',
+                    'price' => $price,
+                    'availability' => ((int) ($book['stock'] ?? 0) > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                    'url' => $canonicalUrl,
+                    'seller' => [
+                        '@type' => 'Organization',
+                        'name' => 'Sách Hay',
+                    ],
+                ],
+            ];
+            if (!$isNonBookSchema) {
+                $bookSchema['inLanguage'] = 'vi';
+            }
+            if ($author !== '') {
+                $bookSchema[$isNonBookSchema ? 'brand' : 'author'] = ['@type' => $isNonBookSchema ? 'Brand' : 'Person', 'name' => $author];
+            }
+            if ($publisher !== '' && !$isNonBookSchema) {
+                $bookSchema['publisher'] = ['@type' => 'Organization', 'name' => $publisher];
+            }
+            if ($isbn !== '') {
+                $bookSchema[$isNonBookSchema ? 'sku' : 'isbn'] = $isbn;
+            }
+            if (!empty($data['reviewsData']['count']) && (int) $data['reviewsData']['count'] > 0) {
+                $bookSchema['aggregateRating'] = [
+                    '@type' => 'AggregateRating',
+                    'ratingValue' => (string) $data['reviewsData']['average'],
+                    'reviewCount' => (int) $data['reviewsData']['count'],
+                    'bestRating' => '5',
+                    'worstRating' => '1',
+                ];
+            }
+            $structuredData[] = $bookSchema;
+        } elseif ($view === 'about') {
+            $description = 'Giới thiệu Nhà sách Sách Hay tại Phước Tân, Biên Hòa, Đồng Nai — không gian sách thật, hỗ trợ đặt hàng online, đổi trả 7 ngày và liên hệ trực tiếp.';
+            $allowSpeculationRules = true;
+            $ogImage = Http::url('/media/bookshop.webp');
+            $structuredData[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang chủ', 'item' => Http::url('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Về chúng tôi & Liên hệ', 'item' => $canonicalUrl],
+                ],
+            ];
+            $structuredData[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BookStore',
+                'name' => 'Nhà sách Sách Hay',
+                'url' => $baseUrl . '/',
+                'image' => $ogImage,
+                'email' => 'mailto:nguyenthinhphuc294@gmail.com',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'Phước Tân',
+                    'addressLocality' => 'Biên Hòa',
+                    'addressRegion' => 'Đồng Nai',
+                    'addressCountry' => 'VN',
+                ],
+            ];
+        } else {
+            $robotsMeta = 'noindex, nofollow';
+            if ($view === 'basket') {
+                $description = 'Giỏ hàng và bước xác nhận đặt hàng tại Nhà sách Sách Hay.';
+            } elseif ($view === 'account') {
+                $description = 'Quản lý tài khoản, đơn hàng và mã ưu đãi cá nhân tại Sách Hay.';
+            } elseif ($view === 'admin' || $view === 'admin-login') {
+                $description = 'Cổng quản trị cửa hàng Sách Hay.';
+            }
+        }
+
+        return [
+            'metaDescription' => $description,
+            'robotsMeta' => $robotsMeta,
+            'ogType' => $ogType,
+            'ogImage' => $ogImage,
+            'structuredData' => $structuredData,
+            'allowSpeculationRules' => $allowSpeculationRules,
+        ];
+    }
+
     private function render(string $view, string $title, array $data = []): void
     {
         $csrf = $_SESSION['csrf'];
@@ -475,8 +764,12 @@ final class PageController
         $isAdmin = $this->admin;
         $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
         $canonicalUrl = Http::url($reqPath);
+        $seo = $this->seoMeta($view, $title, $data, $reqPath, $canonicalUrl);
+        if (str_starts_with($seo['robotsMeta'], 'noindex')) {
+            header('X-Robots-Tag: ' . $seo['robotsMeta']);
+        }
         unset($_SESSION['flash']);
-        extract($data, EXTR_SKIP);
+        extract($seo + $data, EXTR_SKIP);
         require __DIR__ . '/../Views/layout.php';
     }
 

@@ -10,11 +10,33 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Sách Hay — Nhà sách trực tuyến. Khám phá sách văn học, kỹ năng, kinh tế và thiếu nhi.">
+    <title><?= $e($title) ?> | Sách Hay</title>
+    <meta name="description" content="<?= $e($metaDescription ?? 'Sách Hay — Nhà sách trực tuyến. Khám phá sách văn học, kỹ năng, kinh tế và thiếu nhi.') ?>">
+    <meta name="robots" content="<?= $e($robotsMeta ?? 'index, follow') ?>">
     <link rel="canonical" href="<?= $e($canonicalUrl ?? Http::url('/')) ?>">
+    <meta name="csrf-token" content="<?= $e($csrf) ?>">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/favicon.ico" sizes="32x32">
+    <link rel="preload" href="/fonts/plus-jakarta-sans.ttf" as="font" type="font/ttf" crossorigin>
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:type" content="<?= $e($ogType ?? 'website') ?>">
+    <meta property="og:title" content="<?= $e($title) ?> | Sách Hay">
+    <meta property="og:description" content="<?= $e($metaDescription ?? 'Sách Hay — Nhà sách trực tuyến.') ?>">
     <meta property="og:url" content="<?= $e($canonicalUrl ?? Http::url('/')) ?>">
     <meta property="og:site_name" content="Sách Hay">
-    <title><?= $e($title) ?> | Sách Hay</title>
+    <meta property="og:image" content="<?= $e($ogImage ?? Http::url('/media/hero-books.jpg')) ?>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= $e($title) ?> | Sách Hay">
+    <meta name="twitter:description" content="<?= $e($metaDescription ?? 'Sách Hay — Nhà sách trực tuyến.') ?>">
+    <meta name="twitter:image" content="<?= $e($ogImage ?? Http::url('/media/hero-books.jpg')) ?>">
+    <?php foreach (($structuredData ?? []) as $ldItem): ?>
+    <script type="application/ld+json"><?= json_encode($ldItem, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+    <?php endforeach; ?>
+    <?php if (!empty($allowSpeculationRules)): ?>
+    <script type="speculationrules">
+    {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
+    </script>
+    <?php endif; ?>
     <?php if ($showIntroSplash): ?>
     <script>
         if ('scrollRestoration' in history) {
@@ -23,16 +45,14 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
         window.scrollTo(0, 0);
     </script>
     <?php endif; ?>
-    <link rel="stylesheet" href="/sachhay.css?v=8">
-    <style>
-        <?= @file_get_contents(__DIR__ . '/../../server/public/sachhay.css') ?: '' ?>
-    </style>
-    <script src="/sachhay.js?v=8" defer></script>
+    <link rel="stylesheet" href="/sachhay.css?v=16">
+    <script src="/sachhay.js?v=12" defer></script>
 </head>
-<body<?= ($view === 'admin') ? ' class="admin-app-body"' : '' ?>>
+<body<?= ($view === 'admin') ? ' class="admin-app-body"' : '' ?> data-authenticated="<?= $email ? '1' : '0' ?>">
 <?php if ($view === 'admin'): ?>
     <?php require __DIR__ . '/' . $view . '.php'; ?>
 <?php else: ?>
+<a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
 <header class="site-header">
     <div class="announcement"><div class="wrap topbar">
         <span><?php $icon = 'sparkles'; require __DIR__ . '/store-icon.php'; ?> Hội sách Sách Hay 2026 · Freeship đơn từ 250.000 ₫</span>
@@ -46,7 +66,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
         </form>
         <nav class="quick-links" aria-label="Mua hàng">
             <div class="notification-box" id="notification-box">
-                <button type="button" class="notif-bell-btn" id="notif-bell-btn" aria-label="Thông báo" aria-expanded="false" title="Thông báo Nhà sách">
+                <button type="button" class="notif-bell-btn" id="notif-bell-btn" aria-label="Thông báo" aria-expanded="false" aria-controls="notif-popover" title="Thông báo Nhà sách">
                     <span class="quick-icon notif-icon-wrap">
                         <?php $icon = 'bell'; require __DIR__ . '/store-icon.php'; ?>
                         <span class="notif-badge-dot" id="notif-badge-dot">5</span>
@@ -55,7 +75,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
                 <div class="notif-popover" id="notif-popover" role="dialog" aria-label="Trung tâm thông báo" hidden>
                     <div class="notif-popover-header">
                         <div class="notif-header-title">
-                            <span class="notif-title-bell">🔔</span>
+                            <span class="notif-title-bell" aria-hidden="true">🔔</span>
                             <strong>Thông Báo</strong>
                             <span class="notif-unread-tag" id="notif-unread-tag">5 mới</span>
                         </div>
@@ -64,11 +84,11 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
                         </button>
                     </div>
 
-                    <div class="notif-filter-tabs">
-                        <button type="button" class="ntab-chip active" onclick="filterNotifCategory('all', this)">Tất cả</button>
-                        <button type="button" class="ntab-chip" onclick="filterNotifCategory('promo', this)">Khuyến mãi</button>
-                        <button type="button" class="ntab-chip" onclick="filterNotifCategory('order', this)">Đơn hàng</button>
-                        <button type="button" class="ntab-chip" onclick="filterNotifCategory('system', this)">Hệ thống</button>
+                    <div class="notif-filter-tabs" role="group" aria-label="Lọc thông báo">
+                        <button type="button" class="ntab-chip active" aria-pressed="true" onclick="filterNotifCategory('all', this)">Tất cả</button>
+                        <button type="button" class="ntab-chip" aria-pressed="false" onclick="filterNotifCategory('promo', this)">Khuyến mãi</button>
+                        <button type="button" class="ntab-chip" aria-pressed="false" onclick="filterNotifCategory('order', this)">Đơn hàng</button>
+                        <button type="button" class="ntab-chip" aria-pressed="false" onclick="filterNotifCategory('system', this)">Hệ thống</button>
                     </div>
 
                     <div class="notif-list-body" id="notif-list-body">
@@ -136,6 +156,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
                                 <span class="notif-item-time">Hôm qua · Thông báo chung</span>
                             </div>
                         </a>
+                        <p class="notif-empty-state" id="notif-empty-state" hidden>Không có thông báo nào trong mục này.</p>
                     </div>
 
                     <div class="notif-popover-footer">
@@ -149,13 +170,17 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     </div>
     <div class="nav-bar">
         <div class="wrap nav-row">
-            <?php $navCategories = ['Văn Học','Sách Kinh Tế','Tâm Lý - Kỹ Năng','Manga - Comic','Sách Giáo Khoa','Sách Thiếu Nhi','Sách Ngoại Văn','Văn Phòng Phẩm']; ?>
+            <?php $navCategories = ['Văn Học','Sách Kinh Tế','Tâm Lý - Kỹ Năng','Manga - Comic','Sách Giáo Khoa','Sách Thiếu Nhi','Sách Ngoại Văn','Văn Phòng Phẩm','Mô Hình - Đồ Chơi']; ?>
             <details class="category-menu"><summary><?php $icon = 'menu'; require __DIR__ . '/store-icon.php'; ?> Danh mục sản phẩm <?php $icon = 'down'; require __DIR__ . '/store-icon.php'; ?></summary>
-                <div><?php foreach ($navCategories as $label): ?><a href="/books?<?= $e(http_build_query(['category'=>$label])) ?>"><?= $e($label) ?></a><?php endforeach; ?></div>
+                <div><?php foreach ($navCategories as $label):
+                    $catSlug = Catalog::categoryToSlug($label);
+                    $catUrl = $catSlug !== null ? ('/danh-muc/' . $catSlug) : ('/books?' . http_build_query(['category'=>$label]));
+                ?><a href="<?= $e($catUrl) ?>"><?= $e($label) ?></a><?php endforeach; ?></div>
             </details>
             <nav class="nav-links" aria-label="Danh mục">
             <a href="/"<?= ($home ?? false) ? ' aria-current="page"' : '' ?>>Trang Chủ</a>
             <a href="/books"<?= ($view === 'books' && !($home ?? false) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>Tất Cả Sách</a>
+            <a href="/wishlist"<?= $view === 'wishlist' ? ' aria-current="page"' : '' ?>>Yêu thích <span class="count nav-wishlist-badge" data-wishlist-badge hidden>0</span></a>
             <a href="/about"<?= $view === 'about' ? ' aria-current="page"' : '' ?>>Về chúng tôi &amp; Liên hệ</a>
             </nav>
         </div>
@@ -175,13 +200,12 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     </div>
 </section>
 <?php endif; ?>
-<main class="wrap main-content<?= $showIntroSplash ? ' main-after-pear' : '' ?>">
+<main id="main-content" tabindex="-1" class="wrap main-content<?= $showIntroSplash ? ' main-after-pear' : '' ?>">
     <?php if ($flash): ?><p class="notice" role="status"><?= $e($flash) ?></p><?php endif; ?>
     <?php require __DIR__ . '/' . $view . '.php'; ?>
 </main>
 <?php if (in_array($view, ['books', 'about'], true)) require __DIR__ . '/side-promo.php'; ?>
 <?php if ($view !== 'admin-login') require __DIR__ . '/chatbox.php'; ?>
-<?php if (in_array($view, ['home','books','flash-sale'], true)) require __DIR__ . '/book-preview.php'; ?>
 <?php require __DIR__ . '/footer.php'; ?>
 <?php endif; ?>
 </body>

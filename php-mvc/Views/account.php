@@ -22,22 +22,25 @@
         <div class="auth-card">
             <div class="auth-header">
                 <span class="auth-badge-icon"><?php $icon = 'user'; require __DIR__ . '/store-icon.php'; ?></span>
-                <h2>Tài Khoản Sách Hay</h2>
+                <h1>Tài Khoản Sách Hay</h1>
                 <p class="auth-subhead">Đăng nhập hoặc đăng ký để trải nghiệm mua sách tốt nhất</p>
             </div>
 
             <div class="auth-tabs" role="tablist">
-                <button type="button" class="auth-tab active" id="tab-btn-login" onclick="switchAuthTab('login')" role="tab" aria-selected="true">
+                <button type="button" class="auth-tab active" id="tab-btn-login" onclick="switchAuthTab('login')" role="tab" aria-selected="true" aria-controls="auth-panel-login">
                     Đăng Nhập
                 </button>
-                <button type="button" class="auth-tab" id="tab-btn-register" onclick="switchAuthTab('register')" role="tab" aria-selected="false">
+                <button type="button" class="auth-tab" id="tab-btn-register" onclick="switchAuthTab('register')" role="tab" aria-selected="false" aria-controls="auth-panel-register">
                     Đăng Ký
+                </button>
+                <button type="button" class="auth-tab" id="tab-btn-lookup" onclick="switchAuthTab('lookup')" role="tab" aria-selected="false" aria-controls="auth-panel-lookup">
+                    Tra Cứu Đơn
                 </button>
             </div>
 
             <div class="auth-body">
                 <!-- FORM ĐĂNG NHẬP KHÁCH HÀNG -->
-                <div id="auth-panel-login" class="auth-panel">
+                <div id="auth-panel-login" class="auth-panel" role="tabpanel" aria-labelledby="tab-btn-login">
                     <form action="/account" method="post" class="auth-form">
                         <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                         <input type="hidden" name="action" value="login">
@@ -50,12 +53,13 @@
                         <div class="form-group">
                             <div class="label-row">
                                 <label for="login-password">Mật khẩu</label>
-                                <a href="javascript:void(0)" onclick="alert('Quý khách vui lòng liên hệ hotline hoặc gửi tin nhắn tại trang Liên Hệ để được hỗ trợ khôi phục mật khẩu.');" class="sub-link">Quên mật khẩu?</a>
+                                <button type="button" class="link-inline-btn sub-link" onclick="toggleForgotHint('login-forgot-hint')">Quên mật khẩu?</button>
                             </div>
+                            <p id="login-forgot-hint" class="inline-alert is-info" hidden>Quý khách vui lòng gửi tin nhắn tại trang <a href="/about#support-contact" style="text-decoration: underline; font-weight: 700;">Liên hệ</a> để được hỗ trợ khôi phục mật khẩu.</p>
                             <div class="password-wrapper">
-                                <input type="password" id="login-password" name="password" required minlength="6" maxlength="128" placeholder="Nhập mật khẩu của bạn">
-                                <button type="button" class="toggle-password" onclick="togglePass('login-password', this)" aria-label="Xem mật khẩu" title="Xem/Ẩn mật khẩu">
-                                    <span class="eye-icon">👁️</span>
+                                <input type="password" id="login-password" name="password" required minlength="6" maxlength="128" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn">
+                                <button type="button" class="toggle-password" onclick="togglePass('login-password', this)" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
+                                    <span class="eye-icon" aria-hidden="true">👁️</span>
                                 </button>
                             </div>
                         </div>
@@ -66,7 +70,7 @@
 
                         <div class="auth-footer-links">
                             <p class="auth-switch-text">
-                                Chưa có tài khoản? <a href="javascript:void(0)" onclick="switchAuthTab('register')">Đăng ký tài khoản mới</a>
+                                Chưa có tài khoản? <button type="button" class="link-inline-btn" onclick="switchAuthTab('register')">Đăng ký tài khoản mới</button>
                             </p>
                             <div class="admin-quick-link">
                                 <span>Bạn là Quản trị viên?</span>
@@ -77,7 +81,7 @@
                 </div>
 
                 <!-- FORM ĐĂNG KÝ KHÁCH HÀNG -->
-                <div id="auth-panel-register" class="auth-panel" style="display: none;">
+                <div id="auth-panel-register" class="auth-panel" role="tabpanel" aria-labelledby="tab-btn-register" hidden style="display: none;">
                     <form action="/account" method="post" class="auth-form" onsubmit="return validateRegister(this)">
                         <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                         <input type="hidden" name="action" value="register">
@@ -91,9 +95,9 @@
                         <div class="form-group">
                             <label for="reg-password">Tạo Mật khẩu</label>
                             <div class="password-wrapper">
-                                <input type="password" id="reg-password" name="password" required minlength="6" maxlength="128" placeholder="Tối thiểu 6 ký tự">
-                                <button type="button" class="toggle-password" onclick="togglePass('reg-password', this)" aria-label="Xem mật khẩu" title="Xem/Ẩn mật khẩu">
-                                    <span class="eye-icon">👁️</span>
+                                <input type="password" id="reg-password" name="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
+                                <button type="button" class="toggle-password" onclick="togglePass('reg-password', this)" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
+                                    <span class="eye-icon" aria-hidden="true">👁️</span>
                                 </button>
                             </div>
                         </div>
@@ -101,9 +105,9 @@
                         <div class="form-group">
                             <label for="reg-password-confirm">Xác nhận lại Mật khẩu</label>
                             <div class="password-wrapper">
-                                <input type="password" id="reg-password-confirm" name="password_confirm" required minlength="6" maxlength="128" placeholder="Nhập lại mật khẩu vừa tạo">
-                                <button type="button" class="toggle-password" onclick="togglePass('reg-password-confirm', this)" aria-label="Xem mật khẩu" title="Xem/Ẩn mật khẩu">
-                                    <span class="eye-icon">👁️</span>
+                                <input type="password" id="reg-password-confirm" name="password_confirm" required minlength="6" maxlength="128" autocomplete="new-password" aria-describedby="reg-match-error" placeholder="Nhập lại mật khẩu vừa tạo">
+                                <button type="button" class="toggle-password" onclick="togglePass('reg-password-confirm', this)" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
+                                    <span class="eye-icon" aria-hidden="true">👁️</span>
                                 </button>
                             </div>
                             <small id="reg-match-error" class="form-error" style="display: none;">Mật khẩu xác nhận không khớp!</small>
@@ -118,8 +122,25 @@
                         </button>
 
                         <p class="auth-switch-text">
-                            Đã có tài khoản? <a href="javascript:void(0)" onclick="switchAuthTab('login')">Đăng nhập ngay</a>
+                            Đã có tài khoản? <button type="button" class="link-inline-btn" onclick="switchAuthTab('login')">Đăng nhập ngay</button>
                         </p>
+                    </form>
+                </div>
+
+                <!-- FORM TRA CỨU ĐƠN HÀNG KHÔNG CẦN ĐĂNG NHẬP -->
+                <div id="auth-panel-lookup" class="auth-panel" role="tabpanel" aria-labelledby="tab-btn-lookup" style="display: none;" hidden>
+                    <form id="guestOrderLookupForm" class="auth-form">
+                        <p id="lookupFormAlert" class="inline-alert" role="alert" hidden></p>
+                        <div class="form-group">
+                            <label for="lookup-order-code">Mã đơn hàng</label>
+                            <input type="text" id="lookup-order-code" required minlength="5" maxlength="40" autocomplete="off" placeholder="Ví dụ: SACHHAY... hoặc SH-...">
+                        </div>
+                        <div class="form-group">
+                            <label for="lookup-contact">Số điện thoại hoặc Email đặt đơn</label>
+                            <input type="text" id="lookup-contact" required minlength="6" maxlength="120" placeholder="Ví dụ: 09xxxxxxxx hoặc email@gmail.com">
+                        </div>
+                        <button type="submit" id="lookupSubmitBtn" class="auth-btn-primary">Kiểm Tra Trạng Thái Đơn</button>
+                        <div id="lookupOrderResult" class="lookup-result-box" hidden></div>
                     </form>
                 </div>
             </div>
@@ -127,70 +148,101 @@
     </div>
 
     <script>
-    function switchAuthTab(tab) {
-        var panels = {
-            'login': document.getElementById('auth-panel-login'),
-            'register': document.getElementById('auth-panel-register')
+    function toggleForgotHint(id) {
+        var el = document.getElementById(id);
+        if (el) el.hidden = !el.hidden;
+    }
+
+    (function () {
+        var lookupForm = document.getElementById('guestOrderLookupForm');
+        if (!lookupForm) return;
+        var statusMap = {
+            pending: ['Chờ xác nhận', 'badge-pending'],
+            confirmed: ['Đã xác nhận', 'badge-confirmed'],
+            processing: ['Đang chuẩn bị sách', 'badge-processing'],
+            shipping: ['Đang giao hàng', 'badge-shipping'],
+            completed: ['Hoàn thành', 'badge-completed'],
+            cancelled: ['Đã hủy', 'badge-cancelled']
         };
-        for (var k in panels) {
-            if (panels[k]) {
-                panels[k].style.display = (k === tab) ? 'block' : 'none';
-            }
-        }
-        var tabs = {
-            'login': document.getElementById('tab-btn-login'),
-            'register': document.getElementById('tab-btn-register')
-        };
-        for (var t in tabs) {
-            if (tabs[t]) {
-                if (t === tab) {
-                    tabs[t].classList.add('active');
-                    tabs[t].setAttribute('aria-selected', 'true');
-                } else {
-                    tabs[t].classList.remove('active');
-                    tabs[t].setAttribute('aria-selected', 'false');
+        lookupForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var alertEl = document.getElementById('lookupFormAlert');
+            var resultBox = document.getElementById('lookupOrderResult');
+            var btn = document.getElementById('lookupSubmitBtn');
+            var codeEl = document.getElementById('lookup-order-code');
+            var contactEl = document.getElementById('lookup-contact');
+            var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            var csrf = csrfMeta ? csrfMeta.getAttribute('content') || '' : '';
+
+            if (alertEl) alertEl.hidden = true;
+            if (resultBox) { resultBox.hidden = true; resultBox.textContent = ''; }
+            if (btn) btn.disabled = true;
+
+            try {
+                var res = await fetch('/api/orders/lookup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-SachHay-Request': '1' },
+                    body: JSON.stringify({
+                        orderCode: (codeEl?.value || '').trim(),
+                        contact: (contactEl?.value || '').trim(),
+                        csrf: csrf
+                    })
+                });
+                var data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Không tìm thấy đơn hàng phù hợp.');
+
+                if (resultBox) {
+                    var card = document.createElement('div');
+                    card.className = 'lookup-result-card';
+
+                    var top = document.createElement('div');
+                    top.className = 'lookup-head';
+                    var codeStrong = document.createElement('strong');
+                    codeStrong.textContent = 'Đơn #' + data.orderCode;
+                    var stInfo = statusMap[data.status] || [data.status, 'badge-pending'];
+                    var stBadge = document.createElement('span');
+                    stBadge.className = 'lookup-status-pill ' + stInfo[1];
+                    stBadge.textContent = stInfo[0];
+                    top.append(codeStrong, stBadge);
+
+                    var meta = document.createElement('p');
+                    meta.className = 'lookup-meta';
+                    meta.textContent = [data.customerLabel, data.deliveryArea, String(data.createdAt || '').slice(0, 10)].filter(Boolean).join(' · ');
+
+                    var list = document.createElement('ul');
+                    list.className = 'lookup-items-list';
+                    (Array.isArray(data.items) ? data.items : []).forEach(function (it) {
+                        var li = document.createElement('li');
+                        var nm = document.createElement('span');
+                        nm.textContent = (it.title || '') + ' × ' + (it.quantity || 1);
+                        var pr = document.createElement('strong');
+                        pr.textContent = Number(it.total || 0).toLocaleString('vi-VN') + ' ₫';
+                        li.append(nm, pr);
+                        list.appendChild(li);
+                    });
+
+                    var totRow = document.createElement('div');
+                    totRow.className = 'lookup-total-row';
+                    var totLbl = document.createElement('span');
+                    totLbl.textContent = 'Tổng thanh toán (' + (data.paymentMethod || '') + ')';
+                    var totVal = document.createElement('strong');
+                    totVal.textContent = Number(data.total || 0).toLocaleString('vi-VN') + ' ₫';
+                    totRow.append(totLbl, totVal);
+
+                    card.append(top, meta, list, totRow);
+                    resultBox.appendChild(card);
+                    resultBox.hidden = false;
                 }
+            } catch (err) {
+                if (alertEl) {
+                    alertEl.textContent = err.message || 'Tra cứu thất bại.';
+                    alertEl.hidden = false;
+                }
+            } finally {
+                if (btn) btn.disabled = false;
             }
-        }
-        if (panels[tab]) {
-            var input = panels[tab].querySelector('input:not([type="hidden"])');
-            if (input) setTimeout(function() { input.focus(); }, 60);
-        }
-        if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', '#' + tab);
-        }
-    }
-
-    function togglePass(inputId, btn) {
-        var input = document.getElementById(inputId);
-        if (!input) return;
-        var isPass = input.type === 'password';
-        input.type = isPass ? 'text' : 'password';
-        var eye = btn.querySelector('.eye-icon');
-        if (eye) eye.textContent = isPass ? '🙈' : '👁️';
-    }
-
-    function validateRegister(form) {
-        var p1 = form.querySelector('#reg-password');
-        var p2 = form.querySelector('#reg-password-confirm');
-        var err = document.getElementById('reg-match-error');
-        if (p1 && p2 && p1.value !== p2.value) {
-            if (err) err.style.display = 'block';
-            p2.focus();
-            return false;
-        }
-        if (err) err.style.display = 'none';
-        return true;
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        var hash = (window.location.hash || '').replace('#', '');
-        if (hash === 'register') {
-            switchAuthTab('register');
-        } else {
-            switchAuthTab('login');
-        }
-    });
+        });
+    })();
     </script>
 
 <?php else: ?>
@@ -234,14 +286,14 @@
 
         <!-- 2. THẺ 4 CHỈ SỐ THỐNG KÊ (STATS GRID) -->
         <div class="account-stats-grid">
-            <div class="stat-card" onclick="switchPortalTab('orders')" style="cursor: pointer;">
+            <button type="button" class="stat-card stat-card--btn" onclick="switchPortalTab('orders')">
                 <div class="stat-icon-box blue">📦</div>
                 <div class="stat-content">
                     <span class="stat-label">Đơn Hàng Của Tôi</span>
                     <strong class="stat-value"><?= count($orders) ?> đơn</strong>
                     <small class="stat-sub"><?= $completedCount ?> đơn hoàn tất</small>
                 </div>
-            </div>
+            </button>
             <div class="stat-card">
                 <div class="stat-icon-box green">💰</div>
                 <div class="stat-content">
@@ -250,22 +302,22 @@
                     <small class="stat-sub">Tích lũy từ đơn đã mua</small>
                 </div>
             </div>
-            <div class="stat-card" onclick="switchPortalTab('membership')" style="cursor: pointer;">
+            <button type="button" class="stat-card stat-card--btn" onclick="switchPortalTab('membership')">
                 <div class="stat-icon-box amber">🪙</div>
                 <div class="stat-content">
                     <span class="stat-label">Sách Xu Thưởng</span>
                     <strong class="stat-value"><?= number_format($points) ?> Xu</strong>
                     <small class="stat-sub">Quy đổi ~<?= $money($points * 100) ?></small>
                 </div>
-            </div>
-            <div class="stat-card" onclick="switchPortalTab('vouchers')" style="cursor: pointer;">
+            </button>
+            <button type="button" class="stat-card stat-card--btn" onclick="switchPortalTab('vouchers')">
                 <div class="stat-icon-box red">🎟️</div>
                 <div class="stat-content">
                     <span class="stat-label">Mã Giảm Giá</span>
                     <strong class="stat-value"><?= count($vouchers) ?> Voucher</strong>
                     <small class="stat-sub">Khả dụng áp dụng ngay</small>
                 </div>
-            </div>
+            </button>
         </div>
 
         <!-- 3. GIAO DIỆN TABS ĐIỀU HƯỚNG CHI TIẾT -->
@@ -273,8 +325,8 @@
             <!-- THANH ĐIỀU HƯỚNG BÊN TRÁI -->
             <aside class="account-sidebar-nav">
                 <div class="sidebar-title">Menu Tài Khoản</div>
-                <nav class="portal-nav-links">
-                    <button type="button" class="portal-nav-item active" id="pnav-orders" onclick="switchPortalTab('orders')">
+                <nav class="portal-nav-links" aria-label="Menu tài khoản">
+                    <button type="button" class="portal-nav-item active" id="pnav-orders" aria-current="page" onclick="switchPortalTab('orders')">
                         <span class="nav-icon">📦</span>
                         <span class="nav-label">Đơn Hàng Của Tôi</span>
                         <span class="nav-badge"><?= count($orders) ?></span>
@@ -304,7 +356,7 @@
             </aside>
 
             <!-- NỘI DUNG TỪNG TAB -->
-            <main class="account-main-content">
+            <div class="account-main-content">
                 <!-- TAB 1: ĐƠN HÀNG CỦA TÔI -->
                 <div id="ptab-orders" class="portal-tab-pane active">
                     <div class="tab-pane-header">
@@ -313,13 +365,13 @@
                     </div>
 
                     <!-- BỘ LỌC ĐƠN HÀNG -->
-                    <div class="order-filter-bar">
-                        <button type="button" class="filter-chip active" onclick="filterOrderList('all', this)">Tất cả (<?= count($orders) ?>)</button>
-                        <button type="button" class="filter-chip" onclick="filterOrderList('pending', this)">Chờ xử lý</button>
-                        <button type="button" class="filter-chip" onclick="filterOrderList('confirmed', this)">Đã xác nhận</button>
-                        <button type="button" class="filter-chip" onclick="filterOrderList('shipping', this)">Đang giao</button>
-                        <button type="button" class="filter-chip" onclick="filterOrderList('completed', this)">Hoàn thành</button>
-                        <button type="button" class="filter-chip" onclick="filterOrderList('cancelled', this)">Đã hủy</button>
+                    <div class="order-filter-bar" role="group" aria-label="Lọc theo trạng thái đơn hàng">
+                        <button type="button" class="filter-chip active" aria-pressed="true" onclick="filterOrderList('all', this)">Tất cả (<?= count($orders) ?>)</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('pending', this)">Chờ xử lý</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('confirmed', this)">Đã xác nhận</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('shipping', this)">Đang giao</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('completed', this)">Hoàn thành</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('cancelled', this)">Đã hủy</button>
                     </div>
 
                     <?php if (!$orders): ?>
@@ -391,6 +443,10 @@
                                 </article>
                             <?php endforeach; ?>
                         </div>
+                        <div id="orders-filter-empty" class="tab-empty-state" hidden>
+                            <p style="margin:0 0 .65rem;">Không có đơn hàng nào ở trạng thái này.</p>
+                            <button type="button" class="secondary" onclick="filterOrderList('all', document.querySelector('.order-filter-bar .filter-chip'))">Xem tất cả đơn hàng</button>
+                        </div>
                     <?php endif; ?>
                 </div>
 
@@ -404,17 +460,17 @@
                     </div>
 
                     <!-- BỘ LỌC VOUCHER -->
-                    <div class="voucher-filter-bar">
-                        <button type="button" class="vfilter-chip active" onclick="filterVoucherList('all', this)">
+                    <div class="voucher-filter-bar" role="group" aria-label="Lọc loại mã giảm giá">
+                        <button type="button" class="vfilter-chip active" aria-pressed="true" onclick="filterVoucherList('all', this)">
                             Tất cả (<?= count($vouchers) ?>)
                         </button>
-                        <button type="button" class="vfilter-chip vfilter-freeship" onclick="filterVoucherList('shipping', this)">
+                        <button type="button" class="vfilter-chip vfilter-freeship" aria-pressed="false" onclick="filterVoucherList('shipping', this)">
                             🚚 Miễn phí vận chuyển (<?= count(array_filter($vouchers, fn($x) => $x['kind'] === 'shipping' || stripos($x['code'], 'SHIP') !== false)) ?>)
                         </button>
-                        <button type="button" class="vfilter-chip" onclick="filterVoucherList('percentage', this)">
+                        <button type="button" class="vfilter-chip" aria-pressed="false" onclick="filterVoucherList('percentage', this)">
                             🏷️ Giảm phần trăm (<?= count(array_filter($vouchers, fn($x) => $x['kind'] === 'percentage' && stripos($x['code'], 'SHIP') === false)) ?>)
                         </button>
-                        <button type="button" class="vfilter-chip" onclick="filterVoucherList('fixed', this)">
+                        <button type="button" class="vfilter-chip" aria-pressed="false" onclick="filterVoucherList('fixed', this)">
                             💰 Giảm tiền mặt (<?= count(array_filter($vouchers, fn($x) => $x['kind'] === 'fixed' && stripos($x['code'], 'SHIP') === false)) ?>)
                         </button>
                     </div>
@@ -442,6 +498,10 @@
                                 </div>
                             </div>
                         <?php endforeach; ?>
+                    </div>
+                    <div id="vouchers-filter-empty" class="tab-empty-state" hidden>
+                        <p style="margin:0 0 .65rem;">Không có mã giảm giá nào trong nhóm này.</p>
+                        <button type="button" class="secondary" onclick="filterVoucherList('all', document.querySelector('.voucher-filter-bar .vfilter-chip'))">Xem tất cả voucher</button>
                     </div>
                 </div>
 
@@ -551,9 +611,9 @@
                             <div class="form-group">
                                 <label for="cp-old">Mật khẩu hiện tại</label>
                                 <div class="password-wrapper">
-                                    <input type="password" id="cp-old" name="old_password" required placeholder="Nhập mật khẩu hiện tại">
-                                    <button type="button" class="toggle-password" onclick="togglePass('cp-old', this)">
-                                        <span class="eye-icon">👁️</span>
+                                    <input type="password" id="cp-old" name="old_password" required autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại">
+                                    <button type="button" class="toggle-password" onclick="togglePass('cp-old', this)" aria-label="Xem mật khẩu" aria-pressed="false">
+                                        <span class="eye-icon" aria-hidden="true">👁️</span>
                                     </button>
                                 </div>
                             </div>
@@ -561,9 +621,9 @@
                             <div class="form-group">
                                 <label for="cp-new">Mật khẩu mới</label>
                                 <div class="password-wrapper">
-                                    <input type="password" id="cp-new" name="new_password" required minlength="6" placeholder="Tối thiểu 6 ký tự">
-                                    <button type="button" class="toggle-password" onclick="togglePass('cp-new', this)">
-                                        <span class="eye-icon">👁️</span>
+                                    <input type="password" id="cp-new" name="new_password" required minlength="6" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
+                                    <button type="button" class="toggle-password" onclick="togglePass('cp-new', this)" aria-label="Xem mật khẩu" aria-pressed="false">
+                                        <span class="eye-icon" aria-hidden="true">👁️</span>
                                     </button>
                                 </div>
                             </div>
@@ -571,9 +631,9 @@
                             <div class="form-group">
                                 <label for="cp-confirm">Xác nhận mật khẩu mới</label>
                                 <div class="password-wrapper">
-                                    <input type="password" id="cp-confirm" name="confirm_password" required minlength="6" placeholder="Nhập lại mật khẩu mới">
-                                    <button type="button" class="toggle-password" onclick="togglePass('cp-confirm', this)">
-                                        <span class="eye-icon">👁️</span>
+                                    <input type="password" id="cp-confirm" name="confirm_password" required minlength="6" autocomplete="new-password" aria-describedby="cp-match-error" placeholder="Nhập lại mật khẩu mới">
+                                    <button type="button" class="toggle-password" onclick="togglePass('cp-confirm', this)" aria-label="Xem mật khẩu" aria-pressed="false">
+                                        <span class="eye-icon" aria-hidden="true">👁️</span>
                                     </button>
                                 </div>
                                 <small id="cp-match-error" class="form-error" style="display: none;">Mật khẩu xác nhận không khớp!</small>
@@ -591,16 +651,17 @@
                         <span class="muted">Tích điểm nâng hạng và nhận quyền lợi VIP</span>
                     </div>
 
+                    <?php $goldPct = min(100, (int) round(($points / 500) * 100)); $goldNeed = max(0, 500 - $points); ?>
                     <div class="membership-level-card">
                         <div class="level-badge-header">
                             <span class="level-crown">👑</span>
                             <div>
-                                <h3>Hạng Hiện Tại: HỘI VIÊN BẠC</h3>
-                                <p>Tích lũy thêm 350 Sách Xu để nâng lên <b>Hội Viên Vàng (VIP)</b></p>
+                                <h3>Hạng Hiện Tại: <?= $goldNeed === 0 ? 'HỘI VIÊN VÀNG (VIP)' : 'HỘI VIÊN BẠC' ?></h3>
+                                <p><?= $goldNeed > 0 ? ('Tích lũy thêm ' . number_format($goldNeed) . ' Sách Xu để nâng lên <b>Hội Viên Vàng (VIP)</b>') : 'Bạn đã mở khóa đầy đủ quyền lợi <b>Hội Viên Vàng (VIP)</b>!' ?></p>
                             </div>
                         </div>
                         <div class="level-progress-bar">
-                            <div class="level-progress-fill" style="width: 30%;"></div>
+                            <div class="level-progress-fill" style="width: <?= $goldPct ?>%;"></div>
                         </div>
                         <div class="level-progress-labels">
                             <span>0 Xu (Mới)</span>
@@ -632,7 +693,7 @@
                         </div>
                     </div>
                 </div>
-            </main>
+            </div>
         </div>
     </div>
 
@@ -642,46 +703,66 @@
         const navItems = document.querySelectorAll('.portal-nav-item');
         const tabPanes = document.querySelectorAll('.portal-tab-pane');
 
-        navItems.forEach(item => item.classList.remove('active'));
+        navItems.forEach(item => {
+            item.classList.remove('active');
+            item.removeAttribute('aria-current');
+        });
         tabPanes.forEach(pane => pane.style.display = 'none');
 
         const activeNav = document.getElementById('pnav-' + tabName);
         const activePane = document.getElementById('ptab-' + tabName);
 
-        if (activeNav) activeNav.classList.add('active');
+        if (activeNav) {
+            activeNav.classList.add('active');
+            activeNav.setAttribute('aria-current', 'page');
+        }
         if (activePane) activePane.style.display = 'block';
 
         history.replaceState(null, '', '#' + tabName);
     }
 
     function filterOrderList(status, btn) {
-        const chips = document.querySelectorAll('.filter-chip');
-        chips.forEach(c => c.classList.remove('active'));
-        btn.classList.add('active');
+        const chips = document.querySelectorAll('.order-filter-bar .filter-chip');
+        chips.forEach(c => {
+            const isMatch = c === btn;
+            c.classList.toggle('active', isMatch);
+            c.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
 
         const orderCards = document.querySelectorAll('.order-ticket-card');
+        let visible = 0;
         orderCards.forEach(card => {
             if (status === 'all' || card.getAttribute('data-order-status') === status) {
                 card.style.display = 'block';
+                visible++;
             } else {
                 card.style.display = 'none';
             }
         });
+        const emptyBox = document.getElementById('orders-filter-empty');
+        if (emptyBox) emptyBox.hidden = visible > 0;
     }
 
     function filterVoucherList(kind, btn) {
-        const chips = document.querySelectorAll('.vfilter-chip');
-        chips.forEach(c => c.classList.remove('active'));
-        btn.classList.add('active');
+        const chips = document.querySelectorAll('.voucher-filter-bar .vfilter-chip');
+        chips.forEach(c => {
+            const isMatch = c === btn;
+            c.classList.toggle('active', isMatch);
+            c.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
 
         const cards = document.querySelectorAll('.voucher-ticket-card');
+        let visible = 0;
         cards.forEach(card => {
             if (kind === 'all' || card.getAttribute('data-kind') === kind) {
                 card.style.display = 'flex';
+                visible++;
             } else {
                 card.style.display = 'none';
             }
         });
+        const emptyBox = document.getElementById('vouchers-filter-empty');
+        if (emptyBox) emptyBox.hidden = visible > 0;
     }
 
     const userCartCount = <?= array_sum($_SESSION['cart'] ?? []) ?>;

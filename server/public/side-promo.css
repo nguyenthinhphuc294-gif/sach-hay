@@ -143,6 +143,13 @@
     transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
+.side-promo-close::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 999px;
+}
+
 .side-promo-close:hover {
     opacity: 1;
     background: #ffffff;

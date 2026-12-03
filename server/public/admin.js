@@ -19,17 +19,54 @@
     const formatMoneyVi = (n) => formatNumberVi(n) + ' ₫';
 
     /* ----------------------------------------------------------------------
-       1. MOBILE SIDEBAR DRAWER
+       1. MOBILE SIDEBAR DRAWER & MODAL FOCUS HELPERS
        ---------------------------------------------------------------------- */
+    let lastModalTrigger = null;
+
+    function getFocusableInModal(modalEl) {
+        return Array.from(modalEl.querySelectorAll('a[href], button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'))
+            .filter((node) => node.offsetParent !== null);
+    }
+
+    function openAdminModal(modalEl) {
+        if (!modalEl) return;
+        lastModalTrigger = document.activeElement;
+        modalEl.classList.add('active');
+        modalEl.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        const focusables = getFocusableInModal(modalEl);
+        const firstInput = focusables.find((el) => el.matches('input, select, textarea')) || focusables[0];
+        if (firstInput) {
+            setTimeout(() => firstInput.focus(), 30);
+        }
+    }
+
+    function closeAdminModal(modalEl) {
+        if (!modalEl || !modalEl.classList.contains('active')) return;
+        modalEl.classList.remove('active');
+        modalEl.setAttribute('aria-hidden', 'true');
+        if (!document.querySelector('.admin-modal-overlay.active')) {
+            document.body.style.overflow = '';
+        }
+        if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+            lastModalTrigger.focus({ preventScroll: true });
+        }
+        lastModalTrigger = null;
+    }
+
     function setSidebarOpen(open) {
         const sidebar = document.getElementById('adminSidebar');
         const backdrop = document.getElementById('adminSidebarBackdrop');
         const toggleBtn = document.getElementById('adminMenuToggle');
         if (!sidebar) return;
 
+        const wasOpen = sidebar.classList.contains('is-open');
         sidebar.classList.toggle('is-open', open);
         if (backdrop) backdrop.classList.toggle('is-open', open);
         if (toggleBtn) toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open && wasOpen && toggleBtn && window.innerWidth <= 1024) {
+            toggleBtn.focus({ preventScroll: true });
+        }
     }
 
     window.toggleAdminSidebar = function (forceState) {
@@ -400,7 +437,14 @@
                 if (tooltip) {
                     const pctX = (c.x / W) * 100;
                     tooltip.style.left = `${Math.min(88, Math.max(12, pctX))}%`;
-                    tooltip.innerHTML = `<strong>Ngày ${c.pt.label}</strong><br>Doanh thu: ${formatMoneyVi(c.pt.revenue)} · ${c.pt.orders} đơn`;
+                    tooltip.textContent = '';
+                    const strongEl = document.createElement('strong');
+                    strongEl.textContent = 'Ngày ' + c.pt.label;
+                    tooltip.append(
+                        strongEl,
+                        document.createElement('br'),
+                        document.createTextNode('Doanh thu: ' + formatMoneyVi(c.pt.revenue) + ' · ' + c.pt.orders + ' đơn')
+                    );
                     tooltip.hidden = false;
                 }
             });
@@ -420,11 +464,25 @@
     window.filterRevenueTable = function () {
         const inp = document.getElementById('searchRevenueOrder');
         const q = (inp ? inp.value : '').trim().toLowerCase();
+        let matched = 0;
         document.querySelectorAll('.revenue-row-item').forEach((r) => {
             const code = r.dataset.code || '';
             const customer = r.dataset.customer || '';
-            r.style.display = (!q || code.includes(q) || customer.includes(q)) ? '' : 'none';
+            const ok = !q || code.includes(q) || customer.includes(q);
+            r.style.display = ok ? '' : 'none';
+            if (ok) matched++;
         });
+        const emptyEl = document.getElementById('emptyRevenueNotice');
+        if (emptyEl) emptyEl.style.display = matched === 0 ? 'flex' : 'none';
+    };
+
+    window.resetRevenueFilter = function () {
+        const inp = document.getElementById('searchRevenueOrder');
+        if (inp) {
+            inp.value = '';
+            inp.focus();
+        }
+        window.filterRevenueTable();
     };
 
     window.exportRevenueToCsv = function () {
@@ -487,13 +545,34 @@
         const countEl = document.getElementById('countFilteredBooks');
         if (countEl) countEl.textContent = String(matched);
         const emptyEl = document.getElementById('emptySearchNotice');
-        if (emptyEl) emptyEl.style.display = matched === 0 ? 'block' : 'none';
+        if (emptyEl) emptyEl.style.display = matched === 0 ? 'flex' : 'none';
+    };
+
+    window.resetBookFilters = function () {
+        const q = document.getElementById('liveSearchBook');
+        const cat = document.getElementById('liveCategoryFilter');
+        const stock = document.getElementById('liveStockFilter');
+        if (q) q.value = '';
+        if (cat) cat.value = '';
+        if (stock) stock.value = '';
+        window.handleBookFiltering();
     };
 
     window.filterOrdersByStatus = function (st) {
+        let matched = 0;
         document.querySelectorAll('.order-item-card').forEach((it) => {
-            it.style.display = (st === 'all' || it.dataset.orderState === st) ? '' : 'none';
+            const ok = st === 'all' || it.dataset.orderState === st;
+            it.style.display = ok ? '' : 'none';
+            if (ok) matched++;
         });
+        const emptyEl = document.getElementById('emptyOrdersFilterNotice');
+        if (emptyEl) emptyEl.style.display = matched === 0 ? 'flex' : 'none';
+    };
+
+    window.resetOrderStatusFilter = function () {
+        const sel = document.getElementById('orderStatusSelect');
+        if (sel) sel.value = 'all';
+        window.filterOrdersByStatus('all');
     };
 
     window.openBookModalDialog = function () {
@@ -506,7 +585,7 @@
         document.getElementById('hintCoverEdit').style.display = 'none';
         document.getElementById('fileCoverInput').required = true;
         document.getElementById('imgPreviewCover').src = PLACEHOLDER_COVER;
-        document.getElementById('bookModalDialog').classList.add('active');
+        openAdminModal(document.getElementById('bookModalDialog'));
     };
 
     window.editBookModalDialog = function (b) {
@@ -531,11 +610,11 @@
         document.getElementById('fileCoverInput').required = false;
         document.getElementById('imgPreviewCover').src = b.coverImage || PLACEHOLDER_COVER;
 
-        document.getElementById('bookModalDialog').classList.add('active');
+        openAdminModal(document.getElementById('bookModalDialog'));
     };
 
     window.closeBookModalDialog = function () {
-        document.getElementById('bookModalDialog')?.classList.remove('active');
+        closeAdminModal(document.getElementById('bookModalDialog'));
     };
 
     window.checkModalBackdrop = function (e) {
@@ -613,7 +692,9 @@
     window.setVoucherKindFilter = function (kind) {
         currentVoucherKind = kind;
         document.querySelectorAll('.voucher-filter-pill').forEach((b) => {
-            b.classList.toggle('active', b.dataset.vkind === kind);
+            const active = b.dataset.vkind === kind;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
         window.filterVouchersTable();
     };
@@ -647,7 +728,15 @@
         const countEl = document.getElementById('countFilteredVouchers');
         if (countEl) countEl.textContent = String(matched);
         const emptyEl = document.getElementById('emptyVouchersNotice');
-        if (emptyEl) emptyEl.style.display = matched === 0 ? 'block' : 'none';
+        if (emptyEl) emptyEl.style.display = matched === 0 ? 'flex' : 'none';
+    };
+
+    window.resetVoucherFilters = function () {
+        const q = document.getElementById('liveSearchVoucher');
+        const minSel = document.getElementById('voucherMinSpendFilter');
+        if (q) q.value = '';
+        if (minSel) minSel.value = 'all';
+        window.setVoucherKindFilter('all');
     };
 
     window.handleVoucherKindChange = function () {
@@ -687,7 +776,7 @@
         document.getElementById('inputVoucherValidUntil').value = nextYear.toISOString().slice(0, 10);
 
         window.handleVoucherKindChange();
-        document.getElementById('voucherModalDialog').classList.add('active');
+        openAdminModal(document.getElementById('voucherModalDialog'));
     };
 
     window.openEditVoucherModal = function (v) {
@@ -713,11 +802,11 @@
         }
 
         window.handleVoucherKindChange();
-        document.getElementById('voucherModalDialog').classList.add('active');
+        openAdminModal(document.getElementById('voucherModalDialog'));
     };
 
     window.closeVoucherModalDialog = function () {
-        document.getElementById('voucherModalDialog')?.classList.remove('active');
+        closeAdminModal(document.getElementById('voucherModalDialog'));
     };
 
     window.checkVoucherModalBackdrop = function (e) {
@@ -734,13 +823,29 @@
     };
 
     /* ----------------------------------------------------------------------
-       6. INITIALIZE ON DOM READY & KEYBOARD ESCAPE
+       6. INITIALIZE ON DOM READY, KEYBOARD ESCAPE & MODAL FOCUS TRAP
        ---------------------------------------------------------------------- */
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             setSidebarOpen(false);
             window.closeBookModalDialog();
             window.closeVoucherModalDialog();
+            return;
+        }
+        if (e.key === 'Tab') {
+            const activeModal = document.querySelector('.admin-modal-overlay.active');
+            if (!activeModal) return;
+            const focusables = getFocusableInModal(activeModal);
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
         }
     });
 

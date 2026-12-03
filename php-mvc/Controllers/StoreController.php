@@ -139,4 +139,102 @@ final class StoreController
         (new Orders($this->db))->transfer($event, $date);
         Http::json(['success'=>true]);
     }
+
+    private function verifyCsrfFromApi(array $data): void
+    {
+        $sent = (string) ($_SERVER['HTTP_X_SACHHAY_CSRF'] ?? ($data['csrf'] ?? ''));
+        $sessionCsrf = (string) ($_SESSION['csrf'] ?? '');
+        if ($sent === '' || $sessionCsrf === '' || !hash_equals($sessionCsrf, $sent)) {
+            throw new ApiError(403, 'INVALID_CSRF', 'Phiên làm việc đã thay đổi. Vui lòng tải lại trang.');
+        }
+    }
+
+    public function wishlist(string $method, string $action): never
+    {
+        Accounts::checkoutSession();
+        if (($_SESSION['expires'] ?? 0) <= time()) {
+            unset($_SESSION['customer_id'], $_SESSION['customer_email'], $_SESSION['expires']);
+        }
+        $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+        $customerId = $_SESSION['customer_id'] ?? null;
+        $catalog = new Catalog($this->db);
+
+        if ($method === 'GET' && $action === '') {
+            $ids = $customerId !== null ? $catalog->getWishlistIds($customerId) : [];
+            Http::json(['authenticated' => $customerId !== null, 'ids' => $ids, 'items' => $catalog->byIds($ids)]);
+        }
+
+        if ($method === 'POST') {
+            $data = Http::input(16384);
+            $this->verifyCsrfFromApi($data);
+            if ($action === '/hydrate') {
+                $ids = is_array($data['ids'] ?? null) ? $data['ids'] : [];
+                if ($customerId !== null && !empty($data['sync'])) {
+                    $ids = $catalog->syncWishlist($customerId, $ids);
+                }
+                Http::json(['authenticated' => $customerId !== null, 'ids' => $ids, 'items' => $catalog->byIds($ids)]);
+            }
+            if ($action === '/toggle') {
+                if ($customerId === null) {
+                    Http::json(['authenticated' => false, 'saved' => null]);
+                }
+                (new Accounts($this->db))->limit('wishlist', 60, 40);
+                $bookId = Http::text($data['bookId'] ?? null, 80);
+                if (!preg_match('/^[a-zA-Z0-9_-]{1,80}$/D', $bookId)) {
+                    Http::invalid();
+                }
+                $saved = $catalog->toggleWishlist($customerId, $bookId);
+                $ids = $catalog->getWishlistIds($customerId);
+                Http::json(['authenticated' => true, 'saved' => $saved, 'ids' => $ids, 'count' => count($ids)]);
+            }
+        }
+        throw new ApiError(404, 'NOT_FOUND', 'API không tồn tại.');
+    }
+
+    public function bookReviews(string $method, string $bookId): never
+    {
+        $catalog = new Catalog($this->db);
+        if ($method === 'GET') {
+            if (!$catalog->book($bookId)) {
+                throw new ApiError(404, 'PRODUCT_NOT_FOUND', 'Không tìm thấy sản phẩm.');
+            }
+            Http::json($catalog->bookReviews($bookId));
+        }
+        if ($method === 'POST') {
+            Accounts::checkoutSession();
+            if (($_SESSION['expires'] ?? 0) <= time()) {
+                unset($_SESSION['customer_id'], $_SESSION['customer_email'], $_SESSION['expires']);
+            }
+            $data = Http::input(8192);
+            $this->verifyCsrfFromApi($data);
+            (new Accounts($this->db))->limit('book-review', 300, 6);
+            $customerId = $_SESSION['customer_id'] ?? null;
+            $rating = filter_var($data['rating'] ?? null, FILTER_VALIDATE_INT);
+            if ($rating === false) {
+                Http::invalid('Vui lòng chọn số sao đánh giá.');
+            }
+            $res = $catalog->addReview(
+                $bookId,
+                $customerId,
+                (string) ($data['name'] ?? ''),
+                $rating,
+                (string) ($data['comment'] ?? '')
+            );
+            Http::json($res, 201);
+        }
+        throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Phương thức không được hỗ trợ.');
+    }
+
+    public function orderLookup(): never
+    {
+        Accounts::checkoutSession();
+        $data = Http::input(4096);
+        $this->verifyCsrfFromApi($data);
+        (new Accounts($this->db))->limit('order-lookup', 300, 15);
+        $result = (new Orders($this->db))->lookupPublic(
+            (string) ($data['orderCode'] ?? ''),
+            (string) ($data['contact'] ?? '')
+        );
+        Http::json($result);
+    }
 }
