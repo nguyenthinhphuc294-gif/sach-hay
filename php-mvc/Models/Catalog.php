@@ -42,6 +42,8 @@ final class Catalog
         return $rows;
     }
 
+    public const TOY_CATEGORY = 'Mô Hình - Đồ Chơi';
+
     public static function categorySlugMap(): array
     {
         return [
@@ -53,7 +55,7 @@ final class Catalog
             'sach-thieu-nhi' => 'Sách Thiếu Nhi',
             'sach-ngoai-van' => 'Sách Ngoại Văn',
             'van-phong-pham' => 'Văn Phòng Phẩm',
-            'mo-hinh-do-choi' => 'Mô Hình - Đồ Chơi',
+            'mo-hinh-do-choi' => self::TOY_CATEGORY,
         ];
     }
 
@@ -61,6 +63,15 @@ final class Catalog
     {
         $flipped = array_flip(self::categorySlugMap());
         return $flipped[$categoryName] ?? null;
+    }
+
+    public static function categoryUrl(string $categoryName): string
+    {
+        if ($categoryName === self::TOY_CATEGORY) {
+            return '/mo-hinh';
+        }
+        $slug = self::categoryToSlug($categoryName);
+        return $slug !== null ? ('/danh-muc/' . $slug) : ('/books?' . http_build_query(['category' => $categoryName]));
     }
 
     public static function collectionPresets(): array
@@ -102,6 +113,10 @@ final class Catalog
         if ($category !== '') {
             $filters[] = "json_extract(catalog,'$.categoryName')=?";
             $args[] = $category;
+        }
+        if (!empty($extra['excludeCategory'])) {
+            $filters[] = "coalesce(json_extract(catalog,'$.categoryName'), '')!=?";
+            $args[] = (string) $extra['excludeCategory'];
         }
         if ($sort === 'sale' || !empty($extra['discount'])) {
             $filters[] = "json_extract(catalog,'$.originalPrice')>price";
@@ -166,17 +181,29 @@ final class Catalog
         return compact('books', 'pages', 'page', 'total', 'perPage', 'from', 'to');
     }
 
-    public function categories(): array
+    public function categories(bool $excludeToys = false): array
     {
+        $extraWhere = $excludeToys ? " AND coalesce(json_extract(catalog,'$.categoryName'), '')!=?" : '';
+        $args = $excludeToys ? [self::TOY_CATEGORY] : [];
         return $this->db->run("SELECT DISTINCT json_extract(catalog,'$.categoryName') AS name FROM books
-            WHERE active=1 AND catalog IS NOT NULL ORDER BY name")->fetchAll(PDO::FETCH_COLUMN);
+            WHERE active=1 AND catalog IS NOT NULL$extraWhere ORDER BY name", $args)->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    public function categoryCounts(): array
+    public function categoryCounts(bool $excludeToys = false): array
     {
+        $extraWhere = $excludeToys ? " AND coalesce(json_extract(catalog,'$.categoryName'), '')!=?" : '';
+        $args = $excludeToys ? [self::TOY_CATEGORY] : [];
         return $this->db->run("SELECT json_extract(catalog,'$.categoryName') AS name, COUNT(*) AS count
-            FROM books WHERE active=1 AND catalog IS NOT NULL
-            GROUP BY name ORDER BY name")->fetchAll();
+            FROM books WHERE active=1 AND catalog IS NOT NULL$extraWhere
+            GROUP BY name ORDER BY name", $args)->fetchAll();
+    }
+
+    public function toyCount(): int
+    {
+        return (int) $this->db->one(
+            "SELECT COUNT(*) AS c FROM books WHERE active=1 AND catalog IS NOT NULL AND json_extract(catalog,'$.categoryName')=?",
+            [self::TOY_CATEGORY]
+        )['c'];
     }
 
     public function catalogSummary(string $category = '', string $query = '', array $extra = []): array
@@ -189,12 +216,17 @@ final class Catalog
             SUM(CASE WHEN json_extract(catalog,'$.originalPrice')>price THEN 1 ELSE 0 END) AS saleCount,
             SUM(CASE WHEN stock>0 THEN 1 ELSE 0 END) AS inStockCount
             FROM books WHERE $where", $args);
-        $totalAll = (int) $this->db->one("SELECT COUNT(*) AS c FROM books WHERE active=1 AND catalog IS NOT NULL")['c'];
+        $totalAll = (int) $this->db->one(
+            "SELECT COUNT(*) AS c FROM books WHERE active=1 AND catalog IS NOT NULL AND coalesce(json_extract(catalog,'$.categoryName'), '')!=?",
+            [self::TOY_CATEGORY]
+        )['c'];
+        $toyCount = $this->toyCount();
         $publishers = $this->db->run("SELECT json_extract(catalog,'$.publisher') AS name, COUNT(*) AS count
             FROM books WHERE $where AND coalesce(json_extract(catalog,'$.publisher'), '') != ''
             GROUP BY name ORDER BY count DESC, name ASC LIMIT 8", $args)->fetchAll();
         return [
             'totalAll' => $totalAll,
+            'toyCount' => $toyCount,
             'totalScope' => (int) ($stats['totalScope'] ?? 0),
             'saleCount' => (int) ($stats['saleCount'] ?? 0),
             'inStockCount' => (int) ($stats['inStockCount'] ?? 0),

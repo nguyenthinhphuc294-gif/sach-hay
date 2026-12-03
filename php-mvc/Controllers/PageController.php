@@ -56,14 +56,27 @@ final class PageController
         $slugMap = Catalog::categorySlugMap();
         $slugCategory = null;
         if (preg_match('~^/danh-muc/([a-z0-9-]+)$~D', $path, $slugMatch)) {
+            if ($slugMatch[1] === 'mo-hinh' || $slugMatch[1] === 'mo-hinh-do-choi') {
+                $qs = $_GET;
+                unset($qs['category']);
+                header('Location: /mo-hinh' . ($qs ? '?' . http_build_query($qs) : ''), true, 302);
+                return;
+            }
             if (!isset($slugMap[$slugMatch[1]])) {
                 $this->notFound();
             }
             $slugCategory = $slugMap[$slugMatch[1]];
         }
-        if ($path === '/' || $path === '/books' || $slugCategory !== null) {
+        $isModelSection = ($path === '/mo-hinh');
+        if ($path === '/books' && $this->query('category', 160) === Catalog::TOY_CATEGORY) {
+            $qs = $_GET;
+            unset($qs['category']);
+            header('Location: /mo-hinh' . ($qs ? '?' . http_build_query($qs) : ''), true, 302);
+            return;
+        }
+        if ($path === '/' || $path === '/books' || $isModelSection || $slugCategory !== null) {
             $query = $this->query('q', 120);
-            $category = $slugCategory ?? $this->query('category', 160);
+            $category = $isModelSection ? Catalog::TOY_CATEGORY : ($slugCategory ?? $this->query('category', 160));
             $sort = $this->query('sort', 20);
             $home = $path === '/';
             $priceRange = $this->query('price', 20);
@@ -89,6 +102,7 @@ final class PageController
             $collection = isset(Catalog::collectionPresets()[$collectionRaw]) ? $collectionRaw : '';
             $perPageRaw = (int) $this->query('per_page', 4);
             $perPage = !$home ? (in_array($perPageRaw, [12, 16, 24, 36], true) ? $perPageRaw : 16) : 12;
+            $excludeToysFromBooks = (!$home && !$isModelSection && $category === '' && $query === '');
 
             $extra = $home ? [] : [
                 'minPrice' => $minPrice,
@@ -100,23 +114,29 @@ final class PageController
                 'subtag' => $subtag,
                 'collection' => $collection,
                 'perPage' => $perPage,
+                'excludeCategory' => $excludeToysFromBooks ? Catalog::TOY_CATEGORY : '',
             ];
             $result = $this->catalog->browse($query, $category, $sort, $this->page(), $extra);
-            $categories = $this->catalog->categories();
-            $categoryCounts = $home ? [] : $this->catalog->categoryCounts();
+            $categories = $this->catalog->categories(true);
+            $categoryCounts = $home ? [] : $this->catalog->categoryCounts(true);
             $catalogSummary = $home ? [] : $this->catalog->catalogSummary($category, $query, $extra);
             $homeShelves = [];
             $ranking = [];
             $ratingIds = array_column($result['books'], 'id');
             if ($home) {
-                $ranking = array_slice($this->catalog->browse('', '', 'popular')['books'], 0, 6);
+                $ranking = array_slice($this->catalog->browse('', '', 'popular', 1, ['excludeCategory' => Catalog::TOY_CATEGORY])['books'], 0, 6);
                 $homeShelves[] = ['title'=>'Flash Sale','style'=>'sale','params'=>['sort'=>'sale'],
-                    'books'=>array_slice($this->catalog->browse('', '', 'sale')['books'], 0, 5)];
+                    'books'=>array_slice($this->catalog->browse('', '', 'sale', 1, ['excludeCategory' => Catalog::TOY_CATEGORY])['books'], 0, 5)];
                 $homeShelves[] = ['title'=>'Xu hướng mua sắm','style'=>'trending','params'=>['sort'=>'popular'],
                     'books'=>array_slice($ranking, 0, 5)];
                 foreach ($categories as $label) {
                     $homeShelves[] = ['title'=>$label,'style'=>'category','params'=>['category'=>$label],
                         'books'=>array_slice($this->catalog->browse('', $label)['books'], 0, 5)];
+                }
+                $modelShelfBooks = array_slice($this->catalog->browse('', Catalog::TOY_CATEGORY)['books'], 0, 5);
+                if ($modelShelfBooks) {
+                    $homeShelves[] = ['title'=>'Khu Vực MÔ HÌNH','style'=>'category','params'=>['category'=>Catalog::TOY_CATEGORY],
+                        'books'=>$modelShelfBooks];
                 }
                 foreach ($homeShelves as $sh) {
                     $ratingIds = array_merge($ratingIds, array_column($sh['books'], 'id'));
@@ -125,17 +145,20 @@ final class PageController
             }
             $ratingMap = $this->catalog->ratingMap($ratingIds);
             $collectionLabels = Catalog::collectionPresets();
+            $sectionSuffix = $isModelSection ? 'MÔ HÌNH' : 'Tất cả sách';
             $pageTitle = $home
                 ? 'Nhà sách trực tuyến'
                 : ($query !== ''
-                    ? ('Tìm kiếm "' . $query . '" | Tất cả sách')
+                    ? ('Tìm kiếm "' . $query . '" | ' . $sectionSuffix)
                     : ($authorFilter !== ''
-                        ? ('Tác giả ' . $authorFilter . ' | Tất cả sách')
+                        ? ('Tác giả ' . $authorFilter . ' | ' . $sectionSuffix)
                         : ($collection !== ''
-                            ? (trim(preg_replace('/^[^\p{L}\p{N}]+/u', '', $collectionLabels[$collection])) . ' | Tất cả sách')
-                            : ($sort === 'sale' ? 'Flash Sale Giờ Vàng' : ($category ? $category . ' | Tất cả sách' : 'Tất cả sách')))));
+                            ? (trim(preg_replace('/^[^\p{L}\p{N}]+/u', '', $collectionLabels[$collection])) . ' | ' . $sectionSuffix)
+                            : ($sort === 'sale'
+                                ? ($isModelSection ? 'Flash Sale MÔ HÌNH' : 'Flash Sale Giờ Vàng')
+                                : ($isModelSection ? 'MÔ HÌNH' : ($category ? $category . ' | Tất cả sách' : 'Tất cả sách'))))));
             $this->render('books', $pageTitle,
-                $result + compact('home','category','sort','categories','homeShelves','ranking','categoryCounts','catalogSummary','priceRange','minPrice','maxPrice','discountOnly','inStockOnly','publisher','authorFilter','subtag','collection','perPage','ratingMap') + ['q'=>$query]);
+                $result + compact('home','isModelSection','category','sort','categories','homeShelves','ranking','categoryCounts','catalogSummary','priceRange','minPrice','maxPrice','discountOnly','inStockOnly','publisher','authorFilter','subtag','collection','perPage','ratingMap') + ['q'=>$query]);
             return;
         }
         if (preg_match('~^/books/([a-zA-Z0-9_-]{1,80})$~D', $path, $match)) {
@@ -592,6 +615,7 @@ final class PageController
                 ],
             ];
         } elseif ($view === 'books') {
+            $isModelSection = !empty($data['isModelSection']);
             $q = trim((string) ($data['q'] ?? ''));
             $cat = trim((string) ($data['category'] ?? ''));
             $sort = trim((string) ($data['sort'] ?? ''));
@@ -600,20 +624,26 @@ final class PageController
                 $robotsMeta = 'noindex, follow';
                 $description = "Kết quả tìm kiếm \"$q\" tại Nhà sách Sách Hay: {$total} sản phẩm phù hợp.";
             } elseif ($sort === 'sale') {
-                $description = "Flash Sale Giờ Vàng tại Sách Hay — {$total} tựa sách và sản phẩm ưu đãi chính hãng, giao nhanh toàn quốc.";
+                $description = $isModelSection
+                    ? "Flash Sale Khu vực MÔ HÌNH tại Sách Hay — {$total} mô hình Gundam, Figure & đồ chơi lắp ráp ưu đãi chính hãng."
+                    : "Flash Sale Giờ Vàng tại Sách Hay — {$total} tựa sách và văn phòng phẩm ưu đãi chính hãng, giao nhanh toàn quốc.";
+            } elseif ($isModelSection) {
+                $description = "Khu vực MÔ HÌNH chính hãng tại Sách Hay với {$total} mẫu Gundam Bandai, Anime Figure, Nendoroid, Keeppley & xe mô hình sưu tầm.";
             } elseif ($cat !== '') {
-                $itemKind = ($cat === 'Mô Hình - Đồ Chơi' || $cat === 'Văn Phòng Phẩm') ? 'sản phẩm' : 'tựa sách';
+                $itemKind = ($cat === 'Văn Phòng Phẩm') ? 'sản phẩm' : 'tựa sách';
                 $description = "Khám phá {$total} {$itemKind} thuộc danh mục {$cat} chính hãng tại Nhà sách Sách Hay — giao nhanh toàn quốc.";
             } else {
-                $description = "Kho sách trực tuyến Sách Hay với {$total} đầu sách, văn phòng phẩm và mô hình đồ chơi chính hãng đa dạng thể loại.";
+                $description = "Kho sách trực tuyến Sách Hay với {$total} đầu sách và văn phòng phẩm chính hãng đa dạng thể loại.";
             }
             $allowSpeculationRules = true;
             $crumbs = [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang chủ', 'item' => Http::url('/')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tất cả sách', 'item' => Http::url('/books')],
+                $isModelSection
+                    ? ['@type' => 'ListItem', 'position' => 2, 'name' => 'MÔ HÌNH', 'item' => Http::url('/mo-hinh')]
+                    : ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tất cả sách', 'item' => Http::url('/books')],
             ];
-            if ($cat !== '') {
-                $crumbs[] = ['@type' => 'ListItem', 'position' => 3, 'name' => $cat, 'item' => Http::url('/books?category=' . rawurlencode($cat))];
+            if ($cat !== '' && !$isModelSection) {
+                $crumbs[] = ['@type' => 'ListItem', 'position' => 3, 'name' => $cat, 'item' => Http::url(Catalog::categoryUrl($cat))];
             }
             $structuredData[] = [
                 '@context' => 'https://schema.org',
@@ -653,11 +683,13 @@ final class PageController
 
             $crumbs = [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang chủ', 'item' => Http::url('/')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tất cả sách', 'item' => Http::url('/books')],
+                $cat === Catalog::TOY_CATEGORY
+                    ? ['@type' => 'ListItem', 'position' => 2, 'name' => 'MÔ HÌNH', 'item' => Http::url('/mo-hinh')]
+                    : ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tất cả sách', 'item' => Http::url('/books')],
             ];
             $pos = 3;
-            if ($cat !== '') {
-                $crumbs[] = ['@type' => 'ListItem', 'position' => $pos++, 'name' => $cat, 'item' => Http::url('/books?category=' . rawurlencode($cat))];
+            if ($cat !== '' && $cat !== Catalog::TOY_CATEGORY) {
+                $crumbs[] = ['@type' => 'ListItem', 'position' => $pos++, 'name' => $cat, 'item' => Http::url(Catalog::categoryUrl($cat))];
             }
             $crumbs[] = ['@type' => 'ListItem', 'position' => $pos, 'name' => (string) $book['title'], 'item' => $canonicalUrl];
             $structuredData[] = [

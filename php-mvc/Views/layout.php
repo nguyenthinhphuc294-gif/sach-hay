@@ -34,7 +34,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     <?php endforeach; ?>
     <?php if (!empty($allowSpeculationRules)): ?>
     <script type="speculationrules">
-    {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
+    {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/mo-hinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
     </script>
     <?php endif; ?>
     <?php if ($showIntroSplash): ?>
@@ -45,7 +45,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
         window.scrollTo(0, 0);
     </script>
     <?php endif; ?>
-    <link rel="stylesheet" href="/sachhay.css?v=16">
+    <link rel="stylesheet" href="/sachhay.css?v=17">
     <script src="/sachhay.js?v=12" defer></script>
 </head>
 <body<?= ($view === 'admin') ? ' class="admin-app-body"' : '' ?> data-authenticated="<?= $email ? '1' : '0' ?>">
@@ -170,16 +170,16 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     </div>
     <div class="nav-bar">
         <div class="wrap nav-row">
-            <?php $navCategories = ['Văn Học','Sách Kinh Tế','Tâm Lý - Kỹ Năng','Manga - Comic','Sách Giáo Khoa','Sách Thiếu Nhi','Sách Ngoại Văn','Văn Phòng Phẩm','Mô Hình - Đồ Chơi']; ?>
+            <?php $navCategories = ['Văn Học','Sách Kinh Tế','Tâm Lý - Kỹ Năng','Manga - Comic','Sách Giáo Khoa','Sách Thiếu Nhi','Sách Ngoại Văn','Văn Phòng Phẩm']; ?>
             <details class="category-menu"><summary><?php $icon = 'menu'; require __DIR__ . '/store-icon.php'; ?> Danh mục sản phẩm <?php $icon = 'down'; require __DIR__ . '/store-icon.php'; ?></summary>
                 <div><?php foreach ($navCategories as $label):
-                    $catSlug = Catalog::categoryToSlug($label);
-                    $catUrl = $catSlug !== null ? ('/danh-muc/' . $catSlug) : ('/books?' . http_build_query(['category'=>$label]));
-                ?><a href="<?= $e($catUrl) ?>"><?= $e($label) ?></a><?php endforeach; ?></div>
+                    $catUrl = Catalog::categoryUrl($label);
+                ?><a href="<?= $e($catUrl) ?>"><?= $e($label) ?></a><?php endforeach; ?><a href="/mo-hinh" class="cat-menu-model">🤖 Khu vực MÔ HÌNH</a></div>
             </details>
             <nav class="nav-links" aria-label="Danh mục">
             <a href="/"<?= ($home ?? false) ? ' aria-current="page"' : '' ?>>Trang Chủ</a>
-            <a href="/books"<?= ($view === 'books' && !($home ?? false) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>Tất Cả Sách</a>
+            <a href="/books"<?= ($view === 'books' && !($home ?? false) && empty($isModelSection) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>Tất Cả Sách</a>
+            <a href="/mo-hinh" class="nav-model-link"<?= !empty($isModelSection) ? ' aria-current="page"' : '' ?>>MÔ HÌNH</a>
             <a href="/wishlist"<?= $view === 'wishlist' ? ' aria-current="page"' : '' ?>>Yêu thích <span class="count nav-wishlist-badge" data-wishlist-badge hidden>0</span></a>
             <a href="/about"<?= $view === 'about' ? ' aria-current="page"' : '' ?>>Về chúng tôi &amp; Liên hệ</a>
             </nav>

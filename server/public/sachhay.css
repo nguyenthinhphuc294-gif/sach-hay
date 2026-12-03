@@ -7384,3 +7384,58 @@ body:has(.cat-bento-section) {
         padding-inline: .35rem;
     }
 }
+
+/* Khu vực riêng MÔ HÌNH */
+.nav-links a.nav-model-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-weight: 800;
+    letter-spacing: .02em;
+    color: #b45309;
+}
+.nav-links a.nav-model-link:hover,
+.nav-links a.nav-model-link[aria-current] {
+    color: var(--red);
+}
+.category-menu div a.cat-menu-model {
+    margin-top: .35rem;
+    padding-top: .6rem;
+    border-top: 1px dashed #e2e8f0;
+    font-weight: 800;
+    color: #b45309;
+}
+.category-menu div a.cat-menu-model:hover {
+    background: #fff7ed;
+    color: #c2410c;
+}
+.sidebar-model-box {
+    margin-bottom: .85rem;
+    padding-bottom: .85rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+.sidebar-model-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .58rem .72rem;
+    border-radius: .6rem;
+    background: linear-gradient(135deg, #fff7ed 0%, #fef2f2 100%);
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    font-size: .83rem;
+    font-weight: 700;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.sidebar-model-link:hover {
+    transform: translateY(-1px);
+    border-color: #fb923c;
+    box-shadow: 0 4px 10px rgba(234, 88, 12, .12);
+    color: #c92127;
+}
+.sidebar-model-link .cat-count {
+    background: #ffffff;
+    color: #c2410c;
+    font-weight: 800;
+}

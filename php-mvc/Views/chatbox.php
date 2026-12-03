@@ -51,7 +51,7 @@
 
             <div class="sh-chat-quick" data-quick aria-label="Gợi ý câu hỏi nhanh">
                 <button type="button" data-prompt="Gợi ý giúp mình những cuốn sách bán chạy nhất đang có tại Sách Hay">🔥 Sách bán chạy</button>
-                <button type="button" data-prompt="Gợi ý giúp mình các mẫu mô hình Gundam, Figure và đồ chơi lắp ráp nổi bật">🤖 Mô hình &amp; Đồ chơi</button>
+                <button type="button" data-prompt="Gợi ý giúp mình các mẫu mô hình Gundam, Figure, Keeppley nổi bật ở khu vực MÔ HÌNH">🤖 Khu vực MÔ HÌNH</button>
                 <button type="button" data-prompt="Hiện Sách Hay có sách nào đang Flash Sale giảm giá sâu không?">⚡ Flash Sale hôm nay</button>
                 <button type="button" data-prompt="Cửa hàng có những mã giảm giá hay mã freeship nào?">🎟️ Mã giảm giá &amp; Freeship</button>
                 <button type="button" data-prompt="Mình là người mới bắt đầu đọc sách kinh doanh và kỹ năng sống, gợi ý giúp mình cuốn dễ đọc">🌱 Sách cho người mới</button>

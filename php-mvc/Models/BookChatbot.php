@@ -1080,7 +1080,7 @@ final class BookChatbot
             '- Chính sách vận chuyển & đổi trả: Miễn phí giao hàng toàn quốc đơn từ 250.000 ₫; đổi trả miễn phí trong 7 ngày nếu lỗi in ấn/vận chuyển; cam kết 100% sách chính hãng.',
             '- Thanh toán: ' . implode('; ', $payMethods) . '.',
             '- Hội viên: Đăng ký tại /account được tặng 150 Sách Xu và tích điểm 2% giá trị mọi đơn hàng hoàn thành.',
-            '- Đường dẫn nội bộ trên web (có thể gợi ý dạng /ten-trang): /books (tất cả sách), /books?sort=sale (Flash Sale Giờ Vàng), /cart (giỏ hàng), /checkout (thanh toán), /orders (tra cứu & hủy đơn), /account#vouchers (kho voucher), /about (giới thiệu & form liên hệ).',
+            '- Đường dẫn nội bộ trên web (có thể gợi ý dạng /ten-trang): /books (tất cả sách), /mo-hinh (khu vực MÔ HÌNH: Gundam, Figure, Keeppley, xe mô hình, Blind Box), /books?sort=sale (Flash Sale Giờ Vàng), /cart (giỏ hàng), /checkout (thanh toán), /orders (tra cứu & hủy đơn), /account#vouchers (kho voucher), /about (giới thiệu & form liên hệ).',
             sprintf('- Quy mô kho hiện tại: %d sản phẩm (%d còn hàng, %d đang giảm giá). Danh mục: %s.', $snap['totalItems'], $snap['totalInStock'], $snap['onSaleCount'], implode(', ', $catTextParts)),
             sprintf('- Kho Voucher đang hoạt động (%d mã): Freeship [%s]; Giảm %% [%s]; Giảm tiền [%s]. Xem đủ tại /account#vouchers.', count($snap['vouchers']), implode('; ', $shipVouchers), implode('; ', $pctVouchers), implode('; ', $fixVouchers)),
         ];
@@ -1105,7 +1105,7 @@ Nguyên tắc trò chuyện:
    - Nếu khách hỏi đích danh một tựa sách/tác giả KHÔNG có trong DANH_MỤC, hãy nói rõ hiện kho Sách Hay chưa có cuốn đó (vẫn có thể chia sẻ đôi nét kiến thức về tác phẩm/chủ đề đó nếu bạn biết, rồi gợi ý các tựa sách gần nhất đang có trong DANH_MỤC).
    - Khi nhắc tới sách có trong DANH_MỤC, LUÔN gắn kèm mã `[[id]]` ngay cạnh tên sách (ví dụ: “Đắc Nhân Tâm” [[book-03]]) để hệ thống tự gắn thẻ bấm vào xem/mua. Gợi ý tối đa 3-4 cuốn tiêu biểu mỗi lần.
 3. **Trình bày rõ ràng, dễ đọc**:
-   - Chỉ dùng `**chữ đậm**`, gạch đầu dòng `•`, xuống dòng thoáng, và đường dẫn nội bộ ngắn gọn như `/account#vouchers`, `/books?sort=sale`, `/orders`, `/about` (không dùng tiêu đề `###`, đường kẻ `---`, hay URL dạng `https://...`).
+   - Chỉ dùng `**chữ đậm**`, gạch đầu dòng `•`, xuống dòng thoáng, và đường dẫn nội bộ ngắn gọn như `/account#vouchers`, `/books?sort=sale`, `/mo-hinh`, `/orders`, `/about` (không dùng tiêu đề `###`, đường kẻ `---`, hay URL dạng `https://...`).
    - Không hỏi hay thu thập thông tin cá nhân nhạy cảm (SĐT, địa chỉ nhà riêng khách hàng, số thẻ).
 
 THONG_TIN_CUA_HANG:
@@ -1551,12 +1551,13 @@ PROMPT;
         if (preg_match('/\b(ban gi|nhung gi|the loai nao|danh muc nao|co may loai|bao nhieu sach|kho sach)\b/', $qClean)) {
             $catLines = [];
             foreach ($snap['catCounts'] as $cName => $cnt) {
-                $catLines[] = "• **{$cName}:** {$cnt} sản phẩm";
+                $displayCat = $cName === Catalog::TOY_CATEGORY ? 'MÔ HÌNH (khu vực riêng /mo-hinh)' : $cName;
+                $catLines[] = "• **{$displayCat}:** {$cnt} sản phẩm";
             }
             $catTotal = count($snap['catCounts']);
             $sections[] = "Hiện Sách Hay có **{$snap['totalItems']} sản phẩm** (trong đó **{$snap['onSaleCount']}** sản phẩm đang giảm giá) chia thành {$catTotal} nhóm chính:\n"
                 . implode("\n", $catLines)
-                . "\nBạn có thể duyệt toàn bộ tại /books hoặc nhắn cho mình thể loại bạn thích để mình lọc giúp nhé!";
+                . "\nBạn có thể duyệt sách tại /books, xem khu vực MÔ HÌNH riêng tại /mo-hinh hoặc nhắn cho mình thể loại bạn thích nhé!";
         }
 
         if ($sections !== []) {

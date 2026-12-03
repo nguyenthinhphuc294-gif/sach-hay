@@ -26,10 +26,14 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
 <nav class="crumb pdp-crumb" aria-label="Đường dẫn">
     <a href="/">Trang chủ</a>
     <span aria-hidden="true">/</span>
-    <a href="/books">Tất cả sách</a>
-    <?php if ($category !== ''): ?>
-        <span aria-hidden="true">/</span>
-        <a href="/books?category=<?= urlencode($category) ?>"><?= $e($category) ?></a>
+    <?php if ($isToy): ?>
+        <a href="/mo-hinh">MÔ HÌNH</a>
+    <?php else: ?>
+        <a href="/books">Tất cả sách</a>
+        <?php if ($category !== ''): ?>
+            <span aria-hidden="true">/</span>
+            <a href="<?= $e(Catalog::categoryUrl($category)) ?>"><?= $e($category) ?></a>
+        <?php endif; ?>
     <?php endif; ?>
     <span aria-hidden="true">/</span>
     <span class="crumb-current"><?= $e($book['title']) ?></span>
@@ -228,8 +232,10 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                         <strong>Sản phẩm hiện đang tạm hết hàng</strong>
                         <p>Bạn có thể khám phá thêm các đầu sách tương tự cùng chuyên mục trong khi chờ nhập thêm.</p>
                     </div>
-                    <?php if ($category !== ''): ?>
-                        <a href="/books?category=<?= urlencode($category) ?>" class="pdp-btn-browse">Xem sách <?= $e($category) ?> →</a>
+                    <?php if ($isToy): ?>
+                        <a href="/mo-hinh" class="pdp-btn-browse">Xem tất cả MÔ HÌNH →</a>
+                    <?php elseif ($category !== ''): ?>
+                        <a href="<?= $e(Catalog::categoryUrl($category)) ?>" class="pdp-btn-browse">Xem sách <?= $e($category) ?> →</a>
                     <?php else: ?>
                         <a href="/books" class="pdp-btn-browse">Xem tất cả sách →</a>
                     <?php endif; ?>

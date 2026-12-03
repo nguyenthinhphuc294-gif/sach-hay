@@ -1,13 +1,21 @@
 <?php
-$browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' . http_build_query($params) : '');
+$browseUrl = static function (array $params = []): string {
+    if (($params['category'] ?? '') === Catalog::TOY_CATEGORY) {
+        unset($params['category']);
+        return '/mo-hinh' . ($params ? '?' . http_build_query($params) : '');
+    }
+    return '/books' . ($params ? '?' . http_build_query($params) : '');
+};
 ?>
 <?php if ($home): ?>
     <?php require __DIR__ . '/home.php'; ?>
 <?php else: ?>
     <?php
+    $isModelView = !empty($isModelSection);
+    $catalogBasePath = $isModelView ? '/mo-hinh' : '/books';
     $currentFilters = array_filter([
         'q' => $q ?? '',
-        'category' => $category ?? '',
+        'category' => $isModelView ? '' : ($category ?? ''),
         'sort' => $sort ?? '',
         'price' => $priceRange ?? '',
         'min_price' => ($minPrice !== null && empty($priceRange)) ? (string) $minPrice : '',
@@ -21,19 +29,26 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
         'per_page' => ($perPage ?? 16) !== 16 ? (string) $perPage : '',
     ], static fn($v) => $v !== '' && $v !== null);
 
-    $filterUrl = static function (array $merge = [], array $drop = []) use ($currentFilters): string {
+    $filterUrl = static function (array $merge = [], array $drop = []) use ($currentFilters, $isModelView, $catalogBasePath): string {
         $params = array_merge($currentFilters, $merge);
         foreach ($drop as $k) {
             unset($params[$k]);
         }
+        if ($isModelView) {
+            unset($params['category']);
+        } elseif (($params['category'] ?? '') === Catalog::TOY_CATEGORY) {
+            unset($params['category']);
+            $params = array_filter($params, static fn($v) => $v !== '' && $v !== null);
+            return '/mo-hinh' . ($params ? '?' . http_build_query($params) : '');
+        }
         $params = array_filter($params, static fn($v) => $v !== '' && $v !== null);
-        if (count($params) === 1 && !empty($params['category'])) {
+        if (!$isModelView && count($params) === 1 && !empty($params['category'])) {
             $slug = Catalog::categoryToSlug((string) $params['category']);
             if ($slug !== null) {
                 return '/danh-muc/' . $slug;
             }
         }
-        return '/books' . ($params ? '?' . http_build_query($params) : '');
+        return $catalogBasePath . ($params ? '?' . http_build_query($params) : '');
     };
 
     $catIcons = [
@@ -68,31 +83,37 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
 
     $heroTitle = $q
         ? 'Kết quả cho "' . $q . '"'
-        : ($category ?: 'Tất Cả Sách & Đồ Chơi');
-    $heroDesc = $category && isset($catDescriptions[$category])
-        ? $catDescriptions[$category]
-        : 'Khám phá kho sách đa thể loại, văn phòng phẩm và mô hình đồ chơi chính hãng — giao nhanh toàn quốc, freeship từ 250.000 ₫.';
+        : ($isModelView ? 'Khu Vực MÔ HÌNH' : ($category ?: 'Tất Cả Sách'));
+    $heroDesc = $isModelView
+        ? $catDescriptions[Catalog::TOY_CATEGORY]
+        : ($category && isset($catDescriptions[$category])
+            ? $catDescriptions[$category]
+            : 'Khám phá kho sách đa thể loại và văn phòng phẩm chính hãng — giao nhanh toàn quốc, freeship từ 250.000 ₫.');
 
     $collectionPresets = Catalog::collectionPresets();
-    $subtagsList = Catalog::categorySubtags((string) ($category ?? ''));
-    $hasActiveFilters = !empty($q) || !empty($category) || !empty($priceRange) || $minPrice !== null || $maxPrice !== null || !empty($discountOnly) || !empty($inStockOnly) || !empty($publisher) || !empty($authorFilter) || !empty($subtag) || !empty($collection);
+    $subtagsList = Catalog::categorySubtags((string) ($isModelView ? Catalog::TOY_CATEGORY : ($category ?? '')));
+    $hasActiveFilters = !empty($q) || (!$isModelView && !empty($category)) || !empty($priceRange) || $minPrice !== null || $maxPrice !== null || !empty($discountOnly) || !empty($inStockOnly) || !empty($publisher) || !empty($authorFilter) || !empty($subtag) || !empty($collection);
     $totalProducts = (int) ($total ?? count($books));
     $fromIdx = (int) ($from ?? ($books ? 1 : 0));
     $toIdx = (int) ($to ?? count($books));
     ?>
 
     <!-- Unified Crimson Textured Banner (Flash Sale Giờ Vàng Style) -->
-    <header class="catalog-banner-compact catalog-banner-flash">
+    <header class="catalog-banner-compact catalog-banner-flash<?= $isModelView ? ' catalog-banner-models' : '' ?>">
         <div class="catalog-banner-left">
             <nav class="catalog-crumb-inline" aria-label="Đường dẫn">
                 <a href="/">Trang chủ</a>
                 <span>/</span>
-                <a href="/books">Tất cả sách</a>
+                <?php if ($isModelView): ?>
+                    <a href="/mo-hinh">MÔ HÌNH</a>
+                <?php else: ?>
+                    <a href="/books">Tất cả sách</a>
+                <?php endif; ?>
                 <?php if ($isFlashSaleCatalog): ?>
                     <span>/</span>
                     <span>Flash Sale Giờ Vàng</span>
                 <?php endif; ?>
-                <?php if ($category): ?>
+                <?php if (!$isModelView && $category): ?>
                     <span>/</span>
                     <span><?= $e($category) ?></span>
                 <?php elseif ($q): ?>
@@ -103,27 +124,32 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
             <div class="flash-banner-title-row">
                 <span class="flash-bolt"><?php $icon = 'bolt'; require __DIR__ . '/store-icon.php'; ?></span>
                 <?php if ($isFlashSaleCatalog): ?>
-                    <h1>Flash Sale <span>Giờ Vàng</span></h1>
+                    <h1>Flash Sale <span><?= $isModelView ? 'MÔ HÌNH' : 'Giờ Vàng' ?></span></h1>
                     <span class="flash-live-pill">🔥 ĐANG DIỄN RA</span>
                 <?php elseif ($q): ?>
-                    <h1>Kết Quả <span>"<?= $e($q) ?>"</span></h1>
-                    <span class="flash-live-pill">⚡ GIỜ VÀNG GIÁ SỐC</span>
+                    <h1><?= $isModelView ? 'Tìm MÔ HÌNH: ' : 'Kết Quả ' ?><span>"<?= $e($q) ?>"</span></h1>
+                    <span class="flash-live-pill"><?= $isModelView ? '🤖 MÔ HÌNH CHÍNH HÃNG' : '⚡ GIỜ VÀNG GIÁ SỐC' ?></span>
                 <?php elseif (!empty($authorFilter)): ?>
                     <h1>Tác giả: <span><?= $e($authorFilter) ?></span></h1>
                     <span class="flash-live-pill">✍️ TUYỂN TẬP TÁC GIẢ</span>
                 <?php elseif (!empty($collection) && isset($collectionPresets[$collection])): ?>
-                    <h1><span><?= $e($collectionPresets[$collection]) ?></span></h1>
+                    <h1><?= $isModelView ? 'MÔ HÌNH · ' : '' ?><span><?= $e($collectionPresets[$collection]) ?></span></h1>
                     <span class="flash-live-pill">✨ BỘ SƯU TẬP CHỌN LỌC</span>
+                <?php elseif ($isModelView): ?>
+                    <h1>Khu Vực <span>MÔ HÌNH</span></h1>
+                    <span class="flash-live-pill">🤖 MÔ HÌNH CHÍNH HÃNG</span>
                 <?php elseif ($category): ?>
                     <h1><span><?= $e($category) ?></span></h1>
                     <span class="flash-live-pill">⚡ GIỜ VÀNG GIÁ SỐC</span>
                 <?php else: ?>
-                    <h1>Tất Cả Sách &amp; <span>Mô Hình Đồ Chơi</span></h1>
+                    <h1>Tất Cả <span>Sách</span></h1>
                     <span class="flash-live-pill">⚡ GIỜ VÀNG GIÁ SỐC</span>
                 <?php endif; ?>
             </div>
             <?php if ($isFlashSaleCatalog): ?>
-                <p>Săn ngay <?= number_format($totalProducts, 0, ',', '.') ?> tựa sách, văn phòng phẩm &amp; mô hình đồ chơi giảm giá sốc mỗi ngày — freeship toàn quốc đơn từ 250.000 ₫.</p>
+                <p><?= $isModelView
+                    ? 'Săn ngay ' . number_format($totalProducts, 0, ',', '.') . ' mẫu MÔ HÌNH chính hãng giảm giá sốc mỗi ngày — freeship toàn quốc đơn từ 250.000 ₫.'
+                    : 'Săn ngay ' . number_format($totalProducts, 0, ',', '.') . ' tựa sách &amp; văn phòng phẩm giảm giá sốc mỗi ngày — freeship toàn quốc đơn từ 250.000 ₫.' ?></p>
             <?php else: ?>
                 <p><?= $e($heroDesc) ?></p>
             <?php endif; ?>
@@ -172,35 +198,63 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
         <!-- Sticky Scrollable Filter Sidebar -->
         <aside class="catalog-sidebar-pro" id="catalogSidebar">
             <div class="sidebar-head-row">
-                <h2>Bộ Lọc Sản Phẩm</h2>
+                <h2><?= $isModelView ? 'Bộ Lọc Mô Hình' : 'Bộ Lọc Sản Phẩm' ?></h2>
                 <?php if ($hasActiveFilters): ?>
-                    <a href="/books" class="btn-reset-filters">Đặt lại</a>
+                    <a href="<?= $e($catalogBasePath) ?>" class="btn-reset-filters">Đặt lại</a>
                 <?php endif; ?>
             </div>
 
-            <!-- Category Tree -->
-            <details class="filter-accordion" open>
-                <summary>Danh mục sản phẩm</summary>
-                <ul class="cat-filter-list">
-                    <li>
-                        <a href="<?= $e($filterUrl([], ['category', 'page', 'publisher'])) ?>" class="<?= !$category ? 'active' : '' ?>">
-                            <span class="cat-label">Tất cả danh mục</span>
-                            <span class="cat-count"><?= number_format($catalogSummary['totalAll'] ?? 0, 0, ',', '.') ?></span>
-                        </a>
-                    </li>
-                    <?php foreach ($categoryCounts as $catRow):
-                        $cName = $catRow['name'];
-                        $cCount = (int) $catRow['count'];
-                    ?>
+            <?php if ($isModelView): ?>
+                <details class="filter-accordion" open>
+                    <summary>Khu vực mua sắm</summary>
+                    <ul class="cat-filter-list">
                         <li>
-                            <a href="<?= $e($filterUrl(['category' => $cName], ['page', 'publisher'])) ?>" class="<?= $category === $cName ? 'active' : '' ?>">
-                                <span class="cat-label"><?= $e($cName) ?></span>
-                                <span class="cat-count"><?= number_format($cCount, 0, ',', '.') ?></span>
+                            <a href="/mo-hinh" class="active">
+                                <span class="cat-label">🤖 Tất cả MÔ HÌNH</span>
+                                <span class="cat-count"><?= number_format($catalogSummary['toyCount'] ?? $totalProducts, 0, ',', '.') ?></span>
                             </a>
                         </li>
-                    <?php endforeach; ?>
-                </ul>
-            </details>
+                        <li>
+                            <a href="/books">
+                                <span class="cat-label">📚 Sang Tất Cả Sách</span>
+                                <span class="cat-count"><?= number_format($catalogSummary['totalAll'] ?? 0, 0, ',', '.') ?></span>
+                            </a>
+                        </li>
+                    </ul>
+                </details>
+            <?php else: ?>
+                <!-- Category Tree -->
+                <details class="filter-accordion" open>
+                    <summary>Danh mục sách</summary>
+                    <ul class="cat-filter-list">
+                        <li>
+                            <a href="<?= $e($filterUrl([], ['category', 'page', 'publisher'])) ?>" class="<?= !$category ? 'active' : '' ?>">
+                                <span class="cat-label">Tất cả sách</span>
+                                <span class="cat-count"><?= number_format($catalogSummary['totalAll'] ?? 0, 0, ',', '.') ?></span>
+                            </a>
+                        </li>
+                        <?php foreach ($categoryCounts as $catRow):
+                            $cName = $catRow['name'];
+                            $cCount = (int) $catRow['count'];
+                        ?>
+                            <li>
+                                <a href="<?= $e($filterUrl(['category' => $cName], ['page', 'publisher'])) ?>" class="<?= $category === $cName ? 'active' : '' ?>">
+                                    <span class="cat-label"><?= $e($cName) ?></span>
+                                    <span class="cat-count"><?= number_format($cCount, 0, ',', '.') ?></span>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </details>
+                <?php if (($catalogSummary['toyCount'] ?? 0) > 0): ?>
+                    <div class="sidebar-model-box">
+                        <a href="/mo-hinh" class="sidebar-model-link">
+                            <span class="cat-label">🤖 Khu vực riêng: <strong>MÔ HÌNH</strong></span>
+                            <span class="cat-count"><?= number_format($catalogSummary['toyCount'] ?? 0, 0, ',', '.') ?></span>
+                        </a>
+                    </div>
+                <?php endif; ?>
+            <?php endif; ?>
 
             <!-- Curated Collections -->
             <details class="filter-accordion" open>
@@ -243,7 +297,7 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
                     <?php endforeach; ?>
                 </div>
 
-                <form action="/books" method="get" class="custom-price-form">
+                <form action="<?= $e($catalogBasePath) ?>" method="get" class="custom-price-form">
                     <?php foreach ($currentFilters as $fk => $fv):
                         if (in_array($fk, ['price', 'min_price', 'max_price', 'page'], true)) continue;
                     ?>
@@ -288,13 +342,13 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
             <!-- Toolbar -->
             <div class="catalog-toolbar">
                 <div class="toolbar-top-row">
-                    <form action="/books" method="get" class="catalog-inline-search">
+                    <form action="<?= $e($catalogBasePath) ?>" method="get" class="catalog-inline-search">
                         <?php foreach ($currentFilters as $fk => $fv):
                             if (in_array($fk, ['q', 'page'], true)) continue;
                         ?>
                             <input type="hidden" name="<?= $e($fk) ?>" value="<?= $e($fv) ?>">
                         <?php endforeach; ?>
-                        <input type="search" name="q" value="<?= $e($q) ?>" placeholder="Tìm nhanh tên sách, tác giả, NXB, ISBN..." aria-label="Tìm trong danh mục">
+                        <input type="search" name="q" value="<?= $e($q) ?>" placeholder="<?= $isModelView ? 'Tìm Gundam, Nendoroid, Keeppley, mã SP...' : 'Tìm nhanh tên sách, tác giả, NXB, ISBN...' ?>" aria-label="Tìm trong danh mục">
                         <button type="submit">Lọc</button>
                     </form>
 
@@ -303,7 +357,7 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
                             <strong><?= $fromIdx ?>–<?= $toIdx ?></strong> / <?= number_format($totalProducts, 0, ',', '.') ?>
                         </span>
 
-                        <form action="/books" method="get" class="per-page-form">
+                        <form action="<?= $e($catalogBasePath) ?>" method="get" class="per-page-form">
                             <?php foreach ($currentFilters as $fk => $fv):
                                 if (in_array($fk, ['per_page', 'page'], true)) continue;
                             ?>
@@ -363,7 +417,7 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
                         <?php if ($q): ?>
                             <a href="<?= $e($filterUrl([], ['q', 'page'])) ?>" class="filter-chip">Từ khóa: "<?= $e($q) ?>" <span>×</span></a>
                         <?php endif; ?>
-                        <?php if ($category): ?>
+                        <?php if (!$isModelView && $category): ?>
                             <a href="<?= $e($filterUrl([], ['category', 'page', 'publisher'])) ?>" class="filter-chip"><?= $e($category) ?> <span>×</span></a>
                         <?php endif; ?>
                         <?php if (!empty($priceRange)): ?>
@@ -391,7 +445,7 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
                         <?php if (!empty($collection) && isset($collectionPresets[$collection])): ?>
                             <a href="<?= $e($filterUrl([], ['collection', 'page'])) ?>" class="filter-chip"><?= $e($collectionPresets[$collection]) ?> <span>×</span></a>
                         <?php endif; ?>
-                        <a href="/books" class="chip-clear-all">Xóa tất cả</a>
+                        <a href="<?= $e($catalogBasePath) ?>" class="chip-clear-all">Xóa tất cả</a>
                     </div>
                 <?php endif; ?>
             </div>
@@ -401,7 +455,7 @@ $browseUrl = static fn(array $params = []): string => '/books' . ($params ? '?' 
                     <div class="empty-emoji">📭</div>
                     <h3>Không tìm thấy sản phẩm phù hợp</h3>
                     <p>Hãy thử đổi từ khóa tìm kiếm, mở rộng khoảng giá hoặc xóa bớt bộ lọc đang chọn.</p>
-                    <a href="/books" class="button">Xem tất cả <?= number_format($catalogSummary['totalAll'] ?? 0, 0, ',', '.') ?> sản phẩm</a>
+                    <a href="<?= $e($catalogBasePath) ?>" class="button">Xem tất cả <?= number_format($isModelView ? ($catalogSummary['toyCount'] ?? 0) : ($catalogSummary['totalAll'] ?? 0), 0, ',', '.') ?> <?= $isModelView ? 'mẫu MÔ HÌNH' : 'đầu sách' ?></a>
                 </div>
             <?php else: ?>
                 <div class="book-grid catalog-grid" id="catalogBookGrid">

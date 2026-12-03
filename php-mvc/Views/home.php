@@ -12,7 +12,7 @@ $shortcuts = [
     ['giao-khoa', 'Giáo Khoa', ['category'=>'Sách Giáo Khoa'], 'cyan'],
     ['ngoai-van', 'Ngoại Văn', ['category'=>'Sách Ngoại Văn'], 'teal'],
     ['van-phong-pham', 'Văn Phòng Phẩm', ['category'=>'Văn Phòng Phẩm'], 'indigo'],
-    ['mo-hinh-do-choi', 'Mô Hình - Đồ Chơi', ['category'=>'Mô Hình - Đồ Chơi'], 'orange'],
+    ['mo-hinh-do-choi', 'MÔ HÌNH', ['category'=>'Mô Hình - Đồ Chơi'], 'orange'],
 ];
 ?>
 <section class="storefront-banners" aria-label="Khuyến mãi nổi bật">
@@ -82,8 +82,7 @@ $catBentoPublicDir = __DIR__ . '/../../server/public';
     <div class="cat-bento-grid">
         <?php foreach ($shortcuts as $catIdx => [$key, $label, $params, $color]):
             $catDbName = (string) ($params['category'] ?? '');
-            $catSlug = Catalog::categoryToSlug($catDbName);
-            $catCardUrl = $catSlug !== null ? ('/danh-muc/' . $catSlug) : $browseUrl($params);
+            $catCardUrl = $catDbName !== '' ? Catalog::categoryUrl($catDbName) : $browseUrl($params);
             $catMeta = $catBentoMeta[$key] ?? ['featured' => false, 'unit' => 'đầu sách', 'desc' => ''];
             $isFeatured = !empty($catMeta['featured']);
             $catCountVal = $catBentoCountMap[$catDbName] ?? 0;
