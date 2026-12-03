@@ -1,0 +1,824 @@
+/* ==========================================================================
+   KHU VỰC GIÁNG SINH ĐỘC LẬP TRÊN TRANG CHỦ (.sh-noel)
+   CSS cô lập 100% bên trong .sh-noel — không ghi đè CSS toàn cục hay khu vực cũ
+   ========================================================================== */
+
+.sh-noel {
+    --shn-red: #b8111a;
+    --shn-red-deep: #68070d;
+    --shn-red-dark: #3d0408;
+    --shn-gold: #f0bc4d;
+    --shn-gold-light: #ffe79e;
+    --shn-cream: #fff9ec;
+    --shn-pine: #115e30;
+
+    position: relative;
+    isolation: isolate;
+    scroll-margin-top: 9.5rem;
+    margin: 5.5rem 0 1.45rem;
+    font-family: inherit;
+    color: #261213;
+}
+
+.sh-noel *,
+.sh-noel *::before,
+.sh-noel *::after {
+    box-sizing: border-box;
+}
+
+.sh-noel.is-offscreen *,
+.sh-noel.is-offscreen *::before,
+.sh-noel.is-offscreen *::after {
+    animation-play-state: paused !important;
+}
+
+/* ---------------- ÔNG GIÀ NOEL 3D VÁC TÚI QUÀ LỚN PHÍA TRÊN ---------------- */
+.sh-noel .sh-noel__santa-crown {
+    position: absolute;
+    left: 50%;
+    top: -86px;
+    width: clamp(162px, 16vw, 198px);
+    transform: translateX(-52%);
+    z-index: 12;
+    pointer-events: none;
+    filter: drop-shadow(0 14px 20px rgba(48, 4, 8, 0.34));
+    animation: shNoelSantaBob 4.8s ease-in-out infinite;
+}
+
+.sh-noel .sh-noel__santa-crown img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ---------------- KHUNG VIỀN ĐỎ NOEL + VÀNG ÁNH KIM BAO QUANH ---------------- */
+.sh-noel .sh-noel__shell {
+    position: relative;
+    border-radius: 1.3rem;
+    padding: 4.55rem clamp(0.95rem, 2vw, 1.45rem) clamp(1.05rem, 2vw, 1.4rem);
+    background:
+        radial-gradient(circle at 12% 8%, rgba(255, 226, 140, 0.28) 0%, transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(255, 214, 118, 0.24) 0%, transparent 42%),
+        linear-gradient(155deg, #fffaf0 0%, #fff1e4 52%, #ffe7dc 100%);
+    border: 4px solid var(--shn-red);
+    box-shadow:
+        0 0 0 2px var(--shn-gold),
+        0 18px 42px rgba(96, 8, 14, 0.16),
+        inset 0 0 0 2px rgba(240, 188, 77, 0.55);
+    overflow: hidden;
+}
+
+/* Đường viền vàng mảnh sang trọng bên trong khung */
+.sh-noel .sh-noel__shell::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 0.92rem;
+    border: 1.5px solid rgba(214, 152, 42, 0.38);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* DẢI TUYẾT RƠI & HẠT VÀNG LẤP LÁNH GIỚI HẠN BÊN TRONG SECTION NOEL */
+.sh-noel .sh-noel__fx {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 6;
+}
+
+.sh-noel .sh-noel__flake {
+    position: absolute;
+    top: -18px;
+    left: var(--x, 50%);
+    width: var(--sz, 7px);
+    height: var(--sz, 7px);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(240, 248, 255, 0.5) 65%, transparent 100%);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
+    opacity: var(--op, 0.75);
+    animation: shNoelSnowFall var(--dur, 9s) linear infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+.sh-noel .sh-noel__glint {
+    position: absolute;
+    left: var(--x, 20%);
+    top: var(--y, 20%);
+    width: var(--sz, 13px);
+    height: var(--sz, 13px);
+    color: var(--shn-gold-light);
+    animation: shNoelGlint var(--dur, 3.8s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+.sh-noel .sh-noel__glint svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    fill: currentColor;
+}
+
+/* DÂY ĐÈN NHẤP NHÁY & VÒNG HOA CHUÔNG VÀNG GÓC TRÊN */
+.sh-noel .sh-noel__lights-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 44px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.sh-noel .sh-noel__lights-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.sh-noel .sh-noel__bulb-a {
+    animation: shNoelBulbTwinkle 2.1s ease-in-out infinite;
+}
+
+.sh-noel .sh-noel__bulb-b {
+    animation: shNoelBulbTwinkle 2.4s ease-in-out infinite -1.1s;
+}
+
+.sh-noel .sh-noel__corner-ornament {
+    position: absolute;
+    top: 10px;
+    z-index: 7;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.sh-noel .sh-noel__corner-ornament--left {
+    left: 16px;
+}
+
+.sh-noel .sh-noel__corner-ornament--right {
+    right: 16px;
+}
+
+.sh-noel .sh-noel__wreath-svg {
+    width: 54px;
+    height: 54px;
+    filter: drop-shadow(0 4px 8px rgba(42, 4, 6, 0.25));
+}
+
+.sh-noel .sh-noel__bells-svg {
+    width: 48px;
+    height: 48px;
+    transform-origin: top center;
+    animation: shNoelBellSway 4.2s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(42, 4, 6, 0.24));
+}
+
+.sh-noel .sh-noel__bauble {
+    width: 24px;
+    height: 36px;
+    transform-origin: top center;
+    animation: shNoelBaubleSwing 3.6s ease-in-out infinite;
+}
+
+/* ---------------- TIÊU ĐỀ LỄ HỘI GIÁNG SINH BÊN TRONG KHUNG ---------------- */
+.sh-noel .sh-noel__head {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.85rem 64px 0.8rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1.5px dashed rgba(184, 17, 26, 0.24);
+}
+
+.sh-noel .sh-noel__head-title {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0 auto;
+    text-align: center;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.sh-noel .sh-noel__head-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #c6151e, #880b12);
+    color: var(--shn-gold-light);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid rgba(240, 188, 77, 0.6);
+    box-shadow: 0 4px 12px rgba(136, 11, 18, 0.22);
+}
+
+.sh-noel .sh-noel__head h2 {
+    margin: 0;
+    font-size: clamp(1.22rem, 2.2vw, 1.65rem);
+    font-weight: 800;
+    color: #7c0a11;
+    letter-spacing: -0.01em;
+}
+
+.sh-noel .sh-noel__head h2 span {
+    color: #c91822;
+}
+
+/* ---------------- BỐ CỤC CHÍNH BÊN TRONG: TRÁI BANNER LỚN · PHẢI DANH MỤC & SẢN PHẨM ---------------- */
+.sh-noel .sh-noel__main {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.28fr);
+    gap: clamp(0.95rem, 2vw, 1.35rem);
+    align-items: stretch;
+}
+
+/* BÊN TRÁI: BANNER HÌNH ẢNH GIÁNG SINH LỚN + TUẦN LỘC 3D */
+.sh-noel .sh-noel__banner-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.sh-noel .sh-noel__banner-card {
+    position: relative;
+    flex: 1;
+    min-height: 410px;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 2px solid rgba(240, 188, 77, 0.68);
+    box-shadow: 0 16px 34px rgba(58, 5, 8, 0.24);
+    background: #3d0509;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.sh-noel .sh-noel__banner-card picture,
+.sh-noel .sh-noel__banner-card img.sh-noel__banner-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+}
+
+.sh-noel .sh-noel__banner-card:hover img.sh-noel__banner-img {
+    transform: scale(1.03);
+}
+
+.sh-noel .sh-noel__banner-overlay {
+    position: relative;
+    z-index: 2;
+    padding: clamp(1.25rem, 2.5vw, 1.85rem);
+    background: linear-gradient(0deg, rgba(46, 3, 7, 0.94) 0%, rgba(74, 6, 11, 0.72) 55%, rgba(74, 6, 11, 0) 100%);
+    color: var(--shn-cream);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.58rem;
+}
+
+.sh-noel .sh-noel__banner-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.68rem;
+    border-radius: 999px;
+    background: rgba(240, 188, 77, 0.2);
+    border: 1px solid rgba(255, 231, 158, 0.55);
+    color: var(--shn-gold-light);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sh-noel .sh-noel__banner-overlay h3 {
+    margin: 0;
+    font-size: clamp(1.28rem, 2.1vw, 1.68rem);
+    line-height: 1.2;
+    font-weight: 800;
+    color: #fffaf0;
+    max-width: 24ch;
+}
+
+.sh-noel .sh-noel__banner-overlay p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: rgba(255, 244, 224, 0.9);
+    max-width: 40ch;
+}
+
+.sh-noel .sh-noel__banner-cta {
+    margin-top: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.68rem 1.25rem;
+    border-radius: 0.6rem;
+    background: linear-gradient(135deg, #ffe28c 0%, #eab242 100%);
+    color: #4a0509;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 10px 22px rgba(24, 2, 4, 0.35);
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.sh-noel .sh-noel__banner-cta:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+}
+
+/* Tuần lộc 3D trang trí ở góc trái trên banner (nằm gọn phía trên cụm chữ) */
+.sh-noel .sh-noel__reindeer-deco {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    width: 76px;
+    z-index: 4;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 16px rgba(28, 3, 5, 0.38));
+    animation: shNoelFloatGentle 4.6s ease-in-out infinite;
+}
+
+.sh-noel .sh-noel__reindeer-deco img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* BÊN PHẢI: DANH MỤC NỔI BẬT & SẢN PHẨM THẬT CÓ HOVER 3D */
+.sh-noel .sh-noel__showcase-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(214, 152, 42, 0.34);
+    border-radius: 1rem;
+    padding: clamp(0.85rem, 1.8vw, 1.15rem);
+    box-shadow: 0 10px 28px rgba(72, 6, 10, 0.06);
+}
+
+.sh-noel .sh-noel__cat-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.sh-noel .sh-noel__cat-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    flex-wrap: wrap;
+}
+
+.sh-noel .sh-noel__cat-tab {
+    appearance: none;
+    cursor: pointer;
+    padding: 0.42rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(184, 17, 26, 0.2);
+    background: #fff7ee;
+    color: #6b0d14;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sh-noel .sh-noel__cat-tab:hover {
+    border-color: var(--shn-red);
+    background: #ffece9;
+    transform: translateY(-1px);
+}
+
+.sh-noel .sh-noel__cat-tab.is-active {
+    background: linear-gradient(135deg, #c6151e, #8d0b13);
+    color: #fff9eb;
+    border-color: var(--shn-gold);
+    box-shadow: 0 6px 14px rgba(141, 11, 19, 0.22);
+}
+
+.sh-noel .sh-noel__more-link {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #9e121a;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.sh-noel .sh-noel__more-link:hover {
+    text-decoration: underline;
+}
+
+/* LƯỚI SẢN PHẨM THẬT + HIỆU ỨNG HOVER 3D */
+.sh-noel .sh-noel__products-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.sh-noel .sh-noel__product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.sh-noel .sh-noel__product-grid[hidden] {
+    display: none;
+}
+
+.sh-noel .sh-noel__card {
+    position: relative;
+    perspective: 750px;
+}
+
+.sh-noel .sh-noel__card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.62rem;
+    border-radius: 0.82rem;
+    background: #ffffff;
+    border: 1px solid rgba(214, 152, 42, 0.24);
+    text-decoration: none;
+    color: inherit;
+    transform-style: preserve-3d;
+    transition:
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.32s ease,
+        border-color 0.32s ease;
+}
+
+.sh-noel .sh-noel__card:hover .sh-noel__card-link,
+.sh-noel .sh-noel__card:focus-within .sh-noel__card-link {
+    transform: translateY(-6px) rotateX(4deg) rotateY(-4deg);
+    border-color: var(--shn-gold);
+    box-shadow:
+        0 18px 30px rgba(114, 11, 17, 0.16),
+        0 0 0 2px rgba(240, 188, 77, 0.32);
+}
+
+.sh-noel .sh-noel__card-thumb {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: 0.56rem;
+    overflow: hidden;
+    background: #fcf4ea;
+    margin-bottom: 0.55rem;
+    transform: translateZ(14px);
+}
+
+.sh-noel .sh-noel__card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.38s ease;
+}
+
+.sh-noel .sh-noel__card:hover .sh-noel__card-thumb img {
+    transform: scale(1.06);
+}
+
+.sh-noel .sh-noel__card-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 0.16rem 0.44rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #d11722, #8e0b13);
+    color: #fff9eb;
+    font-size: 0.68rem;
+    font-weight: 800;
+    border: 1px solid rgba(255, 228, 152, 0.7);
+}
+
+.sh-noel .sh-noel__card-cat {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #9e6b1b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.18rem;
+}
+
+.sh-noel .sh-noel__card-title {
+    margin: 0 0 0.42rem;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    font-weight: 700;
+    color: #241314;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.sh-noel .sh-noel__card-price-row {
+    margin-top: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+
+.sh-noel .sh-noel__price {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #c2141e;
+}
+
+.sh-noel .sh-noel__orig {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    text-decoration: line-through;
+}
+
+/* ---------------- PHÍA DƯỚI: BANNER KHUYẾN MÃI GIÁNG SINH + NGƯỜI TUYẾT + HỘP QUÀ ---------------- */
+.sh-noel .sh-noel__promo {
+    position: relative;
+    z-index: 4;
+    margin-top: 0.95rem;
+    border-radius: 0.95rem;
+    padding: 0.95rem 104px 0.95rem clamp(1rem, 2vw, 1.45rem);
+    background:
+        radial-gradient(circle at 86% 50%, rgba(255, 218, 122, 0.25), transparent 44%),
+        linear-gradient(125deg, #6e080f 0%, #a8101a 52%, #760911 100%);
+    border: 1.5px solid rgba(240, 188, 77, 0.65);
+    color: var(--shn-cream);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    box-shadow: 0 12px 28px rgba(72, 6, 10, 0.22);
+}
+
+.sh-noel .sh-noel__promo-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.sh-noel .sh-noel__gift-float {
+    width: 46px;
+    height: 46px;
+    flex: none;
+    animation: shNoelGiftFloat 3.4s ease-in-out infinite;
+    filter: drop-shadow(0 6px 10px rgba(24, 2, 4, 0.35));
+}
+
+.sh-noel .sh-noel__promo-copy strong {
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--shn-gold-light);
+}
+
+.sh-noel .sh-noel__promo-copy span {
+    display: block;
+    font-size: 0.82rem;
+    color: rgba(255, 245, 224, 0.9);
+    margin-top: 0.14rem;
+}
+
+.sh-noel .sh-noel__promo-vouchers {
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+    flex-wrap: wrap;
+}
+
+.sh-noel .sh-noel__voucher-btn {
+    appearance: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.4rem 0.72rem;
+    border-radius: 0.5rem;
+    background: rgba(255, 249, 232, 0.94);
+    color: #6b0910;
+    border: 1px dashed #c81b24;
+    font-size: 0.76rem;
+    font-weight: 800;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.sh-noel .sh-noel__voucher-btn:hover {
+    transform: translateY(-2px);
+    background: #ffffff;
+}
+
+.sh-noel .sh-noel__voucher-btn small {
+    font-weight: 600;
+    color: #7c5211;
+}
+
+.sh-noel .sh-noel__promo-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.sh-noel .sh-noel__promo-cta {
+    padding: 0.56rem 1.05rem;
+    border-radius: 0.55rem;
+    background: linear-gradient(135deg, #ffe28c 0%, #eab242 100%);
+    color: #4b0509;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(24, 2, 4, 0.28);
+    transition: transform 0.2s ease;
+}
+
+.sh-noel .sh-noel__promo-cta:hover {
+    transform: translateY(-2px);
+}
+
+.sh-noel .sh-noel__promo-sublink {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--shn-gold-light);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.sh-noel .sh-noel__promo-sublink:hover {
+    text-decoration: underline;
+}
+
+/* Người tuyết 3D đứng ở góc phải dưới thanh khuyến mãi */
+.sh-noel .sh-noel__snowman-deco {
+    position: absolute;
+    right: 10px;
+    bottom: -4px;
+    width: 78px;
+    z-index: 8;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 14px rgba(24, 2, 4, 0.35));
+    animation: shNoelFloatGentle 5.1s ease-in-out infinite -1.5s;
+}
+
+.sh-noel .sh-noel__snowman-deco img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ---------------- ANIMATIONS CÔ LẬP ---------------- */
+@keyframes shNoelSantaBob {
+    0%, 100% { transform: translateX(-52%) translateY(0) rotate(0deg); }
+    50% { transform: translateX(-52%) translateY(-6px) rotate(-1deg); }
+}
+
+@keyframes shNoelFloatGentle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes shNoelGiftFloat {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-5px) rotate(3deg); }
+}
+
+@keyframes shNoelSnowFall {
+    0% { transform: translate3d(0, -10px, 0); }
+    50% { transform: translate3d(14px, 340px, 0); }
+    100% { transform: translate3d(-10px, 760px, 0); }
+}
+
+@keyframes shNoelGlint {
+    0%, 100% { opacity: 0.22; transform: scale(0.7) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.15) rotate(22deg); }
+}
+
+@keyframes shNoelBulbTwinkle {
+    0%, 100% { opacity: 0.55; filter: brightness(0.9); }
+    50% { opacity: 1; filter: brightness(1.35); }
+}
+
+@keyframes shNoelBellSway {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+}
+
+@keyframes shNoelBaubleSwing {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+
+/* ---------------- RESPONSIVE DESKTOP NHỎ / TABLET / MOBILE ---------------- */
+@media (max-width: 1080px) {
+    .sh-noel .sh-noel__main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sh-noel .sh-noel__banner-card {
+        min-height: 310px;
+    }
+
+    .sh-noel .sh-noel__promo-actions {
+        padding-right: 70px;
+    }
+}
+
+@media (max-width: 640px) {
+    .sh-noel {
+        margin: 4.35rem 0 1.05rem;
+    }
+
+    .sh-noel .sh-noel__santa-crown {
+        top: -64px;
+        width: 146px;
+    }
+
+    .sh-noel .sh-noel__shell {
+        padding: 3.4rem 0.72rem 0.9rem;
+        border-width: 3px;
+    }
+
+    .sh-noel .sh-noel__corner-ornament {
+        top: 6px;
+    }
+
+    .sh-noel .sh-noel__corner-ornament--left { left: 8px; }
+    .sh-noel .sh-noel__corner-ornament--right { right: 8px; }
+
+    .sh-noel .sh-noel__wreath-svg { width: 34px; height: 34px; }
+    .sh-noel .sh-noel__bells-svg { width: 32px; height: 32px; }
+    .sh-noel .sh-noel__bauble { display: none; }
+
+    .sh-noel .sh-noel__head {
+        padding: 0.45rem 14px 0.65rem;
+    }
+
+    .sh-noel .sh-noel__banner-card {
+        min-height: 325px;
+    }
+
+    .sh-noel .sh-noel__reindeer-deco {
+        width: 56px;
+        left: 8px;
+        top: 8px;
+    }
+
+    .sh-noel .sh-noel__product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.58rem;
+    }
+
+    .sh-noel .sh-noel__promo {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.85rem 72px 0.85rem 0.85rem;
+    }
+
+    .sh-noel .sh-noel__promo-actions {
+        width: 100%;
+    }
+
+    .sh-noel .sh-noel__snowman-deco {
+        width: 56px;
+        right: 6px;
+        bottom: 4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sh-noel .sh-noel__santa-crown,
+    .sh-noel .sh-noel__reindeer-deco,
+    .sh-noel .sh-noel__snowman-deco,
+    .sh-noel .sh-noel__gift-float,
+    .sh-noel .sh-noel__flake,
+    .sh-noel .sh-noel__glint,
+    .sh-noel .sh-noel__bulb-a,
+    .sh-noel .sh-noel__bulb-b,
+    .sh-noel .sh-noel__bells-svg,
+    .sh-noel .sh-noel__bauble {
+        animation: none !important;
+        transition: none !important;
+    }
+}

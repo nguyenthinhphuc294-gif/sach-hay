@@ -15,6 +15,7 @@ $shortcuts = [
     ['mo-hinh-do-choi', 'MÔ HÌNH', ['category'=>'Mô Hình - Đồ Chơi'], 'orange'],
 ];
 ?>
+<?php require __DIR__ . '/home-christmas.php'; ?>
 <section class="storefront-banners" aria-label="Khuyến mãi nổi bật">
     <div class="storefront-slider" data-hero-slider>
         <?php foreach ($slides as $index=>[$image,$heading,$caption,$params]):

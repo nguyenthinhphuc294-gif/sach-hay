@@ -34,7 +34,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     <?php endforeach; ?>
     <?php if (!empty($allowSpeculationRules)): ?>
     <script type="speculationrules">
-    {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/mo-hinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
+    {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/mo-hinh","/giang-sinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
     </script>
     <?php endif; ?>
     <?php if ($showIntroSplash): ?>
@@ -180,6 +180,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
             <a href="/"<?= ($home ?? false) ? ' aria-current="page"' : '' ?>>Trang Chủ</a>
             <a href="/books"<?= ($view === 'books' && !($home ?? false) && empty($isModelSection) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>Tất Cả Sách</a>
             <a href="/mo-hinh" class="nav-model-link"<?= !empty($isModelSection) ? ' aria-current="page"' : '' ?>>MÔ HÌNH</a>
+            <a href="/giang-sinh" class="nav-noel-link"<?= $view === 'giang-sinh' ? ' aria-current="page"' : '' ?>>Giáng Sinh</a>
             <a href="/wishlist"<?= $view === 'wishlist' ? ' aria-current="page"' : '' ?>>Yêu thích <span class="count nav-wishlist-badge" data-wishlist-badge hidden>0</span></a>
             <a href="/about"<?= $view === 'about' ? ' aria-current="page"' : '' ?>>Về chúng tôi &amp; Liên hệ</a>
             </nav>

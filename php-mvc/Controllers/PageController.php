@@ -191,6 +191,14 @@ final class PageController
             case '/contact':
                 $this->render('about', 'Về chúng tôi & Liên hệ');
                 break;
+            case '/giang-sinh':
+                require_once dirname(__DIR__) . '/Models/ChristmasCampaign.php';
+                $this->render(
+                    'giang-sinh',
+                    'Giáng Sinh An Lành Cùng Phúc Thịnh — Trang Trí Noel & Quà Tặng Sách',
+                    ChristmasCampaign::build($this->catalog, $this->db)
+                );
+                break;
             case '/wishlist':
                 $savedIds = $this->customer !== null ? $this->catalog->getWishlistIds($this->customer) : [];
                 $wishlistBooks = $savedIds !== [] ? $this->catalog->byIds($savedIds) : [];
@@ -739,6 +747,27 @@ final class PageController
                 ];
             }
             $structuredData[] = $bookSchema;
+        } elseif ($view === 'giang-sinh') {
+            $description = 'Không gian Giáng Sinh An Lành Cùng Phúc Thịnh 2026: Gợi ý trang trí góc nhà Before & After, đồ chơi lắp ráp Giáng sinh JAKI-LK005, văn phòng phẩm gói quà, sách thiếu nhi & ngoại văn ưu đãi thật tới 25%.';
+            $allowSpeculationRules = true;
+            $ogImage = Http::url('/christmas/noel-banner.jpg');
+            $structuredData[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'CollectionPage',
+                'name' => 'Giáng Sinh An Lành Cùng Phúc Thịnh',
+                'description' => $description,
+                'url' => $canonicalUrl,
+                'image' => $ogImage,
+                'isPartOf' => ['@id' => Http::url('/') . '#website'],
+            ];
+            $structuredData[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang chủ', 'item' => Http::url('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Giáng Sinh Phúc Thịnh', 'item' => $canonicalUrl],
+                ],
+            ];
         } elseif ($view === 'about') {
             $description = 'Giới thiệu Nhà sách Sách Hay tại Phước Tân, Biên Hòa, Đồng Nai — không gian sách thật, hỗ trợ đặt hàng online, đổi trả 7 ngày và liên hệ trực tiếp.';
             $allowSpeculationRules = true;

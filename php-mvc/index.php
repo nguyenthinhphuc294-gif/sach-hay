@@ -120,7 +120,7 @@ try {
             $rows = $db->run("SELECT id, created_at FROM books WHERE active=1 ORDER BY created_at DESC, id DESC LIMIT 5000")->fetchAll();
             $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
             $xml .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-            foreach ([['/', '1.0', 'daily'], ['/books', '0.9', 'daily'], ['/mo-hinh', '0.9', 'daily'], ['/about', '0.7', 'monthly']] as [$locPath, $prio, $freq]) {
+            foreach ([['/', '1.0', 'daily'], ['/books', '0.9', 'daily'], ['/mo-hinh', '0.9', 'daily'], ['/giang-sinh', '0.9', 'daily'], ['/about', '0.7', 'monthly']] as [$locPath, $prio, $freq]) {
                 $xml .= "  <url>\n";
                 $xml .= "    <loc>" . htmlspecialchars(Http::url($locPath), ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</loc>\n";
                 $xml .= "    <changefreq>$freq</changefreq>\n";

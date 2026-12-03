@@ -7398,6 +7398,40 @@ body:has(.cat-bento-section) {
 .nav-links a.nav-model-link[aria-current] {
     color: var(--red);
 }
+/* Mục chiến dịch Giáng Sinh */
+.nav-links a.nav-noel-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .28rem;
+    font-weight: 800;
+    color: #b91c1c;
+    background: linear-gradient(135deg, #fff1f2 0%, #fef3c7 100%);
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+    padding: .24rem .68rem;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.nav-links a.nav-noel-link::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: #15803d;
+    box-shadow: 0 0 0 2px #fde047;
+}
+.nav-links a.nav-noel-link:hover,
+.nav-links a.nav-noel-link[aria-current] {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #fffbeb;
+    border-color: #f59e0b;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, .22);
+    transform: translateY(-1px);
+}
+.nav-links a.nav-noel-link:hover::before,
+.nav-links a.nav-noel-link[aria-current]::before {
+    background: #fde047;
+    box-shadow: 0 0 6px #fef08a;
+}
 .category-menu div a.cat-menu-model {
     margin-top: .35rem;
     padding-top: .6rem;
