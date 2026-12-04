@@ -295,44 +295,6 @@ $marqueeBooks = [
             </section>
         </div>
     </div>
-
-    <!-- Câu hỏi thường gặp ngắn gọn (tối đa 2 câu mỗi mục) -->
-    <section class="about-faq" aria-labelledby="about-faq-heading" data-reveal>
-        <div class="about-faq__head">
-            <h2 id="about-faq-heading">Câu hỏi thường gặp</h2>
-            <p>Giải đáp nhanh những thắc mắc phổ biến khi đặt sách.</p>
-        </div>
-
-        <div class="about-faq__list">
-            <details class="about-faq__item">
-                <summary>Đơn hàng bao nhiêu thì được miễn phí vận chuyển?</summary>
-                <div class="about-faq__answer">
-                    <p>Sách Hay giao hàng toàn quốc và tự động miễn phí vận chuyển tiêu chuẩn cho đơn từ <strong>250.000 ₫</strong>. Bạn có thể xem trước phí áp dụng ngay trong giỏ hàng.</p>
-                </div>
-            </details>
-
-            <details class="about-faq__item">
-                <summary>Sách bị lỗi in ấn có được đổi trả không?</summary>
-                <div class="about-faq__answer">
-                    <p>Tụi mình hỗ trợ đổi trả miễn phí trong <strong>7 ngày</strong> nếu sách có lỗi từ nhà xuất bản hoặc lỗi in ấn. Bạn chỉ cần nhắn mã đơn qua biểu mẫu trên hoặc email <a href="mailto:nguyenthinhphuc294@gmail.com">nguyenthinhphuc294@gmail.com</a>.</p>
-                </div>
-            </details>
-
-            <details class="about-faq__item">
-                <summary>Cửa hàng hỗ trợ những cách thanh toán nào?</summary>
-                <div class="about-faq__answer">
-                    <p>Bạn có thể thanh toán tiền mặt khi nhận sách (<strong>COD</strong>) hoặc chọn <strong>Nhận tại nhà sách</strong> ở Phước Tân, Biên Hòa, Đồng Nai.</p>
-                </div>
-            </details>
-
-            <details class="about-faq__item">
-                <summary>Làm sao để tìm sách nhanh khi không nhớ rõ tên?</summary>
-                <div class="about-faq__answer">
-                    <p>Bạn chỉ cần gõ vài chữ không dấu vào ô tìm kiếm đầu trang hoặc bấm nút <strong>Trợ lý AI</strong> ở góc phải dưới để được gợi ý sách thật trong kho.</p>
-                </div>
-            </details>
-        </div>
-    </section>
 </div>
 
 <script src="/about.js?v=3" defer></script>

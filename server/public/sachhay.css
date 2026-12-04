@@ -6101,23 +6101,23 @@ details.order p,
 .pear-scroll-runway {
     position: relative;
     width: min(1248px, 100% - 2rem);
-    height: 5350vh;
+    height: calc(100vh - var(--sh-header-h, 156px) - 2rem);
+    height: calc(100dvh - var(--sh-header-h, 156px) - 2rem);
+    min-height: 420px;
+    max-height: 720px;
     background: transparent;
     margin: 1rem auto 0;
     padding: 0;
 }
 
 .pear-scroll-runway__sticky {
-    position: sticky;
-    top: calc(var(--sh-header-h, 156px) + 1rem);
+    position: relative;
     width: 100%;
-    height: calc(100vh - var(--sh-header-h, 156px) - 2rem);
-    height: calc(100dvh - var(--sh-header-h, 156px) - 2rem);
+    height: 100%;
     overflow: hidden;
     border-radius: .7rem;
     background: #0b0a09;
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
-    will-change: opacity;
 }
 
 .pear-scroll-runway__frame {
@@ -6131,20 +6131,19 @@ details.order p,
 }
 
 .main-after-pear {
-    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity;
+    opacity: 1;
 }
 
 @media (max-width: 860px) {
     .pear-scroll-runway {
         width: 100%;
-        height: 7300vh;
+        height: clamp(320px, 65dvh, 520px);
+        min-height: 0;
+        max-height: none;
         margin: 0;
     }
     .pear-scroll-runway__sticky {
-        top: 0;
-        height: 100vh;
-        height: 100dvh;
+        height: 100%;
         border-radius: 0;
         box-shadow: none;
     }

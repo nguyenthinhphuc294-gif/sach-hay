@@ -37,16 +37,8 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/mo-hinh","/giang-sinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
     </script>
     <?php endif; ?>
-    <?php if ($showIntroSplash): ?>
-    <script>
-        if ('scrollRestoration' in history) {
-            history.scrollRestoration = 'manual';
-        }
-        window.scrollTo(0, 0);
-    </script>
-    <?php endif; ?>
-    <link rel="stylesheet" href="/sachhay.css?v=17">
-    <script src="/sachhay.js?v=12" defer></script>
+    <link rel="stylesheet" href="/sachhay.css?v=19">
+    <script src="/sachhay.js?v=15" defer></script>
 </head>
 <body<?= ($view === 'admin') ? ' class="admin-app-body"' : '' ?> data-authenticated="<?= $email ? '1' : '0' ?>">
 <?php if ($view === 'admin'): ?>
@@ -54,10 +46,6 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
 <?php else: ?>
 <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
 <header class="site-header">
-    <div class="announcement"><div class="wrap topbar">
-        <span><?php $icon = 'sparkles'; require __DIR__ . '/store-icon.php'; ?> Hội sách Sách Hay 2026 · Freeship đơn từ 250.000 ₫</span>
-        <div><a href="/orders"><?php $icon = 'truck'; require __DIR__ . '/store-icon.php'; ?> Tra cứu đơn hàng</a><a href="/about">Liên hệ</a></div>
-    </div></div>
     <div class="wrap header-row">
         <a class="brand header-brand" href="/"><span class="brand-mark"><?php $icon = 'book'; require __DIR__ . '/store-icon.php'; ?></span><span><b>Sách <em>Hay</em></b><small>NHÀ SÁCH TRỰC TUYẾN</small></span></a>
         <form class="search" action="/books" role="search">
@@ -179,8 +167,8 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
             <nav class="nav-links" aria-label="Danh mục">
             <a href="/"<?= ($home ?? false) ? ' aria-current="page"' : '' ?>>Trang Chủ</a>
             <a href="/books"<?= ($view === 'books' && !($home ?? false) && empty($isModelSection) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>Tất Cả Sách</a>
-            <a href="/mo-hinh" class="nav-model-link"<?= !empty($isModelSection) ? ' aria-current="page"' : '' ?>>MÔ HÌNH</a>
-            <a href="/giang-sinh" class="nav-noel-link"<?= $view === 'giang-sinh' ? ' aria-current="page"' : '' ?>>Giáng Sinh</a>
+            <a href="/mo-hinh"<?= !empty($isModelSection) ? ' aria-current="page"' : '' ?>>Mô Hình</a>
+            <a href="/giang-sinh"<?= $view === 'giang-sinh' ? ' aria-current="page"' : '' ?>>Giáng Sinh</a>
             <a href="/wishlist"<?= $view === 'wishlist' ? ' aria-current="page"' : '' ?>>Yêu thích <span class="count nav-wishlist-badge" data-wishlist-badge hidden>0</span></a>
             <a href="/about"<?= $view === 'about' ? ' aria-current="page"' : '' ?>>Về chúng tôi &amp; Liên hệ</a>
             </nav>

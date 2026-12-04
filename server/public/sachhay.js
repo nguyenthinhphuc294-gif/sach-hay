@@ -5,8 +5,7 @@
 function switchAuthTab(tab) {
     const panels = {
         'login': document.getElementById('auth-panel-login'),
-        'register': document.getElementById('auth-panel-register'),
-        'lookup': document.getElementById('auth-panel-lookup')
+        'register': document.getElementById('auth-panel-register')
     };
     for (const k in panels) {
         if (panels[k]) {
@@ -17,8 +16,7 @@ function switchAuthTab(tab) {
     }
     const tabs = {
         'login': document.getElementById('tab-btn-login'),
-        'register': document.getElementById('tab-btn-register'),
-        'lookup': document.getElementById('tab-btn-lookup')
+        'register': document.getElementById('tab-btn-register')
     };
     for (const t in tabs) {
         if (tabs[t]) {
@@ -77,8 +75,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('auth-panel-login')) {
         if (hash === 'register') {
             switchAuthTab('register');
-        } else if (hash === 'lookup' || (window.location.pathname === '/orders' && document.getElementById('auth-panel-lookup'))) {
-            switchAuthTab('lookup');
         } else {
             switchAuthTab('login');
         }
@@ -182,84 +178,48 @@ const pearSticky = document.getElementById('sachhay-pear-sticky');
 const pearFrame = document.getElementById('sachhay-intro-frame');
 const mainAfterPear = document.querySelector('.main-after-pear');
 if (pearRunway && pearSticky && pearFrame) {
-    // Requirement:
-    // 1. Always start at y = 0 on every "/" visit & F5 reload (NO sessionStorage/localStorage/cookie).
-    // 2. Full-bleed 100% width directly underneath <header class="site-header">.
-    // 3. Driven by the user's own manual scroll (wheel / touch / scrollbar), NEVER auto-scrolling!
-    // 4. At the end of the animation runway, smoothly fades into the Sách Hay homepage below.
-    let promoNotified = false;
-    let rafPending = false;
-
-    function syncPearRunway() {
-        rafPending = false;
-        const rect = pearRunway.getBoundingClientRect();
-        const stickyH = pearSticky.offsetHeight || window.innerHeight;
-        const headerOffset = (siteHeader && window.getComputedStyle(siteHeader).position === 'sticky')
-            ? siteHeader.getBoundingClientRect().height
-            : 0;
-        const stickyTopVal = parseFloat(window.getComputedStyle(pearSticky).top);
-        const stickyTopOffset = Number.isFinite(stickyTopVal) ? stickyTopVal : headerOffset;
-        const totalTravel = Math.max(1, pearRunway.offsetHeight - stickyH);
-        const scrolledIntoRunway = Math.max(0, stickyTopOffset - rect.top);
-
-        // First 95% of runway drives 0% -> 100% of the pear-scene animation;
-        // Final 5% cross-fades smoothly into the Sách Hay bookstore content below.
-        const animSpan = totalTravel * 0.95;
-        const fadeSpan = Math.max(1, totalTravel - animSpan);
-        const animProgress = Math.max(0, Math.min(1, scrolledIntoRunway / animSpan));
-        const fadeOut = scrolledIntoRunway <= animSpan
-            ? 0
-            : Math.max(0, Math.min(1, (scrolledIntoRunway - animSpan) / fadeSpan));
-
-        pearSticky.style.opacity = (1 - fadeOut * 0.92).toFixed(3);
-        if (mainAfterPear) {
-            mainAfterPear.style.opacity = scrolledIntoRunway < animSpan * 0.92
-                ? '0.25'
-                : '1';
-        }
-
-        if (pearFrame.contentWindow) {
-            pearFrame.contentWindow.postMessage({
-                type: 'pear-sync-scroll',
-                progress: animProgress
-            }, window.location.origin);
-        }
-
-        if (!promoNotified && scrolledIntoRunway >= totalTravel) {
-            promoNotified = true;
-            window.dispatchEvent(new CustomEvent('sachhay:splash-finished'));
-        }
+    // Keep the banner decoupled from the main page scrollbar:
+    // scrolling anywhere outside plays/scrolls the page normally, while
+    // scrolling the wheel inside this frame drives the banner video 0% <-> 100%.
+    if (mainAfterPear) {
+        mainAfterPear.style.opacity = '1';
     }
-
-    function requestSync() {
-        if (!rafPending) {
-            rafPending = true;
-            window.requestAnimationFrame(syncPearRunway);
-        }
-    }
-
     updateHeaderHeightVar();
-    window.scrollTo(0, 0);
-    window.addEventListener('resize', () => {
-        updateHeaderHeightVar();
-        requestSync();
-    }, { passive: true });
-    window.addEventListener('scroll', requestSync, { passive: true });
-    pearFrame.addEventListener('load', requestSync);
+    window.addEventListener('resize', updateHeaderHeightVar, { passive: true });
 
-    window.addEventListener('pointermove', e => {
+    let bannerProgress = 0;
+    const BANNER_SCROLL_SPAN = 2000;
+
+    function postBannerProgress() {
+        if (!pearFrame.contentWindow) return;
+        pearFrame.contentWindow.postMessage({
+            type: 'pear-sync-scroll',
+            progress: bannerProgress
+        }, window.location.origin);
+    }
+
+    pearFrame.addEventListener('load', postBannerProgress);
+
+    pearRunway.addEventListener('wheel', e => {
+        if (!pearFrame.contentWindow || !e.deltaY) return;
+        const goingDown = e.deltaY > 0;
+        const goingUp = e.deltaY < 0;
+        if ((goingDown && bannerProgress < 1) || (goingUp && bannerProgress > 0)) {
+            e.preventDefault();
+            bannerProgress = Math.max(0, Math.min(1, bannerProgress + e.deltaY / BANNER_SCROLL_SPAN));
+            postBannerProgress();
+        }
+    }, { passive: false });
+
+    pearRunway.addEventListener('pointermove', e => {
         if (!pearFrame.contentWindow) return;
         const r = pearSticky.getBoundingClientRect();
-        if (e.clientY >= r.top && e.clientY <= r.bottom) {
-            pearFrame.contentWindow.postMessage({
-                type: 'pear-sync-pointer',
-                x: e.clientX - r.left,
-                y: e.clientY - r.top
-            }, window.location.origin);
-        }
+        pearFrame.contentWindow.postMessage({
+            type: 'pear-sync-pointer',
+            x: e.clientX - r.left,
+            y: e.clientY - r.top
+        }, window.location.origin);
     }, { passive: true });
-
-    requestSync();
 }
 
 const promo = document.querySelector('[data-promo]');
@@ -281,13 +241,7 @@ function openPromoModalIfEligible() {
     }
 }
 if (promo && !motion.matches) {
-    if (pearRunway) {
-        window.addEventListener('sachhay:splash-finished', () => {
-            setTimeout(openPromoModalIfEligible, 400);
-        }, { once: true });
-    } else {
-        openPromoModalIfEligible();
-    }
+    openPromoModalIfEligible();
 }
 
 for (const payment of document.querySelectorAll('[data-payment-url]')) {

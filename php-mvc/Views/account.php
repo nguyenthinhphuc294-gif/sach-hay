@@ -33,9 +33,6 @@
                 <button type="button" class="auth-tab" id="tab-btn-register" onclick="switchAuthTab('register')" role="tab" aria-selected="false" aria-controls="auth-panel-register">
                     Đăng Ký
                 </button>
-                <button type="button" class="auth-tab" id="tab-btn-lookup" onclick="switchAuthTab('lookup')" role="tab" aria-selected="false" aria-controls="auth-panel-lookup">
-                    Tra Cứu Đơn
-                </button>
             </div>
 
             <div class="auth-body">
@@ -126,23 +123,6 @@
                         </p>
                     </form>
                 </div>
-
-                <!-- FORM TRA CỨU ĐƠN HÀNG KHÔNG CẦN ĐĂNG NHẬP -->
-                <div id="auth-panel-lookup" class="auth-panel" role="tabpanel" aria-labelledby="tab-btn-lookup" style="display: none;" hidden>
-                    <form id="guestOrderLookupForm" class="auth-form">
-                        <p id="lookupFormAlert" class="inline-alert" role="alert" hidden></p>
-                        <div class="form-group">
-                            <label for="lookup-order-code">Mã đơn hàng</label>
-                            <input type="text" id="lookup-order-code" required minlength="5" maxlength="40" autocomplete="off" placeholder="Ví dụ: SACHHAY... hoặc SH-...">
-                        </div>
-                        <div class="form-group">
-                            <label for="lookup-contact">Số điện thoại hoặc Email đặt đơn</label>
-                            <input type="text" id="lookup-contact" required minlength="6" maxlength="120" placeholder="Ví dụ: 09xxxxxxxx hoặc email@gmail.com">
-                        </div>
-                        <button type="submit" id="lookupSubmitBtn" class="auth-btn-primary">Kiểm Tra Trạng Thái Đơn</button>
-                        <div id="lookupOrderResult" class="lookup-result-box" hidden></div>
-                    </form>
-                </div>
             </div>
         </div>
     </div>
@@ -152,97 +132,6 @@
         var el = document.getElementById(id);
         if (el) el.hidden = !el.hidden;
     }
-
-    (function () {
-        var lookupForm = document.getElementById('guestOrderLookupForm');
-        if (!lookupForm) return;
-        var statusMap = {
-            pending: ['Chờ xác nhận', 'badge-pending'],
-            confirmed: ['Đã xác nhận', 'badge-confirmed'],
-            processing: ['Đang chuẩn bị sách', 'badge-processing'],
-            shipping: ['Đang giao hàng', 'badge-shipping'],
-            completed: ['Hoàn thành', 'badge-completed'],
-            cancelled: ['Đã hủy', 'badge-cancelled']
-        };
-        lookupForm.addEventListener('submit', async function (e) {
-            e.preventDefault();
-            var alertEl = document.getElementById('lookupFormAlert');
-            var resultBox = document.getElementById('lookupOrderResult');
-            var btn = document.getElementById('lookupSubmitBtn');
-            var codeEl = document.getElementById('lookup-order-code');
-            var contactEl = document.getElementById('lookup-contact');
-            var csrfMeta = document.querySelector('meta[name="csrf-token"]');
-            var csrf = csrfMeta ? csrfMeta.getAttribute('content') || '' : '';
-
-            if (alertEl) alertEl.hidden = true;
-            if (resultBox) { resultBox.hidden = true; resultBox.textContent = ''; }
-            if (btn) btn.disabled = true;
-
-            try {
-                var res = await fetch('/api/orders/lookup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-SachHay-Request': '1' },
-                    body: JSON.stringify({
-                        orderCode: (codeEl?.value || '').trim(),
-                        contact: (contactEl?.value || '').trim(),
-                        csrf: csrf
-                    })
-                });
-                var data = await res.json();
-                if (!res.ok) throw new Error(data.message || 'Không tìm thấy đơn hàng phù hợp.');
-
-                if (resultBox) {
-                    var card = document.createElement('div');
-                    card.className = 'lookup-result-card';
-
-                    var top = document.createElement('div');
-                    top.className = 'lookup-head';
-                    var codeStrong = document.createElement('strong');
-                    codeStrong.textContent = 'Đơn #' + data.orderCode;
-                    var stInfo = statusMap[data.status] || [data.status, 'badge-pending'];
-                    var stBadge = document.createElement('span');
-                    stBadge.className = 'lookup-status-pill ' + stInfo[1];
-                    stBadge.textContent = stInfo[0];
-                    top.append(codeStrong, stBadge);
-
-                    var meta = document.createElement('p');
-                    meta.className = 'lookup-meta';
-                    meta.textContent = [data.customerLabel, data.deliveryArea, String(data.createdAt || '').slice(0, 10)].filter(Boolean).join(' · ');
-
-                    var list = document.createElement('ul');
-                    list.className = 'lookup-items-list';
-                    (Array.isArray(data.items) ? data.items : []).forEach(function (it) {
-                        var li = document.createElement('li');
-                        var nm = document.createElement('span');
-                        nm.textContent = (it.title || '') + ' × ' + (it.quantity || 1);
-                        var pr = document.createElement('strong');
-                        pr.textContent = Number(it.total || 0).toLocaleString('vi-VN') + ' ₫';
-                        li.append(nm, pr);
-                        list.appendChild(li);
-                    });
-
-                    var totRow = document.createElement('div');
-                    totRow.className = 'lookup-total-row';
-                    var totLbl = document.createElement('span');
-                    totLbl.textContent = 'Tổng thanh toán (' + (data.paymentMethod || '') + ')';
-                    var totVal = document.createElement('strong');
-                    totVal.textContent = Number(data.total || 0).toLocaleString('vi-VN') + ' ₫';
-                    totRow.append(totLbl, totVal);
-
-                    card.append(top, meta, list, totRow);
-                    resultBox.appendChild(card);
-                    resultBox.hidden = false;
-                }
-            } catch (err) {
-                if (alertEl) {
-                    alertEl.textContent = err.message || 'Tra cứu thất bại.';
-                    alertEl.hidden = false;
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
-        });
-    })();
     </script>
 
 <?php else: ?>
