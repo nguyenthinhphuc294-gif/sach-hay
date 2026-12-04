@@ -109,7 +109,7 @@ $heroSparkles = [
     [90, 22], [15, 42], [61, 45], [82, 38], [52, 74], [93, 68],
 ];
 ?>
-<link rel="stylesheet" href="/giang-sinh.css?v=14">
+<link rel="stylesheet" href="/giang-sinh.css?v=13">
 
 <div class="sh-gs" id="shGsRoot">
     <!-- 50 Bông tuyết nhẹ trên nền đỏ (chế độ fixed pointer-events: none) -->
@@ -239,75 +239,9 @@ $heroSparkles = [
             <div class="sh-gs__c-stage" id="shGsBaStage" style="--split: 50%;">
                 <!-- Lớp sau: Góc nhà đón Noel (khớp từng pixel với ảnh gốc) -->
                 <picture class="sh-gs__c-img sh-gs__c-img--after">
-                    <source type="image/webp" srcset="/christmas/v2/ba-room-after.webp">
-                    <img src="/christmas/v2/ba-room-after.jpg" alt="Góc nhà sau khi trang trí Giáng Sinh với cây thông Noel và hộp quà" width="1200" height="633" decoding="async" draggable="false">
+                    <source type="image/webp" srcset="/christmas/v2/ba-room-after.webp?v=2">
+                    <img src="/christmas/v2/ba-room-after.jpg?v=2" alt="Góc nhà sau khi trang trí Giáng Sinh với cây thông Noel và hộp quà" width="1200" height="633" decoding="async" draggable="false">
                 </picture>
-                <div class="sh-gs__c-after-decor" aria-hidden="true">
-                    <!-- Ánh sáng ấm & tuyết nhẹ phía Noel -->
-                    <div class="sh-gs__c-warm-glow"></div>
-
-                    <!-- Vòng hoa nguyệt quế treo tường trái -->
-                    <svg class="sh-gs__c-wreath" viewBox="0 0 120 120" fill="none">
-                        <circle cx="60" cy="62" r="38" stroke="#165b33" stroke-width="18"/>
-                        <circle cx="60" cy="62" r="38" stroke="#237a46" stroke-width="10" stroke-dasharray="10 7"/>
-                        <circle cx="60" cy="62" r="38" stroke="#2e8b57" stroke-width="4" stroke-dasharray="4 9"/>
-                        <circle cx="32" cy="40" r="5" fill="#d62828"/>
-                        <circle cx="88" cy="42" r="5" fill="#f6c453"/>
-                        <circle cx="24" cy="72" r="4.5" fill="#f6c453"/>
-                        <circle cx="94" cy="74" r="5" fill="#d62828"/>
-                        <circle cx="46" cy="96" r="4.5" fill="#d62828"/>
-                        <circle cx="74" cy="95" r="4.5" fill="#f6c453"/>
-                        <path d="M44 26 C34 12 52 8 60 23 C68 8 86 12 76 26 L60 32 Z" fill="#c81e2b"/>
-                        <path d="M55 30 L45 48 L53 45 Z" fill="#b11622"/>
-                        <path d="M65 30 L75 48 L67 45 Z" fill="#b11622"/>
-                    </svg>
-
-                    <!-- Dây thông & đèn LED treo ngang khung cửa sổ -->
-                    <svg class="sh-gs__c-garland" viewBox="0 0 420 96" fill="none">
-                        <path d="M8 14 Q105 56 210 22 Q315 56 412 14" stroke="#14532d" stroke-width="16" stroke-linecap="round"/>
-                        <path d="M8 14 Q105 56 210 22 Q315 56 412 14" stroke="#1f7a44" stroke-width="9" stroke-dasharray="10 6" stroke-linecap="round"/>
-                        <!-- Ngôi sao & quả châu treo cửa sổ -->
-                        <line x1="88" y1="36" x2="88" y2="66" stroke="#f6d365" stroke-width="1.5"/>
-                        <polygon points="88,66 91,73 98,73 92,77 94,84 88,80 82,84 84,77 78,73 85,73" fill="#ffe082"/>
-                        <line x1="210" y1="26" x2="210" y2="62" stroke="#f6d365" stroke-width="1.5"/>
-                        <circle cx="210" cy="70" r="8" fill="#c81e2b" stroke="#f6d365" stroke-width="1.5"/>
-                        <line x1="332" y1="36" x2="332" y2="66" stroke="#f6d365" stroke-width="1.5"/>
-                        <polygon points="332,66 335,73 342,73 336,77 338,84 332,80 326,84 328,77 322,73 329,73" fill="#ffe082"/>
-                        <!-- Bóng đèn LED ấm -->
-                        <circle class="sh-gs__c-bulb is-a" cx="44" cy="28" r="4.5" fill="#ffe484"/>
-                        <circle class="sh-gs__c-bulb is-b" cx="122" cy="36" r="4.5" fill="#ff6b6b"/>
-                        <circle class="sh-gs__c-bulb is-a" cx="168" cy="29" r="4.5" fill="#ffe484"/>
-                        <circle class="sh-gs__c-bulb is-b" cx="252" cy="29" r="4.5" fill="#ffe484"/>
-                        <circle class="sh-gs__c-bulb is-a" cx="298" cy="36" r="4.5" fill="#4ade80"/>
-                        <circle class="sh-gs__c-bulb is-b" cx="376" cy="28" r="4.5" fill="#ffe484"/>
-                    </svg>
-
-                    <!-- Tất Giáng Sinh đỏ treo cạnh kệ tủ phải -->
-                    <svg class="sh-gs__c-stocking" viewBox="0 0 84 110" fill="none">
-                        <rect x="20" y="10" width="38" height="16" rx="5" fill="#fffaf0" stroke="#e5dcc5" stroke-width="1.5"/>
-                        <path d="M24 26 H54 V66 C54 78 68 80 68 91 C68 100 58 104 46 104 H28 C20 104 16 96 18 86 L24 64 Z" fill="#c81e2b"/>
-                        <path d="M22 86 C20 96 24 102 32 103" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/>
-                        <circle cx="39" cy="48" r="5" fill="#f6c453"/>
-                    </svg>
-
-                    <!-- Hộp quà & nến thơm Noel trên bàn trà -->
-                    <svg class="sh-gs__c-table-decor" viewBox="0 0 180 80" fill="none">
-                        <rect x="14" y="34" width="38" height="32" rx="4" fill="#b91c1c"/>
-                        <rect x="30" y="34" width="6" height="32" fill="#f6c453"/>
-                        <rect x="14" y="47" width="38" height="6" fill="#f6c453"/>
-                        <path d="M24 34 C18 24 30 24 33 34 C36 24 48 24 42 34 Z" fill="#f6c453"/>
-                        <ellipse cx="145" cy="40" rx="6" ry="10" fill="#ffe082" opacity="0.75"/>
-                        <ellipse cx="145" cy="41" rx="3" ry="6" fill="#fff7d6"/>
-                    </svg>
-
-                    <!-- Các hạt ánh sáng lấp lánh trên góc nhà Noel -->
-                    <span class="sh-gs__c-sparkle" style="left: 19%; top: 18%; animation-delay: 0s;"></span>
-                    <span class="sh-gs__c-sparkle" style="left: 47%; top: 22%; animation-delay: -0.9s;"></span>
-                    <span class="sh-gs__c-sparkle" style="left: 61%; top: 29%; animation-delay: -1.7s;"></span>
-                    <span class="sh-gs__c-sparkle" style="left: 76%; top: 44%; animation-delay: -0.5s;"></span>
-                    <span class="sh-gs__c-sparkle" style="left: 84%; top: 32%; animation-delay: -1.3s;"></span>
-                    <span class="sh-gs__c-sparkle" style="left: 26%; top: 58%; animation-delay: -2.1s;"></span>
-                </div>
                 <span class="sh-gs__c-pill sh-gs__c-pill--right">GÓC NHÀ ĐÓN NOEL</span>
 
                 <!-- Lớp trước: Góc nhà ngày thường -->
