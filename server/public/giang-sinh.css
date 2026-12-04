@@ -427,6 +427,7 @@
 .sh-gs__c-before-wrap {
     position: absolute;
     inset: 0;
+    z-index: 2;
     clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
     pointer-events: none;
 }
@@ -453,6 +454,7 @@
 
 .sh-gs__c-pill--right {
     right: 14px;
+    z-index: 1;
     background: #174b38;
     color: #ffffff;
 }

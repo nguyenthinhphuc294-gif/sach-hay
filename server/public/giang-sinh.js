@@ -55,7 +55,8 @@
     const baRange = document.getElementById('shGsBaRange');
     if (baStage && baRange instanceof HTMLInputElement) {
         const setSplit = (pct) => {
-            const clamped = Math.min(97, Math.max(3, Number(pct) || 50));
+            const num = Number(pct);
+            const clamped = Math.min(100, Math.max(0, Number.isFinite(num) ? num : 50));
             baStage.style.setProperty('--split', `${clamped}%`);
             baStage.classList.add('is-touched');
             if (Math.abs(Number(baRange.value) - clamped) > 0.5) {

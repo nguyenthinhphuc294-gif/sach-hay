@@ -109,7 +109,7 @@ $heroSparkles = [
     [90, 22], [15, 42], [61, 45], [82, 38], [52, 74], [93, 68],
 ];
 ?>
-<link rel="stylesheet" href="/giang-sinh.css?v=13">
+<link rel="stylesheet" href="/giang-sinh.css?v=14">
 
 <div class="sh-gs" id="shGsRoot">
     <!-- 50 Bông tuyết nhẹ trên nền đỏ (chế độ fixed pointer-events: none) -->
@@ -259,7 +259,7 @@ $heroSparkles = [
                 </div>
 
                 <label class="sr-only" for="shGsBaRange">Thanh trượt so sánh góc nhà ngày thường và góc nhà đón Noel</label>
-                <input id="shGsBaRange" type="range" min="3" max="97" value="50" class="sh-gs__c-range">
+                <input id="shGsBaRange" type="range" min="0" max="100" value="50" class="sh-gs__c-range">
             </div>
 
             <div class="sh-gs__c-bottom">
@@ -549,4 +549,4 @@ $heroSparkles = [
     </button>
 </div>
 
-<script src="/giang-sinh.js?v=2" defer></script>
+<script src="/giang-sinh.js?v=3" defer></script>
