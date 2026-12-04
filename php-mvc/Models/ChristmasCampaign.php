@@ -124,6 +124,22 @@ final class ChristmasCampaign
         $skillBooks = array_slice($catalog->browse('', 'Tâm Lý - Kỹ Năng', 'popular', 1, ['perPage' => 12])['books'], 0, 10);
         $mangaBooks = array_slice($catalog->browse('', 'Manga - Comic', 'popular', 1, ['perPage' => 12])['books'], 0, 10);
 
+        // Lưới "Gợi ý cho bạn" 10 sản phẩm phối hợp đa dạng (sách hay + mô hình + VPP)
+        $suggestedMix = [];
+        $seenSug = [];
+        foreach ([$bestsellerBooks, $toyBuild, $litBooks, $stnNotes, $childBooks] as $bucket) {
+            foreach (array_slice($bucket, 0, 3) as $cand) {
+                $cid = (string) ($cand['id'] ?? '');
+                if ($cid !== '' && !isset($seenSug[$cid])) {
+                    $seenSug[$cid] = true;
+                    $suggestedMix[] = $cand;
+                    if (count($suggestedMix) >= 10) {
+                        break 2;
+                    }
+                }
+            }
+        }
+
         // Bento featured products (4 real highlight IDs from DB)
         $bentoPrimary = $xmasClock ?: ($toyBuild[0] ?? $saleBooks[0] ?? null);
         $bentoBooks = array_slice($saleBooks, 0, 2);
@@ -140,6 +156,7 @@ final class ChristmasCampaign
             $litBooks,
             $skillBooks,
             $mangaBooks,
+            $suggestedMix,
         ];
 
         $allIds = [];
@@ -183,6 +200,7 @@ final class ChristmasCampaign
             'litBooks' => $litBooks,
             'skillBooks' => $skillBooks,
             'mangaBooks' => $mangaBooks,
+            'suggestedMix' => $suggestedMix,
             'bentoPrimary' => $bentoPrimary,
             'bentoBooks' => $bentoBooks,
             'ratingMap' => $ratingMap,

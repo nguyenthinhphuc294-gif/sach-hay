@@ -4,143 +4,86 @@
 
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 1. Tuyết rơi nhẹ giới hạn trong trang Giáng Sinh (tự tạm dừng khi khuất màn hình / tab ẩn)
-    const canvas = document.getElementById('shGsSnow');
-    if (canvas instanceof HTMLCanvasElement && !prefersReducedMotion) {
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-            const count = window.innerWidth < 768 ? 28 : 48;
-            const flakes = Array.from({ length: count }, (_, idx) => ({
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
-                r: 1.4 + Math.random() * 2.6,
-                vy: 0.45 + Math.random() * 0.9,
-                vx: (Math.random() - 0.5) * 0.45,
-                alpha: 0.32 + Math.random() * 0.48,
-                gold: idx % 7 === 0,
-            }));
-
-            const resize = () => {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            };
-            resize();
-            window.addEventListener('resize', resize, { passive: true });
-
-            let rafId = 0;
-            const tick = () => {
-                if (document.hidden) {
-                    rafId = requestAnimationFrame(tick);
-                    return;
-                }
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                for (const f of flakes) {
-                    f.y += f.vy;
-                    f.x += f.vx + Math.sin(f.y * 0.014) * 0.25;
-                    if (f.y > canvas.height + 6) {
-                        f.y = -6;
-                        f.x = Math.random() * canvas.width;
-                    }
-                    if (f.x > canvas.width + 6) f.x = -6;
-                    if (f.x < -6) f.x = canvas.width + 6;
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fillStyle = f.gold
-                        ? `rgba(253, 224, 71, ${f.alpha.toFixed(2)})`
-                        : `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
-                    ctx.fill();
-                }
-                rafId = requestAnimationFrame(tick);
-            };
-            rafId = requestAnimationFrame(tick);
-            window.addEventListener('pagehide', () => cancelAnimationFrame(rafId), { once: true });
+    // 1. Tạo 50 bông tuyết nhẹ rơi đều trên nền đỏ (chế độ CSS transform mượt nhẹ)
+    const snowContainer = document.getElementById('shGsSnow');
+    if (snowContainer && !prefersReducedMotion) {
+        const flakeCount = window.innerWidth < 768 ? 26 : 50;
+        const frag = document.createDocumentFragment();
+        const glyphs = ['❄', '❅', '❆', '✻'];
+        for (let i = 0; i < flakeCount; i++) {
+            const el = document.createElement('span');
+            el.className = 'sh-gs__flake';
+            el.textContent = glyphs[i % glyphs.length];
+            const leftPct = (i * 19.7 + (i % 5) * 3.1) % 98;
+            const sizePx = 10 + (i % 5) * 4;
+            const durSec = 8 + (i % 7) * 2.1;
+            const delaySec = -((i * 1.37) % durSec);
+            const swayPx = (i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 6);
+            el.style.left = `${leftPct.toFixed(1)}%`;
+            el.style.fontSize = `${sizePx}px`;
+            el.style.opacity = (0.35 + (i % 4) * 0.16).toFixed(2);
+            el.style.animationDuration = `${durSec.toFixed(1)}s`;
+            el.style.animationDelay = `${delaySec.toFixed(1)}s`;
+            el.style.setProperty('--sway', `${swayPx}px`);
+            frag.appendChild(el);
         }
+        snowContainer.appendChild(frag);
     }
 
-    // 2. Đồng hồ đếm ngược Giáng Sinh (Ngày / Giờ / Phút / Giây) & Flash Sale Giờ Vàng
+    // 2. Đồng hồ đếm ngược 25/12 realtime
     const pad2 = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
-    const heroCd = root.querySelector('[data-gs-countdown]');
-    const flashCd = root.querySelector('[data-gs-flash]');
-
-    const updateClocks = () => {
-        const nowSec = Math.floor(Date.now() / 1000);
-        if (heroCd instanceof HTMLElement) {
-            const target = Number(heroCd.dataset.gsCountdown || 0);
-            const left = Math.max(0, target - nowSec);
-            const dEl = heroCd.querySelector('[data-cd-d]');
-            const hEl = heroCd.querySelector('[data-cd-h]');
-            const mEl = heroCd.querySelector('[data-cd-m]');
-            const sEl = heroCd.querySelector('[data-cd-s]');
+    const cdBox = root.querySelector('[data-gs-countdown]');
+    if (cdBox instanceof HTMLElement) {
+        const targetTs = Number(cdBox.dataset.gsCountdown || 0);
+        const dEl = cdBox.querySelector('[data-cd-d]');
+        const hEl = cdBox.querySelector('[data-cd-h]');
+        const mEl = cdBox.querySelector('[data-cd-m]');
+        const sEl = cdBox.querySelector('[data-cd-s]');
+        const updateClock = () => {
+            const left = Math.max(0, targetTs - Math.floor(Date.now() / 1000));
             if (dEl) dEl.textContent = pad2(left / 86400);
             if (hEl) hEl.textContent = pad2((left % 86400) / 3600);
             if (mEl) mEl.textContent = pad2((left % 3600) / 60);
             if (sEl) sEl.textContent = pad2(left % 60);
-        }
-        if (flashCd instanceof HTMLElement) {
-            const target = Number(flashCd.dataset.gsFlash || 0);
-            const left = Math.max(0, target - nowSec);
-            const hEl = flashCd.querySelector('[data-fc-h]');
-            const mEl = flashCd.querySelector('[data-fc-m]');
-            const sEl = flashCd.querySelector('[data-fc-s]');
-            if (hEl) hEl.textContent = pad2(left / 3600);
-            if (mEl) mEl.textContent = pad2((left % 3600) / 60);
-            if (sEl) sEl.textContent = pad2(left % 60);
-        }
-    };
-    updateClocks();
-    window.setInterval(updateClocks, 1000);
+        };
+        updateClock();
+        window.setInterval(updateClock, 1000);
+    }
 
-    // 3. Thanh trượt Before / After Góc Nhà Noel (kéo chuột/touch + bàn phím + nút preset)
+    // 3. Thanh trượt Before / After Góc Nhà Noel (chuột, touch, range input)
     const baStage = document.getElementById('shGsBaStage');
     const baRange = document.getElementById('shGsBaRange');
-    const baPresets = root.querySelectorAll('[data-ba-set]');
-
-    const applyBaPercent = (pct) => {
-        if (!baStage) return;
-        const clamped = Math.min(96, Math.max(4, Number(pct) || 50));
-        baStage.style.setProperty('--pos', `${clamped}%`);
-        if (baRange instanceof HTMLInputElement && Number(baRange.value) !== Math.round(clamped)) {
-            baRange.value = String(Math.round(clamped));
-        }
-        baPresets.forEach((btn) => {
-            const targetVal = Number(btn.getAttribute('data-ba-set'));
-            btn.classList.toggle('is-active', Math.abs(clamped - targetVal) <= 3);
-        });
-    };
-
     if (baStage && baRange instanceof HTMLInputElement) {
-        baRange.addEventListener('input', () => applyBaPercent(baRange.value));
-
-        let dragging = false;
-        const updateFromPointer = (clientX) => {
-            const rect = baStage.getBoundingClientRect();
-            if (rect.width <= 0) return;
-            const pct = ((clientX - rect.left) / rect.width) * 100;
-            applyBaPercent(pct);
+        const setSplit = (pct) => {
+            const clamped = Math.min(97, Math.max(3, Number(pct) || 50));
+            baStage.style.setProperty('--split', `${clamped}%`);
+            baStage.classList.add('is-touched');
+            if (Math.abs(Number(baRange.value) - clamped) > 0.5) {
+                baRange.value = String(Math.round(clamped));
+            }
         };
 
+        baRange.addEventListener('input', () => setSplit(baRange.value));
+
+        let dragging = false;
+        const onPointer = (clientX) => {
+            const rect = baStage.getBoundingClientRect();
+            if (rect.width > 0) setSplit(((clientX - rect.left) / rect.width) * 100);
+        };
         baStage.addEventListener('pointerdown', (e) => {
             if (e.target === baRange) return;
             dragging = true;
-            updateFromPointer(e.clientX);
+            onPointer(e.clientX);
         });
         window.addEventListener('pointermove', (e) => {
-            if (!dragging) return;
-            updateFromPointer(e.clientX);
+            if (dragging) onPointer(e.clientX);
         });
         window.addEventListener('pointerup', () => {
             dragging = false;
         });
-
-        baPresets.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const v = btn.getAttribute('data-ba-set');
-                if (v) applyBaPercent(Number(v));
-            });
-        });
     }
 
-    // 4. Sao chép mã Voucher thật 1 chạm
+    // 4. Sao chép mã ưu đãi thật 1 chạm
     root.querySelectorAll('[data-copy-code]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const code = btn.getAttribute('data-copy-code') || '';
@@ -150,19 +93,19 @@
                     await navigator.clipboard.writeText(code);
                 }
             } catch (_) {
-                // Fallback thầm lặng nếu trình duyệt khóa clipboard HTTP
+                // ignore clipboard failure
             }
-            const orig = btn.textContent;
-            btn.textContent = 'Đã chép ✓';
+            const orig = btn.innerHTML;
             btn.classList.add('is-copied');
+            btn.textContent = `Đã chép ${code} ✓`;
             window.setTimeout(() => {
-                btn.textContent = orig;
+                btn.innerHTML = orig;
                 btn.classList.remove('is-copied');
             }, 1800);
         });
     });
 
-    // 5. Chuyển Tab danh mục & cuộn ngang mượt từng kệ sản phẩm
+    // 5. Chuyển Tab & cuộn trái/phải kệ sản phẩm 5 cột
     root.querySelectorAll('[data-gs-shelf]').forEach((shelf) => {
         const tabs = shelf.querySelectorAll('[data-gs-tab]');
         const panels = shelf.querySelectorAll('[data-gs-panel]');
@@ -170,20 +113,19 @@
         const prevBtn = shelf.querySelector('[data-gs-prev]');
         const nextBtn = shelf.querySelector('[data-gs-next]');
 
-        const activeTrack = () => shelf.querySelector('.sh-gs__track:not([hidden])');
+        const activeTrack = () => shelf.querySelector('[data-gs-track]:not([hidden])');
 
         tabs.forEach((tab) => {
             tab.addEventListener('click', () => {
-                const targetKey = tab.getAttribute('data-gs-tab');
+                const target = tab.getAttribute('data-gs-tab');
                 const moreUrl = tab.getAttribute('data-gs-more-url');
                 tabs.forEach((t) => {
-                    const isSel = t === tab;
-                    t.classList.toggle('is-active', isSel);
-                    t.setAttribute('aria-selected', isSel ? 'true' : 'false');
+                    const sel = t === tab;
+                    t.classList.toggle('is-active', sel);
+                    t.setAttribute('aria-selected', sel ? 'true' : 'false');
                 });
                 panels.forEach((p) => {
-                    const match = p.getAttribute('data-gs-panel') === targetKey;
-                    if (match) p.removeAttribute('hidden');
+                    if (p.getAttribute('data-gs-panel') === target) p.removeAttribute('hidden');
                     else p.setAttribute('hidden', '');
                 });
                 if (moreLink instanceof HTMLAnchorElement && moreUrl) {
@@ -192,39 +134,34 @@
             });
         });
 
-        const scrollByPage = (dir) => {
+        const slide = (dir) => {
             const tr = activeTrack();
             if (!tr) return;
-            const step = Math.max(240, tr.clientWidth * 0.78);
+            const step = Math.max(220, tr.clientWidth * 0.8);
             tr.scrollBy({ left: dir * step, behavior: 'smooth' });
         };
 
-        if (prevBtn) prevBtn.addEventListener('click', () => scrollByPage(-1));
-        if (nextBtn) nextBtn.addEventListener('click', () => scrollByPage(1));
+        if (prevBtn) prevBtn.addEventListener('click', () => slide(-1));
+        if (nextBtn) nextBtn.addEventListener('click', () => slide(1));
     });
 
-    // 6. Trình phát 3 Video MP4 Giáng Sinh tự phát điều khiển chuẩn CSP
+    // 6. Phát/tạm dừng cặp 2 Video MP4
     const videoCards = root.querySelectorAll('[data-gs-video-card]');
-    const formatSec = (s) => {
-        const n = Math.max(0, Math.floor(s || 0));
-        return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-    };
-
+    const fmt = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`;
     videoCards.forEach((card) => {
         const video = card.querySelector('video');
         const playBtn = card.querySelector('[data-gs-play]');
-        const iconEl = card.querySelector('.sh-gs__play-icon');
-        const progEl = card.querySelector('[data-gs-vprog]');
-        const timeEl = card.querySelector('[data-gs-vtime]');
+        const sym = card.querySelector('.sh-gs__play-sym');
+        const prog = card.querySelector('[data-gs-vprog]');
+        const time = card.querySelector('[data-gs-vtime]');
         if (!(video instanceof HTMLVideoElement) || !(playBtn instanceof HTMLElement)) return;
 
-        const syncState = () => {
-            const playing = !video.paused && !video.ended;
-            card.classList.toggle('is-playing', playing);
-            if (iconEl) iconEl.textContent = playing ? '❚❚' : '▶';
+        const sync = () => {
+            const on = !video.paused && !video.ended;
+            card.classList.toggle('is-playing', on);
+            if (sym) sym.textContent = on ? '❚❚' : '▶';
         };
-
-        const togglePlay = () => {
+        const toggle = () => {
             if (video.paused) {
                 videoCards.forEach((other) => {
                     const ov = other.querySelector('video');
@@ -236,21 +173,19 @@
                 video.pause();
             }
         };
-
-        playBtn.addEventListener('click', togglePlay);
-        video.addEventListener('click', togglePlay);
-        video.addEventListener('play', syncState);
-        video.addEventListener('pause', syncState);
-        video.addEventListener('ended', syncState);
+        playBtn.addEventListener('click', toggle);
+        video.addEventListener('click', toggle);
+        video.addEventListener('play', sync);
+        video.addEventListener('pause', sync);
+        video.addEventListener('ended', sync);
         video.addEventListener('timeupdate', () => {
             const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 5;
-            const pct = Math.min(100, (video.currentTime / dur) * 100);
-            if (progEl instanceof HTMLElement) progEl.style.width = `${pct.toFixed(1)}%`;
-            if (timeEl) timeEl.textContent = `${formatSec(video.currentTime)} / ${formatSec(dur)}`;
+            if (prog instanceof HTMLElement) prog.style.width = `${Math.min(100, (video.currentTime / dur) * 100).toFixed(1)}%`;
+            if (time) time.textContent = `${fmt(video.currentTime)} / ${fmt(dur)}`;
         });
     });
 
-    // 7. Reveal khi cuộn + nút Back-to-top bên trái
+    // 7. Reveal mượt + nút Santa Back to top
     const revealEls = root.querySelectorAll('[data-gs-reveal]');
     if ('IntersectionObserver' in window && !prefersReducedMotion) {
         const io = new IntersectionObserver((entries) => {
@@ -260,7 +195,7 @@
                     io.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+        }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
         revealEls.forEach((el) => io.observe(el));
     } else {
         revealEls.forEach((el) => el.classList.add('is-visible'));
@@ -268,11 +203,11 @@
 
     const backTop = document.getElementById('shGsBackTop');
     if (backTop instanceof HTMLButtonElement) {
-        const toggleBackTop = () => {
-            backTop.hidden = window.scrollY < 460;
+        const updateVis = () => {
+            backTop.hidden = window.scrollY < 450;
         };
-        toggleBackTop();
-        window.addEventListener('scroll', toggleBackTop, { passive: true });
+        updateVis();
+        window.addEventListener('scroll', updateVis, { passive: true });
         backTop.addEventListener('click', () => {
             window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         });
