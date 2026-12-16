@@ -18,7 +18,7 @@ $shortcuts = [
     ['mo-hinh-do-choi', 'MÔ HÌNH', ['category'=>'Mô Hình - Đồ Chơi'], 'orange'],
 ];
 ?>
-<?php require __DIR__ . '/home-christmas.php'; ?>
+
 <section class="storefront-banners" aria-label="Khuyến mãi nổi bật">
     <div class="storefront-slider" data-hero-slider>
         <?php foreach ($slides as $index=>[$image,$heading,$caption,$params]):
@@ -36,7 +36,7 @@ $shortcuts = [
                 <div class="banner-copy">
                     <p class="eyebrow">ĐẶC QUYỀN SÁCH HAY</p>
                     <<?= $headingTag ?>><?= $e($heading) ?></<?= $headingTag ?>><p><?= $e($caption) ?></p>
-                    <a class="button" href="<?= $e($browseUrl($params)) ?>">Khám phá ngay</a>
+                    <a class="button" href="<?= $e($browseUrl($params)) ?>">Mua ngay</a>
                 </div>
             </article>
         <?php endforeach; ?>
@@ -47,8 +47,8 @@ $shortcuts = [
         <?php endforeach; ?></div>
     </div>
     <div class="side-banners">
-        <a href="<?= $e($browseUrl(['category'=>'Manga - Comic'])) ?>"><picture><source type="image/webp" srcset="/media/hero-manga.webp"><img src="/media/hero-manga.jpg" alt="" width="1200" height="896" decoding="async"></picture><span><small>Xu hướng trẻ</small>Manga &amp; Comic</span></a>
-        <a href="<?= $e($browseUrl(['category'=>'Văn Phòng Phẩm'])) ?>"><picture><source type="image/webp" srcset="/media/hero-stationery.webp"><img src="/media/hero-stationery.jpg" alt="" width="1200" height="896" decoding="async"></picture><span><small>Góc học tập</small>Văn phòng phẩm</span></a>
+        <a href="<?= $e($browseUrl(['category'=>'Manga - Comic'])) ?>"><picture><source type="image/webp" srcset="/media/hero-manga.webp"><img src="/media/hero-manga.jpg" alt="" width="1200" height="896" loading="lazy" decoding="async"></picture><span><small>Xu hướng trẻ</small>Manga &amp; Comic</span></a>
+        <a href="<?= $e($browseUrl(['category'=>'Văn Phòng Phẩm'])) ?>"><picture><source type="image/webp" srcset="/media/hero-stationery.webp"><img src="/media/hero-stationery.jpg" alt="" width="1200" height="896" loading="lazy" decoding="async"></picture><span><small>Góc học tập</small>Văn phòng phẩm</span></a>
     </div>
 </section>
 <?php
@@ -164,22 +164,10 @@ $catBentoPublicDir = __DIR__ . '/../../server/public';
         <div class="book-grid"><?php foreach ($shelf['books'] as $book) require __DIR__ . '/book-card.php'; ?></div>
     </section>
 <?php endforeach; ?>
-<?php if ($ranking): ?>
-    <section class="panel ranking">
-        <div class="section-head"><div class="with-icon"><span class="category-icon amber"><?php $icon = 'trophy'; require __DIR__ . '/store-icon.php'; ?></span><div><h2>Bảng Xếp Hạng Sách Bán Chạy Nhất</h2><p class="muted">Các tựa sách có số lượt bán cao nhất tại Sách Hay</p></div></div><a class="with-icon" href="/books?sort=popular">Xem bảng xếp hạng <?php $icon = 'right'; require __DIR__ . '/store-icon.php'; ?></a></div>
-        <ol>
-            <?php foreach ($ranking as $index=>$rankedBook):
-                [$rCoverW, $rCoverH] = Catalog::imageDimensions((string) $rankedBook['cover_path']);
-            ?>
-                <li><span class="rank-badge">#<?= $index + 1 ?></span>
-                    <a href="/books/<?= $e($rankedBook['id']) ?>"><img src="<?= $e($rankedBook['cover_path']) ?>" alt="" width="<?= $rCoverW ?>" height="<?= $rCoverH ?>" loading="lazy" decoding="async"><span><?= $e($rankedBook['title']) ?></span></a>
-                    <span class="price"><?= $money($rankedBook['price']) ?></span>
-                </li>
-            <?php endforeach; ?>
-        </ol>
-    </section>
+<?php if ($holiday): ?>
+    <a class="holiday-strip" href="/giang-sinh">Quà Giáng Sinh · Khám phá bộ sưu tập Noel →</a>
 <?php endif; ?>
-<dialog class="promo" data-promo aria-label="Video khuyến mãi">
-    <button type="button" aria-label="Đóng video" data-close-promo><?php $icon = 'close'; require __DIR__ . '/store-icon.php'; ?></button>
-    <video data-src="/media/promo.mp4" autoplay muted loop playsinline></video>
-</dialog>
+<details class="store-media">
+    <summary>Video giới thiệu Sách Hay</summary>
+    <video controls preload="none" playsinline src="/media/promo.mp4"></video>
+</details>

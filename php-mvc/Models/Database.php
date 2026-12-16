@@ -17,6 +17,13 @@ final class Database extends PDO
         $this->exec('PRAGMA busy_timeout=5000');
         $this->exec('PRAGMA journal_mode=WAL');
         $this->exec('PRAGMA foreign_keys=ON');
+        $this->sqliteCreateFunction('sachhay_search', static function (string $value): string {
+            return preg_replace(
+                ['/[̀-ͯ]/u', '/[àáạảãâầấậẩẫăằắặẳẵ]/u', '/[èéẹẻẽêềếệểễ]/u', '/[ìíịỉĩ]/u',
+                 '/[òóọỏõôồốộổỗơờớợởỡ]/u', '/[ùúụủũưừứựửữ]/u', '/[ỳýỵỷỹ]/u', '/đ/u'],
+                ['', 'a', 'e', 'i', 'o', 'u', 'y', 'd'], mb_strtolower($value, 'UTF-8')
+            );
+        }, 1, PDO::SQLITE_DETERMINISTIC);
         $this->sqliteCreateFunction('sachhay_lower', static fn(string $value): string => mb_strtolower($value, 'UTF-8'), 1);
         $ready = $this->one("SELECT name FROM sqlite_master WHERE name='schema_ready'");
         if (!$ready || $this->one('SELECT version FROM schema_ready')['version'] < 4) {

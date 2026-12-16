@@ -4,7 +4,7 @@ $money = static fn(mixed $value): string => number_format((int) ($value ?? 0), 0
 $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','processing'=>'Đang chuẩn bị',
     'shipping'=>'Đang giao','completed'=>'Hoàn thành','cancelled'=>'Đã hủy'];
 ?>
-<?php $showIntroSplash = !empty($home); ?>
+<?php $holiday = (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('m') === '12'; ?>
 <!doctype html>
 <html lang="vi">
 <head>
@@ -37,8 +37,9 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/mo-hinh","/giang-sinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
     </script>
     <?php endif; ?>
-    <link rel="stylesheet" href="/sachhay.css?v=19">
-    <script src="/sachhay.js?v=15" defer></script>
+    <link rel="stylesheet" href="/sachhay.css?v=21">
+    <?php if (!empty($home)): ?><link rel="stylesheet" href="/store-home.css"><?php endif; ?>
+    <script src="/sachhay.js?v=17" defer></script>
 </head>
 <body<?= ($view === 'admin') ? ' class="admin-app-body"' : '' ?> data-authenticated="<?= $email ? '1' : '0' ?>">
 <?php if ($view === 'admin'): ?>
@@ -47,9 +48,10 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
 <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
 <header class="site-header">
     <div class="wrap header-row">
+        <button class="drawer-open" type="button" aria-label="Mở danh mục" aria-controls="mobile-menu"><?php $icon='menu'; require __DIR__ . '/store-icon.php'; ?></button>
         <a class="brand header-brand" href="/"><span class="brand-mark"><?php $icon = 'book'; require __DIR__ . '/store-icon.php'; ?></span><span><b>Sách <em>Hay</em></b><small>NHÀ SÁCH TRỰC TUYẾN</small></span></a>
         <form class="search" action="/books" role="search">
-            <input name="q" value="<?= $e($q ?? '') ?>" placeholder="Tìm tên sách, tác giả hoặc ISBN" aria-label="Tìm sách">
+            <input autocomplete="off" name="q" value="<?= $e($q ?? '') ?>" placeholder="Tìm tên sách, tác giả hoặc ISBN" aria-label="Tìm sách">
             <button aria-label="Tìm sách"><?php $icon = 'search'; require __DIR__ . '/store-icon.php'; ?></button>
         </form>
         <nav class="quick-links" aria-label="Mua hàng">
@@ -168,30 +170,31 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
             <a href="/"<?= ($home ?? false) ? ' aria-current="page"' : '' ?>>Trang Chủ</a>
             <a href="/books"<?= ($view === 'books' && !($home ?? false) && empty($isModelSection) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>Tất Cả Sách</a>
             <a href="/mo-hinh"<?= !empty($isModelSection) ? ' aria-current="page"' : '' ?>>Mô Hình</a>
-            <a href="/giang-sinh"<?= $view === 'giang-sinh' ? ' aria-current="page"' : '' ?>>Giáng Sinh</a>
+            <?php if ($holiday): ?><a href="/giang-sinh"<?= $view === 'giang-sinh' ? ' aria-current="page"' : '' ?>>Giáng Sinh</a><?php endif; ?>
             <a href="/wishlist"<?= $view === 'wishlist' ? ' aria-current="page"' : '' ?>>Yêu thích <span class="count nav-wishlist-badge" data-wishlist-badge hidden>0</span></a>
             <a href="/about"<?= $view === 'about' ? ' aria-current="page"' : '' ?>>Về chúng tôi &amp; Liên hệ</a>
             </nav>
         </div>
     </div>
 </header>
-<?php if ($showIntroSplash): ?>
-<section id="sachhay-pear-runway" class="pear-scroll-runway" aria-label="Hoạt ảnh mở đầu Sách Hay">
-    <div id="sachhay-pear-sticky" class="pear-scroll-runway__sticky">
-        <iframe
-            id="sachhay-intro-frame"
-            class="pear-scroll-runway__frame"
-            src="/pear-scene/index.html?embed=1&amp;hero=reveal"
-            title="Hoạt ảnh mở đầu Sách Hay"
-            loading="eager"
-            allow="autoplay"
-        ></iframe>
-    </div>
-</section>
-<?php endif; ?>
-<main id="main-content" tabindex="-1" class="wrap main-content<?= $showIntroSplash ? ' main-after-pear' : '' ?>">
+<dialog id="mobile-menu" aria-label="Điều hướng">
+    <form method="dialog"><button aria-label="Đóng danh mục">Đóng ×</button></form>
+    <nav aria-label="Menu điện thoại">
+        <a href="/">Trang chủ</a><a href="/books">Tất cả sách</a>
+        <?php foreach ($navCategories as $label): ?>
+            <a href="<?= $e(Catalog::categoryUrl($label)) ?>"><?= $e($label) ?></a>
+        <?php endforeach; ?>
+        <a href="/mo-hinh">Mô hình</a>
+        <?php if ($holiday): ?><a href="/giang-sinh">Giáng Sinh</a><?php endif; ?>
+        <a href="/wishlist">Yêu thích</a><a href="/account">Tài khoản</a><a href="/about">Giới thiệu và liên hệ</a>
+    </nav>
+</dialog>
+<main id="main-content" tabindex="-1" class="wrap main-content">
     <?php if ($flash): ?><p class="notice" role="status"><?= $e($flash) ?></p><?php endif; ?>
     <?php require __DIR__ . '/' . $view . '.php'; ?>
+    <?php if ($view === 'about'): ?>
+        <a class="button" href="/pear-scene/index.html">Khám phá thế giới truyện tranh</a>
+    <?php endif; ?>
 </main>
 <?php if (in_array($view, ['books', 'about'], true)) require __DIR__ . '/side-promo.php'; ?>
 <?php if ($view !== 'admin-login') require __DIR__ . '/chatbox.php'; ?>

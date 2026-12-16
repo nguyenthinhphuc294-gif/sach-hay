@@ -173,75 +173,23 @@ document.addEventListener('focusin', e => {
     }
 });
 
-const pearRunway = document.getElementById('sachhay-pear-runway');
-const pearSticky = document.getElementById('sachhay-pear-sticky');
-const pearFrame = document.getElementById('sachhay-intro-frame');
-const mainAfterPear = document.querySelector('.main-after-pear');
-if (pearRunway && pearSticky && pearFrame) {
-    // Keep the banner decoupled from the main page scrollbar:
-    // scrolling anywhere outside plays/scrolls the page normally, while
-    // scrolling the wheel inside this frame drives the banner video 0% <-> 100%.
-    if (mainAfterPear) {
-        mainAfterPear.style.opacity = '1';
-    }
-    updateHeaderHeightVar();
-    window.addEventListener('resize', updateHeaderHeightVar, { passive: true });
+const drawer = document.querySelector('#mobile-menu');
+document.querySelector('.drawer-open')?.addEventListener('click', () => drawer.showModal());
+drawer?.addEventListener('click', event => {
+    if (event.target === drawer) drawer.close();
+});
 
-    let bannerProgress = 0;
-    const BANNER_SCROLL_SPAN = 2000;
-
-    function postBannerProgress() {
-        if (!pearFrame.contentWindow) return;
-        pearFrame.contentWindow.postMessage({
-            type: 'pear-sync-scroll',
-            progress: bannerProgress
-        }, window.location.origin);
-    }
-
-    pearFrame.addEventListener('load', postBannerProgress);
-
-    pearRunway.addEventListener('wheel', e => {
-        if (!pearFrame.contentWindow || !e.deltaY) return;
-        const goingDown = e.deltaY > 0;
-        const goingUp = e.deltaY < 0;
-        if ((goingDown && bannerProgress < 1) || (goingUp && bannerProgress > 0)) {
-            e.preventDefault();
-            bannerProgress = Math.max(0, Math.min(1, bannerProgress + e.deltaY / BANNER_SCROLL_SPAN));
-            postBannerProgress();
-        }
-    }, { passive: false });
-
-    pearRunway.addEventListener('pointermove', e => {
-        if (!pearFrame.contentWindow) return;
-        const r = pearSticky.getBoundingClientRect();
-        pearFrame.contentWindow.postMessage({
-            type: 'pear-sync-pointer',
-            x: e.clientX - r.left,
-            y: e.clientY - r.top
-        }, window.location.origin);
-    }, { passive: true });
+function replaceBrokenCover(img) {
+    if (!(img instanceof HTMLImageElement) || img.dataset.fallback === img.src) return;
+    if (!img.closest('.book-card, .pdp-cover-stage, .cat-bento-book, #bookQuickViewModal, a[href^="/books/"]')) return;
+    img.closest('picture')?.querySelectorAll('source').forEach(source => source.remove());
+    img.removeAttribute('srcset');
+    img.src = '/cover-placeholder.svg';
+    img.dataset.fallback = img.src;
 }
-
-const promo = document.querySelector('[data-promo]');
-function openPromoModalIfEligible() {
-    if (!promo || motion.matches) return;
-    const video = promo.querySelector('video');
-    const key = 'sachhay-promo-dismissed-at';
-    let closedAt = 0;
-    try { closedAt = Number(localStorage.getItem(key)); } catch {}
-    if (Date.now() - closedAt >= 86400000) {
-        video.src = video.dataset.src;
-        promo.showModal();
-        promo.querySelector('[data-close-promo]').addEventListener('click', () => promo.close());
-        promo.addEventListener('click', event => { if (event.target === promo) promo.close(); });
-        promo.addEventListener('close', () => {
-            video.pause();
-            try { localStorage.setItem(key, String(Date.now())); } catch {}
-        });
-    }
-}
-if (promo && !motion.matches) {
-    openPromoModalIfEligible();
+document.addEventListener('error', event => replaceBrokenCover(event.target), true);
+for (const img of document.images) {
+    if (img.complete && !img.naturalWidth && img.hasAttribute('src')) replaceBrokenCover(img);
 }
 
 for (const payment of document.querySelectorAll('[data-payment-url]')) {

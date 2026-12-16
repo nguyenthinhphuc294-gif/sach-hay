@@ -456,6 +456,10 @@ $browseUrl = static function (array $params = []): string {
                     <h3>Không tìm thấy sản phẩm phù hợp</h3>
                     <p>Hãy thử đổi từ khóa tìm kiếm, mở rộng khoảng giá hoặc xóa bớt bộ lọc đang chọn.</p>
                     <a href="<?= $e($catalogBasePath) ?>" class="button">Xem tất cả <?= number_format($isModelView ? ($catalogSummary['toyCount'] ?? 0) : ($catalogSummary['totalAll'] ?? 0), 0, ',', '.') ?> <?= $isModelView ? 'mẫu MÔ HÌNH' : 'đầu sách' ?></a>
+                    <h3>Gợi ý bán chạy</h3>
+                    <?php foreach (array_slice($this->catalog->browse('', $isModelView ? Catalog::TOY_CATEGORY : '', 'popular')['books'], 0, 4) as $pick): ?>
+                        <a class="popular-pick" href="/books/<?= $e($pick['id']) ?>"><?= $e($pick['title']) ?></a>
+                    <?php endforeach; ?>
                 </div>
             <?php else: ?>
                 <div class="book-grid catalog-grid" id="catalogBookGrid">

@@ -107,7 +107,7 @@ final class Catalog
     private function applyCatalogFilters(array &$filters, array &$args, string $query, string $category, string $sort, array $extra): void
     {
         if ($query !== '') {
-            $filters[] = "instr(sachhay_lower(title || ' ' || coalesce(catalog,'')), sachhay_lower(?))>0";
+            $filters[] = "instr(sachhay_search(title || ' ' || coalesce(catalog,'')), sachhay_search(?))>0";
             $args[] = $query;
         }
         if ($category !== '') {

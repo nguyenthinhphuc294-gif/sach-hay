@@ -127,9 +127,9 @@ final class PageController
                 $ranking = array_slice($this->catalog->browse('', '', 'popular', 1, ['excludeCategory' => Catalog::TOY_CATEGORY])['books'], 0, 6);
                 $homeShelves[] = ['title'=>'Flash Sale','style'=>'sale','params'=>['sort'=>'sale'],
                     'books'=>array_slice($this->catalog->browse('', '', 'sale', 1, ['excludeCategory' => Catalog::TOY_CATEGORY])['books'], 0, 5)];
-                $homeShelves[] = ['title'=>'Xu hướng mua sắm','style'=>'trending','params'=>['sort'=>'popular'],
+                $homeShelves[] = ['title'=>'Sách bán chạy','style'=>'trending','params'=>['sort'=>'popular'],
                     'books'=>array_slice($ranking, 0, 5)];
-                foreach ($categories as $label) {
+                foreach (array_intersect(['Văn Học', 'Manga - Comic'], $categories) as $label) {
                     $homeShelves[] = ['title'=>$label,'style'=>'category','params'=>['category'=>$label],
                         'books'=>array_slice($this->catalog->browse('', $label)['books'], 0, 5)];
                 }

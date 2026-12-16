@@ -13,7 +13,7 @@
     "price": 63200,
     "stock": 62,
     "soldCount": 9410,
-    "coverImage": "https://product.hstatic.net/200000481913/product/fc21432e-16ae-478a-9cc8-a96356f9f8d5_b241e620602d468faedb8e20ecb16a98_master.jpg"
+    "coverImage": "/covers/categories/book-02.webp"
   },
   {
     "id": "book-03",
@@ -21,7 +21,7 @@
     "price": 90000,
     "stock": 80,
     "soldCount": 15200,
-    "coverImage": "https://salt.tikicdn.com/ts/product/cc/e1/9f/6ab46b2910c2b3c5b805c47a7f89ee8b.jpg"
+    "coverImage": "/covers/categories/book-03.webp"
   },
   {
     "id": "book-04",
@@ -29,7 +29,7 @@
     "price": 25000,
     "stock": 120,
     "soldCount": 6800,
-    "coverImage": "https://bizweb.dktcdn.net/thumb/large/100/576/749/products/one-piece-tap-108-bia-gap-mockup-0df1cf3ebf5a409791a2c0ba3f28f0a1.png?v=1760788449043"
+    "coverImage": "/covers/categories/book-04.webp"
   },
   {
     "id": "book-05",
@@ -37,7 +37,7 @@
     "price": 76500,
     "stock": 55,
     "soldCount": 7800,
-    "coverImage": "https://product.hstatic.net/200000481913/product/646cb373-d018-4b18-a369-e8fdf2471398_4b9bef1f04c14af588b467924c535ced_master.jpg"
+    "coverImage": "/covers/categories/book-05.webp"
   },
   {
     "id": "book-06",
@@ -45,7 +45,7 @@
     "price": 88000,
     "stock": 38,
     "soldCount": 5200,
-    "coverImage": "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1691147319i/11273677.jpg"
+    "coverImage": "/covers/categories/book-06.webp"
   },
   {
     "id": "book-07",
@@ -61,7 +61,7 @@
     "price": 25000,
     "stock": 90,
     "soldCount": 8200,
-    "coverImage": "https://product.hstatic.net/200000671157/product/465570309_1110196184444669_1464674210849283704_n_bbf45e6ddbc2470a96082bc04876f88c_master.jpg"
+    "coverImage": "/covers/categories/book-08.webp"
   },
   {
     "id": "book-09",
@@ -69,7 +69,7 @@
     "price": 52000,
     "stock": 70,
     "soldCount": 4900,
-    "coverImage": "https://static-images.vnncdn.net/files/publish/2023/5/7/kim-dong-1515.jpg"
+    "coverImage": "/covers/categories/book-09.webp"
   },
   {
     "id": "book-10",
@@ -141,7 +141,7 @@
     "price": 48000,
     "stock": 24,
     "soldCount": 4700,
-    "coverImage": "https://tidosa.com.au/cdn/shop/files/ong-gia.jpg?v=1710464723&width=1946"
+    "coverImage": "/covers/categories/book-18.webp"
   },
   {
     "id": "book-19",
@@ -501,7 +501,7 @@
     "price": 128000,
     "stock": 83,
     "soldCount": 4292,
-    "coverImage": "https://cdn-img-v2.mybota.vn/uploadv2/web/17/17409/media/2022/09/12/10/35/1662969678_12378.png"
+    "coverImage": "/covers/categories/book-63.webp"
   },
   {
     "id": "book-64",
@@ -549,7 +549,7 @@
     "price": 75000,
     "stock": 83,
     "soldCount": 4774,
-    "coverImage": "https://sachchon.com/uploads/2021/09/28/bi-mat-cua-nuoc.jpg"
+    "coverImage": "/covers/categories/book-69.webp"
   },
   {
     "id": "book-70",
@@ -709,7 +709,7 @@
     "price": 72000,
     "stock": 94,
     "soldCount": 4462,
-    "coverImage": "https://www.hocvancungricky.com/media/blog_banners/dat_rung_phuong_nam_KzNzZ8Y.jpg"
+    "coverImage": "/covers/categories/book-89.webp"
   },
   {
     "id": "book-90",
@@ -781,7 +781,7 @@
     "price": 240000,
     "stock": 83,
     "soldCount": 4442,
-    "coverImage": "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1655988385i/40121378.jpg"
+    "coverImage": "/covers/categories/book-98.webp"
   },
   {
     "id": "book-99",
@@ -813,7 +813,7 @@
     "price": 185000,
     "stock": 95,
     "soldCount": 4384,
-    "coverImage": "https://markmanson.net/wp-content/themes/mm-main/images/book-cover-subtle-art.png"
+    "coverImage": "/covers/categories/book-102.webp"
   },
   {
     "id": "book-103",
@@ -861,7 +861,7 @@
     "price": 42000,
     "stock": 89,
     "soldCount": 4729,
-    "coverImage": "https://img.loigiaihay.com/picture/2024/0116/ta12-global.png"
+    "coverImage": "/covers/categories/book-108.webp"
   },
   {
     "id": "book-109",
@@ -885,7 +885,7 @@
     "price": 18000,
     "stock": 40,
     "soldCount": 4571,
-    "coverImage": "https://sachgiaokhoa.online/uploads/category/lich-su-12_uq56QIThKe_6c58dfcb4d465752978d180f5fba8752.png"
+    "coverImage": "/covers/categories/book-111.webp"
   },
   {
     "id": "book-112",
@@ -917,7 +917,7 @@
     "price": 58000,
     "stock": 111,
     "soldCount": 2750,
-    "coverImage": "https://www.ttpen.com/cdn/shop/files/pilot-frixion-ball-05mm-retractable-gel-ink-erasable-pen-3-pack-9722169.jpg?v=1754891557&width=1946"
+    "coverImage": "/covers/categories/stn-115.webp"
   },
   {
     "id": "stn-116",
@@ -1021,7 +1021,7 @@
     "price": 45000,
     "stock": 56,
     "soldCount": 2701,
-    "coverImage": "https://cdn11.bigcommerce.com/s-6a2b4svss1/images/stencil/1280x1280/products/26516/41726/635240893d09a__21289.1666335823.jpg?c=2"
+    "coverImage": "/covers/categories/stn-128.webp"
   },
   {
     "id": "stn-129",
@@ -1165,7 +1165,7 @@
     "price": 795000,
     "stock": 155,
     "soldCount": 2718,
-    "coverImage": "https://product.hstatic.net/1000362139/product/fx8805_14c9893983d34cf78a9d9c9093a6e883.png"
+    "coverImage": "/covers/categories/stn-146.webp"
   },
   {
     "id": "stn-147",
@@ -1421,7 +1421,7 @@
     "price": 38000,
     "stock": 86,
     "soldCount": 4278,
-    "coverImage": "https://media.metaisach.com/2025/04/sach-khoa-hoc-tu-nhien-6-ket-noi-tri-thuc-voi-cuoc-song-45ab6f82.jpeg"
+    "coverImage": "/covers/categories/book-178.webp"
   },
   {
     "id": "book-179",
@@ -1589,7 +1589,7 @@
     "price": 155000,
     "stock": 49,
     "soldCount": 4153,
-    "coverImage": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lxtg5wti17ff9c"
+    "coverImage": "/covers/categories/book-199.webp"
   },
   {
     "id": "book-200",
@@ -2093,7 +2093,7 @@
     "price": 295000,
     "stock": 36,
     "soldCount": 4160,
-    "coverImage": "https://rukminim1.flixcart.com/image/1408/1408/jc9egsw0/book/4/3/8/steve-jobs-by-walter-isaacson-original-imaetzfn7ny4skcp.jpeg?q=90"
+    "coverImage": "/covers/categories/book-262.webp"
   },
   {
     "id": "book-263",
@@ -2253,7 +2253,7 @@
     "price": 28000,
     "stock": 32,
     "soldCount": 4805,
-    "coverImage": "https://cdn1.fahasa.com/media/flashmagazine/images/page_images/doraemon_truyen_dai___tap_12___nobita_va_vuong_quoc_tren_may_tai_ban_2023/2023_04_17_08_21_09_1-390x510.jpg"
+    "coverImage": "/covers/categories/book-282.webp"
   },
   {
     "id": "book-283",
@@ -2605,7 +2605,7 @@
     "price": 155000,
     "stock": 66,
     "soldCount": 4824,
-    "coverImage": "https://product.hstatic.net/200000481913/product/b0826660-e462-448f-9ee5-cdef78b4d1e0_3fc2fc38fb2b4c378ffd9f2eb6206543_master.jpg"
+    "coverImage": "/covers/categories/book-326.webp"
   },
   {
     "id": "book-327",
@@ -2621,7 +2621,7 @@
     "price": 145000,
     "stock": 51,
     "soldCount": 4883,
-    "coverImage": "https://sachblogmeo.com/wp-content/uploads/2024/11/20240720_HDi4i3UhbJ.webp"
+    "coverImage": "/covers/categories/book-328.webp"
   },
   {
     "id": "book-329",
