@@ -567,3 +567,16 @@ body:has(.cat-bento-section) {
     .cat-bento-card .cat-bento-copy { align-items:center }
     .cat-bento-card .cat-bento-arrow { display:none }
 }
+
+/* https://images.unsplash.com/photo-1516979187457-637abb4f9353 */
+.storefront-slide:first-child .banner-copy {
+    background:linear-gradient(90deg, #082b32f5 0%, #10333be0 36%, #10333b88 60%, transparent 87%),
+               linear-gradient(0deg, #061b2270, transparent 65%);
+}
+.storefront-slide:first-child picture img { object-position:75% center }
+@media(max-width:760px) {
+    .storefront-slide:first-child .banner-copy {
+        background:linear-gradient(90deg, #082b32ed, #082b32a8 55%, #082b321a),
+                   linear-gradient(0deg, #061b2299, transparent 85%);
+    }
+}

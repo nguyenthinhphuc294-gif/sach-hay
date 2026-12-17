@@ -1,6 +1,6 @@
 <?php
 $slides = [
-    ['hero-books.jpg','Hội Sách Khuyến Mãi 2026','Khám phá các đầu sách văn học và sách kỹ năng tuyển chọn.',['sort'=>'sale']],
+    ['festival-books.jpg','Hội Sách Khuyến Mãi 2026','Khám phá các đầu sách văn học và sách kỹ năng tuyển chọn.',['sort'=>'sale']],
     ['hero-manga.jpg','Tuần Lễ Manga & Light Novel Nhật Bản','Tìm những bộ truyện tranh đang có tại Sách Hay.',['category'=>'Manga - Comic']],
     ['hero-stationery.jpg','Góc Học Tập & Văn Phòng Phẩm','Bút viết, sổ tay, dụng cụ học tập và quà tặng tinh tế.',['category'=>'Văn Phòng Phẩm']],
     ['flash-sale.jpg','Flash Sale Sách Hay — Giảm Đến 50%','Săn deal sách bán chạy mỗi ngày với số lượng có hạn.',['sort'=>'sale']],
