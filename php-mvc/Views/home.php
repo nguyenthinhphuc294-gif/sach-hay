@@ -52,6 +52,7 @@ $shortcuts = [
     </div>
 </section>
 <?php
+require __DIR__ . '/book-pairs.php';
 $catBentoCountMap = [];
 foreach ($this->catalog->categoryCounts() as $catCountRow) {
     $catBentoCountMap[(string) $catCountRow['name']] = (int) $catCountRow['count'];
