@@ -92,7 +92,8 @@ async function adminSession(body, button) {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Thao tác chưa thành công.');
-        location.replace('/admin');
+        const openInventory = body.action === 'login' && location.hash === '#books';
+        location.replace(openInventory ? '/admin#books' : '/admin');
     } catch (error) {
         message.textContent = error instanceof SyntaxError ? 'Không kết nối được máy chủ quản trị.' : error.message;
         message.hidden = false;

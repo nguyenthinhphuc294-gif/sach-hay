@@ -47,6 +47,9 @@ final class PageController
         } catch (ApiError $error) {
             http_response_code($error->status);
             $back = in_array($path, ['/cart','/checkout','/admin','/account'], true) ? $path : ($path === '/contact' ? '/about' : '/');
+            if ($path === '/admin' && $this->admin && in_array($_POST['action'] ?? null, ['remove', 'restore', 'purge', 'bulk'], true)) {
+                $back = '/admin#books';
+            }
             $this->render('message', 'Sách Hay', ['message'=>$error->getMessage(), 'back'=>$back]);
         }
     }
@@ -243,7 +246,7 @@ final class PageController
                 }
                 $page = $this->page();
                 $this->render('admin', 'Quản trị Sách Hay', $this->orders->adminOrders($page) + [
-                    'books'=>$this->catalog->list(true), 'page'=>$page,
+                    'inventory'=>$this->catalog->listForAdmin(), 'page'=>$page,
                     'stats'=>$this->db->one("SELECT COUNT(*) AS total,
                         SUM(CASE WHEN json_extract(payload,'$.order.status')='pending' THEN 1 ELSE 0 END) AS pending,
                         SUM(CASE WHEN json_extract(payload,'$.order.status')='completed' THEN total ELSE 0 END) AS revenue,
@@ -517,9 +520,28 @@ final class PageController
             $this->orders->updateStatus(Http::text($data['id'] ?? null, 32), Http::text($data['status'] ?? null, 16));
             return;
         }
-        if ($action === 'remove') {
-            $this->catalog->remove(Http::text($data['id'] ?? null, 80));
-            return;
+        if (in_array($action, ['remove', 'restore', 'purge'], true)) {
+            $id = Http::text($data['id'] ?? null, 80);
+            if ($action === 'purge') {
+                if (($data['confirm'] ?? null) !== 'purge') Http::invalid('Vui lòng xác nhận xóa vĩnh viễn.');
+                $this->catalog->purge($id);
+                $this->redirect('/admin#books', 'Đã xóa vĩnh viễn sản phẩm.');
+            }
+            if ($action === 'restore') {
+                $this->catalog->restore($id);
+                $this->redirect('/admin#books', 'Đã khôi phục sản phẩm.');
+            }
+            $this->catalog->remove($id);
+            $this->redirect('/admin#books', 'Đã ẩn sản phẩm.');
+        }
+        if ($action === 'bulk') {
+            $operation = Http::text($data['operation'] ?? null, 16);
+            $ids = $data['ids'] ?? null;
+            if (!is_array($ids)) Http::invalid();
+            $this->catalog->changeVisibility($operation, $ids);
+            $count = count($ids);
+            $verb = $operation === 'remove' ? 'ẩn' : 'khôi phục';
+            $this->redirect('/admin#books', "Đã $verb $count/$count sản phẩm.");
         }
         if ($action === 'save_voucher') {
             $code = strtoupper(trim(Http::text($data['code'] ?? null, 40)));

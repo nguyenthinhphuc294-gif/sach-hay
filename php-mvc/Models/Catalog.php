@@ -9,8 +9,22 @@ final class Catalog
     {
         $filter = $includeSeeded ? 'catalog IS NOT NULL' : 'created_at IS NOT NULL';
         return array_map($this->product(...), $this->db->run(
-            "SELECT * FROM books WHERE active=1 AND $filter ORDER BY created_at DESC, id DESC"
+            "SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books WHERE active=1 AND $filter ORDER BY created_at DESC, id DESC"
         )->fetchAll());
+    }
+
+    public function listForAdmin(): array
+    {
+        $rows = $this->db->run('SELECT id,title,price,stock,cover_path,active,catalog
+            FROM books ORDER BY created_at DESC, id DESC');
+        $books = [];
+        foreach ($rows as $row) {
+            $books[] = [
+                'id'=>$row['id'], 'title'=>$row['title'], 'price'=>$row['price'], 'stock'=>$row['stock'],
+                'coverImage'=>$row['cover_path'], 'active'=>(bool) $row['active'],
+            ] + self::details($row);
+        }
+        return $books;
     }
 
     public function book(string $id): ?array
@@ -367,6 +381,51 @@ final class Catalog
         if (!$this->db->run('UPDATE books SET active=0 WHERE id=? AND active=1', [$id])->rowCount()) {
             $this->missing();
         }
+    }
+
+    public function restore(string $id): void
+    {
+        if (!$this->db->run('UPDATE books SET active=1 WHERE id=? AND active=0', [$id])->rowCount()) {
+            $this->missing();
+        }
+    }
+
+    public function changeVisibility(string $operation, array $ids): void
+    {
+        if (!in_array($operation, ['remove', 'restore'], true) || !array_is_list($ids) || !$ids || count($ids) > 50) {
+            Http::invalid('Hãy chọn từ 1 đến 50 sản phẩm để ẩn hoặc khôi phục.');
+        }
+        $ids = array_map(static fn(mixed $id): string => Http::text($id, 80), $ids);
+        if (count(array_unique($ids)) !== count($ids)) {
+            Http::invalid('Danh sách sản phẩm bị trùng.');
+        }
+        $this->db->write(function () use ($operation, $ids): void {
+            foreach ($ids as $id) {
+                if ($operation === 'remove') {
+                    $this->remove($id);
+                } else {
+                    $this->restore($id);
+                }
+            }
+        });
+    }
+
+    public function purge(string $id): void
+    {
+        $this->db->write(function () use ($id): void {
+            $book = $this->db->one('SELECT active FROM books WHERE id=?', [$id]);
+            if (!$book) $this->missing();
+            if ($book['active']) {
+                throw new ApiError(409, 'PRODUCT_ACTIVE', 'Hãy ẩn sản phẩm trước khi xóa vĩnh viễn.');
+            }
+            // Hủy đơn chưa hoàn tất có thể cần hoàn lại tồn kho.
+            if ($this->db->one("SELECT 1 FROM orders o, json_each(o.payload, '$.order.items') item
+                WHERE json_extract(o.payload, '$.order.status') NOT IN ('completed', 'cancelled')
+                AND json_extract(item.value, '$.bookId')=? LIMIT 1", [$id])) {
+                throw new ApiError(409, 'PRODUCT_IN_ORDER', 'Sản phẩm còn trong đơn hàng đang xử lý. Hãy giữ sản phẩm ở trạng thái ẩn.');
+            }
+            $this->db->run('DELETE FROM books WHERE id=? AND active=0', [$id]);
+        });
     }
 
     public function ratingMap(array $bookIds): array

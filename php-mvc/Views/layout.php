@@ -39,7 +39,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     <?php endif; ?>
     <link rel="stylesheet" href="/sachhay.css?v=21">
     <?php if (!empty($home)): ?><link rel="stylesheet" href="/store-home.css?v=3"><?php endif; ?>
-    <script src="/sachhay.js?v=17" defer></script>
+    <script src="/sachhay.js?v=18" defer></script>
 </head>
 <body<?= ($view === 'admin') ? ' class="admin-app-body"' : '' ?> data-authenticated="<?= $email ? '1' : '0' ?>">
 <?php if ($view === 'admin'): ?>

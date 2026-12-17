@@ -17,6 +17,7 @@ $statusNames = [
 ];
 
 // 1. Phân tích kho sách & danh mục
+$books = array_values(array_filter($inventory, static fn(array $book): bool => $book['active']));
 $totalBooks = count($books);
 $inStockBooks = 0;
 $lowStockBooks = 0;
@@ -172,10 +173,15 @@ if ($ordPrev7 > 0) {
 }
 
 $serverUrl = Http::configuredAppUrl();
+$assetVersion = static function (string $asset): int {
+    $path = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/') . '/' . $asset;
+    return is_file($path) ? (int) filemtime($path) : 6;
+};
 ?>
-<link rel="stylesheet" href="/admin.css?v=5">
+<link rel="stylesheet" href="/admin.css?v=<?= $e($assetVersion('admin.css')) ?>">
 <script>window.__ADMIN_CHART_DATA = <?= $chartJson ?>;</script>
-<script src="/admin.js?v=5" defer></script>
+<script src="/admin.js?v=<?= $e($assetVersion('admin.js')) ?>" defer></script>
+<script src="/admin-books.js?v=<?= $e($assetVersion('admin-books.js')) ?>" defer></script>
 
 <div class="admin-layout-container">
     <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" onclick="toggleAdminSidebar(false)"></div>
@@ -386,9 +392,9 @@ $serverUrl = Http::configuredAppUrl();
                             <?php endif; ?>
 
                             <?php if ($urgentBooksCount > 0): ?>
-                                <button type="button" class="adm-task-pill is-warn" onclick="jumpToLowStockBooks('<?= $lowStockBooks > 0 ? 'warn' : 'danger' ?>')">
+                                <button type="button" class="adm-task-pill is-warn" id="inventoryAlert">
                                     <span class="adm-task-dot" aria-hidden="true"></span>
-                                    <span><?= $urgentBooksCount ?> đầu sách sắp hết</span>
+                                    <span><?= $e($urgentBooksCount) ?> sản phẩm cần nhập thêm</span>
                                 </button>
                             <?php endif; ?>
 
@@ -873,120 +879,7 @@ $serverUrl = Http::configuredAppUrl();
             <!-- =============================================================
                  PANE 3: KHO SẢN PHẨM
                  ============================================================= -->
-            <section class="admin-view-pane" id="pane-books">
-                <div class="table-filter-bar">
-                    <div class="filter-left-group">
-                        <div class="search-field-wrap">
-                            <span class="search-field-icon" aria-hidden="true">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            </span>
-                            <input type="text" id="liveSearchBook" placeholder="Tìm tên sách, tác giả, ISBN, NXB..." oninput="handleBookFiltering()" aria-label="Tìm kiếm sách trong kho">
-                        </div>
-
-                        <select class="filter-select" id="liveCategoryFilter" onchange="handleBookFiltering()" aria-label="Lọc theo danh mục">
-                            <option value="">Tất cả danh mục (<?= count($categoriesList) ?>)</option>
-                            <?php foreach ($categoriesList as $cat): ?>
-                                <option value="<?= $e($cat) ?>"><?= $e($cat) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-
-                        <select class="filter-select" id="liveStockFilter" onchange="handleBookFiltering()" aria-label="Lọc theo tình trạng kho">
-                            <option value="">Tất cả tồn kho</option>
-                            <option value="good">Còn hàng (&gt; 10)</option>
-                            <option value="warn">Sắp hết hàng (1 - 10)</option>
-                            <option value="danger">Hết hàng (0)</option>
-                        </select>
-                    </div>
-
-                    <button type="button" class="btn-topbar-action" onclick="openBookModalDialog()">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        <span>Thêm sách mới</span>
-                    </button>
-                </div>
-
-                <div style="font-size: 0.82rem; color: var(--adm-text-secondary); margin-bottom: 0.65rem;">
-                    Hiển thị <strong id="countFilteredBooks"><?= $totalBooks ?></strong> / <strong><?= $totalBooks ?></strong> đầu sách
-                </div>
-
-                <div class="data-table-card">
-                    <table class="dash-table" id="tableBooksList">
-                        <thead>
-                            <tr>
-                                <th style="width: 54px;">Bìa</th>
-                                <th>Thông tin sách</th>
-                                <th>Danh mục</th>
-                                <th>Giá bán</th>
-                                <th>Tồn kho</th>
-                                <th style="text-align: right;">Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($books as $product):
-                                $stk = (int) ($product['stock'] ?? 0);
-                                $stkClass = ($stk <= 0) ? 'danger' : (($stk <= 10) ? 'warn' : 'good');
-                                $stkLabel = ($stk <= 0) ? 'Hết hàng' : (($stk <= 10) ? 'Sắp hết (' . $stk . ')' : 'Còn ' . $stk);
-                                $prodJson = json_encode($product, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
-                            ?>
-                                <tr class="book-data-row"
-                                    data-title="<?= mb_strtolower((string) ($product['title'] ?? '')) ?>"
-                                    data-author="<?= mb_strtolower((string) ($product['author'] ?? '')) ?>"
-                                    data-publisher="<?= mb_strtolower((string) ($product['publisher'] ?? '')) ?>"
-                                    data-isbn="<?= mb_strtolower((string) ($product['isbn'] ?? '')) ?>"
-                                    data-category="<?= $e($product['categoryName'] ?? '') ?>"
-                                    data-stock-state="<?= $stkClass ?>">
-                                    <td>
-                                        <img src="<?= $e($product['coverImage'] ?: $placeholderCover) ?>"
-                                             alt="<?= $e($product['title']) ?>"
-                                             class="thumb-preview-img"
-                                             width="38"
-                                             height="52"
-                                             loading="lazy"
-                                             onerror="handleAdminCoverError(this)">
-                                    </td>
-                                    <td class="book-title-cell" style="max-width: 360px;">
-                                        <a href="/books/<?= $e($product['id']) ?>" target="_blank" rel="noopener" title="Xem trang sách trên cửa hàng">
-                                            <?= $e($product['title']) ?>
-                                        </a>
-                                        <div class="book-sub-meta">
-                                            <span>Tác giả: <strong><?= $e($product['author'] ?? 'Đang cập nhật') ?></strong></span>
-                                            <span>NXB: <?= $e($product['publisher'] ?? 'N/A') ?></span>
-                                            <?php if (!empty($product['isbn'])): ?>
-                                                <span>ISBN: <?= $e($product['isbn']) ?></span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-                                    <td><span class="cat-pill"><?= $e($product['categoryName'] ?? 'Chưa phân loại') ?></span></td>
-                                    <td style="font-variant-numeric: tabular-nums; white-space: nowrap;">
-                                        <strong><?= $money($product['price']) ?></strong>
-                                        <?php if (($product['originalPrice'] ?? 0) > $product['price']): ?>
-                                            <div style="font-size: 0.75rem; color: var(--adm-text-muted); text-decoration: line-through;">
-                                                <?= $money($product['originalPrice']) ?>
-                                            </div>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td><span class="stock-tag <?= $stkClass ?>"><?= $e($stkLabel) ?></span></td>
-                                    <td style="text-align: right; white-space: nowrap;">
-                                        <div style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                                            <button type="button" class="btn-mini-edit" onclick='editBookModalDialog(<?= $prodJson ?>)'>Sửa</button>
-                                            <form action="/admin" method="post" onsubmit="return confirm('Bạn có chắc muốn ẩn tựa sách này?');" style="margin: 0;">
-                                                <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
-                                                <input type="hidden" name="id" value="<?= $e($product['id']) ?>">
-                                                <button type="submit" name="action" value="remove" class="btn-mini-delete">Ẩn</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-
-                    <div id="emptySearchNotice" class="adm-empty-filter-box" style="display: none;">
-                        <strong>Không tìm thấy tựa sách phù hợp</strong>
-                        <span>Hãy thử từ khóa khác hoặc chọn lại bộ lọc danh mục.</span>
-                        <button type="button" class="btn-secondary-neutral" onclick="resetBookFilters()">Đặt lại bộ lọc</button>
-                    </div>
-                </div>
-            </section>
+            <?php require __DIR__ . '/admin-books.php'; ?>
 
             <!-- =============================================================
                  PANE 4: QUẢN LÝ ĐƠN HÀNG

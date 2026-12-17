@@ -1,0 +1,244 @@
+(() => {
+    'use strict';
+
+    const get = id => document.getElementById('inventory' + id);
+    const pageSize = 20;
+    const stateKey = 'sachhay.admin.inventory';
+    const states = document.querySelectorAll('.inventory-states button');
+    const pages = document.querySelector('.inventory-pages');
+    const query = get('Query'), category = get('Category'), stock = get('Stock'), sort = get('Sort');
+    const rows = get('Rows'), selectAll = get('All'), dialog = get('Dialog');
+    const books = JSON.parse(get('Data').textContent);
+    const money = n => Number(n).toLocaleString('vi-VN') + ' ₫';
+    const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+    const stockLevel = n => n <= 0 ? 'danger' : n <= 10 ? 'warn' : 'good';
+    const matchesStock = n => stock.value === 'urgent' ? stockLevel(n) !== 'good' : !stock.value || stockLevel(n) === stock.value;
+    const index = books.map(b => normalize([b.title, b.author, b.publisher, b.isbn].join(' ')));
+    const selected = new Set();
+    let state = 'active';
+    let page = 1;
+    let visible = [];
+
+    // Chỉ nhớ bộ lọc qua lần gửi biểu mẫu này. Không lưu lựa chọn hàng loạt.
+    function remember() {
+        try {
+            sessionStorage.setItem(stateKey, JSON.stringify({
+                state, page, query: query.value, category: category.value, stock: stock.value, sort: sort.value
+            }));
+        } catch { /* Vẫn cho gửi biểu mẫu nếu trình duyệt chặn lưu trữ. */ }
+    }
+
+    function restoreFilters() {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(stateKey));
+            sessionStorage.removeItem(stateKey);
+            if (!saved || location.hash !== '#books') return;
+            if (['active', 'hidden', 'all'].includes(saved.state)) state = saved.state;
+            if (Number.isInteger(saved.page) && saved.page > 0) page = saved.page;
+            query.value = saved.query;
+            category.value = saved.category;
+            if (!category.value) category.value = '';
+            stock.value = saved.stock;
+            sort.value = saved.sort;
+        } catch { /* Dùng bộ lọc mặc định. */ }
+    }
+
+    function matches() {
+        const q = normalize(query.value.trim());
+        const list = books.filter((book, i) =>
+            (state === 'all' || book.active === (state === 'active')) &&
+            (!category.value || book.categoryName === category.value) &&
+            matchesStock(book.stock) &&
+            (!q || index[i].includes(q))
+        );
+        if (sort.value === 'title') {
+            list.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+        } else if (sort.value) {
+            const key = sort.value.replace('-', '');
+            const direction = sort.value.startsWith('-') ? -1 : 1;
+            list.sort((a, b) => direction * (a[key] - b[key]));
+        }
+        return list;
+    }
+
+    function updateSelection() {
+        const count = selected.size;
+        const active = [...selected].filter(b => b.active).length;
+        selectAll.checked = count > 0 && count === visible.length;
+        selectAll.indeterminate = count > 0 && count < visible.length;
+        selectAll.disabled = !visible.length;
+        get('Bulk').hidden = !count;
+        get('Selected').textContent = 'Đã chọn ' + count;
+        get('Hide').hidden = !active;
+        get('Hide').textContent = 'Ẩn (' + active + ')';
+        get('Restore').hidden = count === active;
+        get('Restore').textContent = 'Khôi phục (' + (count - active) + ')';
+    }
+
+    function selectPage(checked) {
+        selected.clear();
+        if (checked) visible.forEach(book => selected.add(book));
+        rows.querySelectorAll('input').forEach(box => { box.checked = checked; });
+        updateSelection();
+    }
+
+    function makeRow(book) {
+        const row = get('Row').content.firstElementChild.cloneNode(true);
+        const find = selector => row.querySelector(selector);
+        const box = find('input');
+        box.setAttribute('aria-label', 'Chọn ' + book.title);
+        box.addEventListener('change', () => {
+            if (box.checked) selected.add(book);
+            else selected.delete(book);
+            updateSelection();
+        });
+        row.classList.toggle('is-hidden', !book.active);
+        find('.inventory-hidden').hidden = book.active;
+        const image = find('img');
+        image.addEventListener('error', () => window.handleAdminCoverError(image), { once: true });
+        const src = book.coverImage;
+        image.src = src && (book.active || !src.startsWith('/api/')) ? src : '/cover-placeholder.svg';
+
+        const title = find('strong');
+        if (book.active) {
+            const link = document.createElement('a');
+            link.href = '/books/' + encodeURIComponent(book.id);
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = book.title;
+            title.append(link);
+        } else {
+            title.textContent = book.title;
+        }
+        find('.inventory-info').textContent = [book.categoryName, book.author].filter(Boolean).join(' · ');
+        find('.inventory-isbn').textContent = [book.publisher, book.isbn && 'ISBN ' + book.isbn].filter(Boolean).join(' · ');
+        find('b').textContent = money(book.price);
+        if (book.originalPrice > book.price) {
+            find('del').hidden = false;
+            find('del').textContent = money(book.originalPrice);
+        }
+        const tag = find('.stock-tag');
+        tag.classList.add(stockLevel(book.stock));
+        tag.textContent = book.stock > 0 ? 'Còn ' + book.stock : 'Hết hàng';
+        const edit = find('.btn-mini-edit'), remove = find('.btn-mini-delete');
+        edit.textContent = book.active ? 'Sửa' : 'Khôi phục';
+        remove.textContent = book.active ? 'Ẩn' : 'Xóa vĩnh viễn';
+        edit.addEventListener('click', () => book.active ? window.editBookModalDialog(book) : ask('restore', [book]));
+        remove.addEventListener('click', () => ask(book.active ? 'remove' : 'purge', [book]));
+        return row;
+    }
+
+    function render() {
+        states.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.state === state)));
+        const list = matches();
+        const total = list.length;
+        const last = Math.max(1, Math.ceil(total / pageSize));
+        page = Math.min(last, Math.max(1, page));
+        const start = (page - 1) * pageSize;
+        visible = list.slice(start, start + pageSize);
+        rows.replaceChildren(...visible.map(makeRow));
+        selected.clear();
+        updateSelection();
+        const range = total > pageSize ? (start + 1) + '–' + (start + visible.length) + ' / ' : '';
+        get('Count').textContent = range + total + ' sản phẩm';
+        get('Empty').hidden = total > 0;
+        if (!total) {
+            let message = 'Không có sản phẩm phù hợp';
+            if (!books.length) message = 'Kho còn trống. Chọn “Thêm sách mới” để bắt đầu.';
+            else if (!query.value.trim() && !category.value && !stock.value) {
+                message = state === 'hidden' ? 'Chưa có sản phẩm nào bị ẩn' : 'Chưa có sản phẩm đang bán';
+            }
+            get('EmptyTitle').textContent = message;
+            get('Reset').hidden = !books.length;
+        }
+        rows.closest('table').hidden = !total;
+        pages.hidden = last < 2;
+        get('Page').textContent = 'Trang ' + page + ' / ' + last;
+        get('Prev').disabled = page === 1;
+        get('Next').disabled = page === last;
+    }
+
+    const labels = { remove: 'Ẩn', restore: 'Khôi phục', purge: 'Xóa vĩnh viễn' };
+    const notes = {
+        remove: 'Sản phẩm sẽ biến mất khỏi cửa hàng. Bạn có thể khôi phục trong mục Đã ẩn.',
+        restore: 'Sản phẩm sẽ hiển thị lại trên cửa hàng.',
+        purge: 'Thao tác này không thể hoàn tác. Sản phẩm, đánh giá và lượt yêu thích sẽ bị xóa. Lịch sử đơn hàng vẫn được giữ lại.'
+    };
+
+    function ask(action, items, bulk = false) {
+        if (!items.length) return;
+        const fields = get('Fields');
+        fields.replaceChildren();
+        function field(name, value) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = value;
+            fields.append(input);
+        }
+        field('action', bulk ? 'bulk' : action);
+        if (bulk) field('operation', action);
+        if (action === 'purge') field('confirm', 'purge');
+        items.forEach(book => field(bulk ? 'ids[]' : 'id', book.id));
+        get('Heading').textContent = labels[action] + ' ' + (bulk ? items.length + ' ' : '') + 'sản phẩm?';
+        get('Target').textContent = items.map(b => b.title).join(' · ');
+        get('Note').textContent = notes[action];
+        get('Submit').textContent = labels[action];
+        get('Submit').disabled = false;
+        dialog.showModal();
+    }
+
+    function restart() {
+        page = 1;
+        render();
+    }
+
+    function reset(nextState, level = '') {
+        state = nextState;
+        query.value = category.value = sort.value = '';
+        stock.value = level;
+        restart();
+    }
+
+    function turnPage(delta) {
+        page += delta;
+        render();
+        selectAll.focus({ preventScroll: true });
+        document.getElementById('pane-books').scrollIntoView({ block: 'start' });
+    }
+
+    states.forEach(btn => btn.addEventListener('click', () => {
+        state = btn.dataset.state;
+        restart();
+    }));
+    query.addEventListener('input', restart);
+    [category, stock, sort].forEach(control => control.addEventListener('change', restart));
+    get('Reset').addEventListener('click', () => reset('all'));
+    get('Prev').addEventListener('click', () => turnPage(-1));
+    get('Next').addEventListener('click', () => turnPage(1));
+    selectAll.addEventListener('change', () => selectPage(selectAll.checked));
+    get('Clear').addEventListener('click', () => selectPage(false));
+    get('Hide').addEventListener('click', () => ask('remove', [...selected].filter(b => b.active), true));
+    get('Restore').addEventListener('click', () => ask('restore', [...selected].filter(b => !b.active), true));
+    get('Cancel').addEventListener('click', () => dialog.close());
+    dialog.querySelector('form').addEventListener('submit', () => {
+        get('Submit').disabled = true;
+        get('Submit').textContent = 'Đang xử lý…';
+        remember();
+    });
+    document.getElementById('mainBookForm').addEventListener('submit', () => {
+        if (document.getElementById('fieldBookId').value) remember();
+    });
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) {
+            dialog.close();
+            selectPage(false);
+        }
+    });
+    get('Alert')?.addEventListener('click', () => {
+        window.selectAdminSection('books');
+        reset('active', 'urgent');
+    });
+    restoreFilters();
+    render();
+})();

@@ -128,19 +128,6 @@
         }
     };
 
-    window.jumpToLowStockBooks = function (stockState) {
-        window.selectAdminSection('books');
-        const stockSel = document.getElementById('liveStockFilter');
-        const catSel = document.getElementById('liveCategoryFilter');
-        const searchInp = document.getElementById('liveSearchBook');
-        if (searchInp) searchInp.value = '';
-        if (catSel) catSel.value = '';
-        if (stockSel) {
-            stockSel.value = stockState || 'warn';
-            window.handleBookFiltering();
-        }
-    };
-
     window.restockBook = function (bookData) {
         window.editBookModalDialog(bookData);
         setTimeout(() => {
@@ -514,50 +501,6 @@
         document.body.removeChild(link);
     };
 
-    window.handleBookFiltering = function () {
-        const q = (document.getElementById('liveSearchBook')?.value || '').trim().toLowerCase();
-        const cat = document.getElementById('liveCategoryFilter')?.value || '';
-        const stock = document.getElementById('liveStockFilter')?.value || '';
-
-        const rows = document.querySelectorAll('.book-data-row');
-        let matched = 0;
-
-        rows.forEach((r) => {
-            const title = r.dataset.title || '';
-            const author = r.dataset.author || '';
-            const publisher = r.dataset.publisher || '';
-            const isbn = r.dataset.isbn || '';
-            const rowCat = r.dataset.category || '';
-            const rowStock = r.dataset.stockState || '';
-
-            const okQ = !q || title.includes(q) || author.includes(q) || publisher.includes(q) || isbn.includes(q);
-            const okCat = !cat || rowCat === cat;
-            const okStock = !stock || rowStock === stock;
-
-            if (okQ && okCat && okStock) {
-                r.style.display = '';
-                matched++;
-            } else {
-                r.style.display = 'none';
-            }
-        });
-
-        const countEl = document.getElementById('countFilteredBooks');
-        if (countEl) countEl.textContent = String(matched);
-        const emptyEl = document.getElementById('emptySearchNotice');
-        if (emptyEl) emptyEl.style.display = matched === 0 ? 'flex' : 'none';
-    };
-
-    window.resetBookFilters = function () {
-        const q = document.getElementById('liveSearchBook');
-        const cat = document.getElementById('liveCategoryFilter');
-        const stock = document.getElementById('liveStockFilter');
-        if (q) q.value = '';
-        if (cat) cat.value = '';
-        if (stock) stock.value = '';
-        window.handleBookFiltering();
-    };
-
     window.filterOrdersByStatus = function (st) {
         let matched = 0;
         document.querySelectorAll('.order-item-card').forEach((it) => {
@@ -827,6 +770,7 @@
        ---------------------------------------------------------------------- */
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+            if (document.querySelector('dialog[open]')) return;
             setSidebarOpen(false);
             window.closeBookModalDialog();
             window.closeVoucherModalDialog();
