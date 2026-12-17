@@ -568,15 +568,16 @@ body:has(.cat-bento-section) {
     .cat-bento-card .cat-bento-arrow { display:none }
 }
 
-/* https://images.unsplash.com/photo-1516979187457-637abb4f9353 */
 .storefront-slide:first-child .banner-copy {
-    background:linear-gradient(90deg, #082b32f5 0%, #10333be0 36%, #10333b88 60%, transparent 87%),
-               linear-gradient(0deg, #061b2270, transparent 65%);
+    background:linear-gradient(90deg, #150e19bd, transparent 68%),
+               linear-gradient(0deg, #180e18d9, transparent 72%);
+    text-shadow:0 1px 4px #0009;
 }
-.storefront-slide:first-child picture img { object-position:75% center }
+.storefront-slide:first-child picture img { object-position:50% 48% }
 @media(max-width:760px) {
+    .storefront-slide:first-child picture img { object-position:22% center }
     .storefront-slide:first-child .banner-copy {
-        background:linear-gradient(90deg, #082b32ed, #082b32a8 55%, #082b321a),
-                   linear-gradient(0deg, #061b2299, transparent 85%);
+        background:linear-gradient(90deg, #150e19a6, transparent 85%),
+                   linear-gradient(0deg, #180e18db, transparent 78%);
     }
 }
