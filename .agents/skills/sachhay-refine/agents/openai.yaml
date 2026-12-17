@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sách Hay · Tự sửa"
+  short_description: "Sửa giao diện, thử lại và đối chiếu từng tiêu chí"
+  default_prompt: "Dùng $sachhay-refine để cải thiện giao diện Sách Hay, tự kiểm tra và sửa đến khi đạt."

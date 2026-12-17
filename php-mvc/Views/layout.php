@@ -37,8 +37,12 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
     {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/mo-hinh","/giang-sinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
     </script>
     <?php endif; ?>
-    <link rel="stylesheet" href="/sachhay.css?v=21">
+    <link rel="stylesheet" href="/sachhay.css?v=22">
     <?php if (!empty($home)): ?><link rel="stylesheet" href="/store-home.css?v=3"><?php endif; ?>
+    <?php if ($view === 'books' && empty($home)): ?>
+        <link rel="stylesheet" href="/catalog-showcase.css?v=1">
+        <?php if ($showcase): ?><script src="/catalog-showcase.js?v=1" defer></script><?php endif; ?>
+    <?php endif; ?>
     <script src="/sachhay.js?v=18" defer></script>
 </head>
 <body<?= ($view === 'admin') ? ' class="admin-app-body"' : '' ?> data-authenticated="<?= $email ? '1' : '0' ?>">
@@ -169,6 +173,7 @@ $statusNames = ['pending'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','
             <nav class="nav-links" aria-label="Danh mục">
             <a href="/"<?= ($home ?? false) ? ' aria-current="page"' : '' ?>>Trang Chủ</a>
             <a href="/books"<?= ($view === 'books' && !($home ?? false) && empty($isModelSection) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>Tất Cả Sách</a>
+            <a href="/danh-muc/manga-comic"<?= ($view === 'books' && ($category ?? '') === 'Manga - Comic') ? ' aria-current="page"' : '' ?>>Manga</a>
             <a href="/mo-hinh"<?= !empty($isModelSection) ? ' aria-current="page"' : '' ?>>Mô Hình</a>
             <?php if ($holiday): ?><a href="/giang-sinh"<?= $view === 'giang-sinh' ? ' aria-current="page"' : '' ?>>Giáng Sinh</a><?php endif; ?>
             <a href="/wishlist"<?= $view === 'wishlist' ? ' aria-current="page"' : '' ?>>Yêu thích <span class="count nav-wishlist-badge" data-wishlist-badge hidden>0</span></a>

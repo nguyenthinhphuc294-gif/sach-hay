@@ -1,5 +1,9 @@
 # Nhật ký nâng cấp Sách Hay
 
+## 18/12/2026 · Tủ sách, Manga và Mô hình
+
+Thêm kệ sách 3D, hai nhóm tượng minh họa, bộ lọc giá riêng cho mô hình và hai skill đánh giá, tự sửa. [Báo cáo 20 tiêu chí](DANH_GIA_DANH_MUC.md) ghi điểm tự đánh giá từ 61 lên 93/100, cách chạy lại và các giới hạn.
+
 ## 17/12/2026 · Quản lý kho sản phẩm
 
 Bản đối chiếu là `63a6b89`. Vào [Kho sản phẩm](http://127.0.0.1:8790/admin#books) bằng tài khoản quản trị.

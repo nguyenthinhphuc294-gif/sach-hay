@@ -87,14 +87,18 @@ final class PageController
             $maxRaw = $this->query('max_price', 12);
             $minPrice = $minRaw !== '' && ctype_digit($minRaw) ? (int) $minRaw : null;
             $maxPrice = $maxRaw !== '' && ctype_digit($maxRaw) ? (int) $maxRaw : null;
+            $presets = Catalog::pricePresets($isModelSection);
             if ($minPrice === null && $maxPrice === null && $priceRange !== '') {
-                [$minPrice, $maxPrice] = match ($priceRange) {
-                    'under-50k' => [0, 50000],
-                    '50k-100k' => [50000, 100000],
-                    '100k-200k' => [100000, 200000],
-                    'over-200k' => [200000, null],
-                    default => [null, null],
-                };
+                // Preserve links to the previous book ranges on the model page.
+                $preset = $presets[$priceRange] ?? Catalog::pricePresets(false)[$priceRange] ?? null;
+                if ($preset) {
+                    [, $minPrice, $maxPrice] = $preset;
+                    $presets[$priceRange] = $preset;
+                } else {
+                    $priceRange = '';
+                }
+            } else {
+                $priceRange = '';
             }
             $discountOnly = $this->query('discount', 4) === '1';
             $inStockOnly = $this->query('in_stock', 4) === '1';
@@ -102,7 +106,8 @@ final class PageController
             $authorFilter = $this->query('author', 120);
             $subtag = $this->query('subtag', 60);
             $collectionRaw = $this->query('collection', 30);
-            $collection = isset(Catalog::collectionPresets()[$collectionRaw]) ? $collectionRaw : '';
+            $collectionPresets = Catalog::collectionPresets($isModelSection);
+            $collection = isset($collectionPresets[$collectionRaw]) ? $collectionRaw : '';
             $perPageRaw = (int) $this->query('per_page', 4);
             $perPage = !$home ? (in_array($perPageRaw, [12, 16, 24, 36], true) ? $perPageRaw : 16) : 12;
             $excludeToysFromBooks = (!$home && !$isModelSection && $category === '' && $query === '');
@@ -122,7 +127,13 @@ final class PageController
             $result = $this->catalog->browse($query, $category, $sort, $this->page(), $extra);
             $categories = $this->catalog->categories(true);
             $categoryCounts = $home ? [] : $this->catalog->categoryCounts(true);
-            $catalogSummary = $home ? [] : $this->catalog->catalogSummary($category, $query, $extra);
+            $catalogSummary = $home ? [] : $this->catalog->catalogSummary($category, $query, $extra, $sort);
+            $showcase = !$home && $result['page'] === 1 && $result['total'] > 0
+                && $query === '' && $sort === '' && $collection === '' && $subtag === ''
+                && $minPrice === null && $maxPrice === null && !$discountOnly && !$inStockOnly
+                && $publisher === '' && $authorFilter === '';
+            $seriesPicks = ($isModelSection || ($showcase && $category === 'Manga - Comic'))
+                ? $this->catalog->seriesSpotlights() : [];
             $homeShelves = [];
             $ranking = [];
             $ratingIds = array_column($result['books'], 'id');
@@ -147,7 +158,6 @@ final class PageController
                 $ratingIds = array_merge($ratingIds, array_column($ranking, 'id'));
             }
             $ratingMap = $this->catalog->ratingMap($ratingIds);
-            $collectionLabels = Catalog::collectionPresets();
             $sectionSuffix = $isModelSection ? 'MÔ HÌNH' : 'Tất cả sách';
             $pageTitle = $home
                 ? 'Nhà sách trực tuyến'
@@ -156,12 +166,12 @@ final class PageController
                     : ($authorFilter !== ''
                         ? ('Tác giả ' . $authorFilter . ' | ' . $sectionSuffix)
                         : ($collection !== ''
-                            ? (trim(preg_replace('/^[^\p{L}\p{N}]+/u', '', $collectionLabels[$collection])) . ' | ' . $sectionSuffix)
+                            ? (trim(preg_replace('/^[^\p{L}\p{N}]+/u', '', $collectionPresets[$collection])) . ' | ' . $sectionSuffix)
                             : ($sort === 'sale'
-                                ? ($isModelSection ? 'Flash Sale MÔ HÌNH' : 'Flash Sale Giờ Vàng')
+                                ? ($isModelSection ? 'Mô hình đang giảm giá' : 'Đang giảm giá')
                                 : ($isModelSection ? 'MÔ HÌNH' : ($category ? $category . ' | Tất cả sách' : 'Tất cả sách'))))));
             $this->render('books', $pageTitle,
-                $result + compact('home','isModelSection','category','sort','categories','homeShelves','ranking','categoryCounts','catalogSummary','priceRange','minPrice','maxPrice','discountOnly','inStockOnly','publisher','authorFilter','subtag','collection','perPage','ratingMap') + ['q'=>$query]);
+                $result + compact('home','isModelSection','category','sort','categories','homeShelves','ranking','categoryCounts','catalogSummary','showcase','seriesPicks','collectionPresets','presets','priceRange','minPrice','maxPrice','discountOnly','inStockOnly','publisher','authorFilter','subtag','collection','perPage','ratingMap') + ['q'=>$query]);
             return;
         }
         if (preg_match('~^/books/([a-zA-Z0-9_-]{1,80})$~D', $path, $match)) {

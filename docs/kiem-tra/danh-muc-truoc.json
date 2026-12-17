@@ -1,0 +1,86 @@
+{
+  "scope": "Sách Hay · Từ danh mục, Manga, Mô hình tới chi tiết và thêm giỏ trên dữ liệu mẫu",
+  "critical": [],
+  "rows": {
+    "V1": [
+      3,
+      "Có tiêu đề từng mục nhưng cùng mẫu “Giờ vàng” cả khi không lọc ưu đãi."
+    ],
+    "V2": [
+      1,
+      "Banner danh mục không có ảnh sách hay minh họa mô hình để xem gần."
+    ],
+    "V3": [
+      3,
+      "Ở 375 px, đồng hồ, huy hiệu, thống kê Manga 68/68 và dòng giao hàng tranh chỗ với tiêu đề."
+    ],
+    "V4": [
+      0,
+      "Chưa có kệ xoay, chọn tượng hay đổi bộ nhân vật."
+    ],
+    "F1": [
+      5,
+      "Hai truy vấn “Nhà Giả Kim” và “nha gia kim” cùng trả về book-02."
+    ],
+    "F2": [
+      3,
+      "Kết hợp giá và phân trang chạy được. Ba khoảng giá thấp ở Mô hình không có kết quả vì giá thấp nhất là 239.000 ₫."
+    ],
+    "F3": [
+      2,
+      "Có chủ đề Conan và One Piece. Chưa có Dragon Ball. Gundam trên /books nằm ngoài phạm vi truy vấn."
+    ],
+    "F4": [
+      5,
+      "Phiên riêng với book-02, đơn giá 63.200 ₫, thêm hai cuốn được 126.400 ₫."
+    ],
+    "D1": [
+      2,
+      "catalogSummary bỏ qua sort=sale và loại bản ghi thiếu catalog, khác điều kiện truy vấn lưới."
+    ],
+    "D2": [
+      2,
+      "Mốc đếm ngược tự đặt vào ngày mai, mức 35% viết sẵn ở banner. Mốc giao hàng 250.000 ₫ đúng."
+    ],
+    "D3": [
+      5,
+      "Thẻ bán hàng lấy từ kho. Chưa có ảnh trưng bày riêng để gây nhầm."
+    ],
+    "D4": [
+      4,
+      "Có gợi ý và đường về. Truy vấn gợi ý chưa lọc tồn hoặc loại đồ chơi tại mục sách."
+    ],
+    "M1": [
+      3,
+      "Ở 375 px, hàng thống kê vỡ dòng, thông báo giao hàng chiếm hàng riêng."
+    ],
+    "M2": [
+      3,
+      "Banner đỏ chiếm phần riêng cho đồng hồ dù tìm hàng. Có lưới desktop."
+    ],
+    "M3": [
+      3,
+      "Tìm, lọc và xem nhanh đã có. Một số điều khiển và dãy nút nhỏ trên điện thoại."
+    ],
+    "M4": [
+      3,
+      "Liên kết lọc chuẩn của trình duyệt. Chưa có phòng xem với thao tác bàn phím."
+    ],
+    "Q1": [
+      4,
+      "Có H1 và nhãn tìm trong danh mục. Nút lưới dùng biểu tượng chữ, thông tin tên phụ thuộc nguyên văn nút."
+    ],
+    "Q2": [
+      3,
+      "Có liên kết lọc thường. Khi tắt JS, đồng hồ chỉ giữ mốc lúc mở."
+    ],
+    "Q3": [
+      4,
+      "HTML mẫu của /books, Manga, Mô hình lần lượt 150.285, 152.567, 156.973 byte. Chưa có chi phí ảnh banner."
+    ],
+    "Q4": [
+      3,
+      "Kiểm tra kho có sẵn, thử được tìm kiếm và giỏ. Chưa có kiểm thử riêng cho danh mục."
+    ]
+  }
+}

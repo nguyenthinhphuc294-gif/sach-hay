@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sách Hay · Chấm điểm"
+  short_description: "Đánh giá từng chi tiết theo bằng chứng trên 100 điểm"
+  default_prompt: "Dùng $sachhay-scorecard để chấm từng trang Sách Hay và đề xuất cải tiến theo ưu tiên."

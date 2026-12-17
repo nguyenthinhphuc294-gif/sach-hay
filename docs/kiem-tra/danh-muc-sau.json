@@ -1,0 +1,86 @@
+{
+  "scope": "Sách Hay · Từ danh mục, Manga, Mô hình tới chi tiết và thêm giỏ trên dữ liệu mẫu",
+  "critical": [],
+  "rows": {
+    "V1": [
+      5,
+      "Ba tên riêng, ba bảng màu và ảnh theo mục. Khi lọc Dragon Ball, tiêu đề đổi sang tên bộ."
+    ],
+    "V2": [
+      4,
+      "Phố cổ Hội An và hai bộ tượng có ảnh cho hai cỡ màn hình. Sáu chân dung giữ được khuôn mặt và bệ. Mép ảnh Conan cần làm mờ do dùng chung khung."
+    ],
+    "V3": [
+      5,
+      "Đọc rõ dấu trên “Tủ Sách Tuyển Chọn”, “Thế Giới Manga”, “Góc Mô Hình”. Chữ tách khỏi ảnh. Manga hiển thị 68 và mức giảm tối đa 24%."
+    ],
+    "V4": [
+      5,
+      "Thử chọn trực tiếp, đổi bộ và quay vòng sáu tượng. Kệ có 15 sách còn hàng trong trang 16 sản phẩm, xoay được tới 180° bằng End."
+    ],
+    "F1": [
+      5,
+      "Kiểm lại hai truy vấn trên dữ liệu mẫu và local, cùng một thẻ book-02."
+    ],
+    "F2": [
+      5,
+      "24, 10, 16 mô hình ở ba khoảng mới. Hai trang 12 món giữ discount, in_stock, sort, per_page, max_price qua lần tải lại, không trùng mã."
+    ],
+    "F3": [
+      4,
+      "Chọn Goku mở đúng bốn tập. Conan có cả truyện và mô hình. Gundam sang /mo-hinh. Nhận diện bộ qua tiêu đề có thể sót tên viết khác."
+    ],
+    "F4": [
+      5,
+      "Lặp lại cùng phép thử, đúng số lượng và tổng. Đối chiếu 12 liên kết mẫu và trưng bày với tên, giá trên trang chi tiết."
+    ],
+    "D1": [
+      5,
+      "So từng trang với tổng truy vấn, kể cả hàng bị ẩn, hết, thiếu metadata và kho trống. Lọc giảm giá còn 321 và 30 món tương ứng."
+    ],
+    "D2": [
+      5,
+      "Bỏ đồng hồ tại danh mục. Mức giảm tính từ giá gốc, kiểm tra độc lập các mức và đếm theo tập. Mốc 250.000 ₫ khớp giỏ hàng."
+    ],
+    "D3": [
+      5,
+      "Có ghi ảnh minh họa và bìa mô phỏng. Goku và Luffy chỉ gợi ý truyện. Ẩn hoặc đặt tồn về 0 làm mất liên kết hàng tương ứng."
+    ],
+    "D4": [
+      5,
+      "Từ khóa không khớp trả về 0 thẻ trên hai mục, có nút về đúng khu vực. Không tải kệ 3D. Gợi ý chỉ lấy hàng còn và cùng khu vực."
+    ],
+    "M1": [
+      5,
+      "320 px có vùng nội dung 305 px và 375 px có 360 px sau thanh cuộn. Trang không tràn. Điều hướng Manga vừa một dòng sau sửa."
+    ],
+    "M2": [
+      4,
+      "Ở 1280 px thẻ sách bắt đầu khoảng y=661. Manga ở 768 px bắt đầu y=718. Còn cần cuộn để đọc giá trong lưới."
+    ],
+    "M3": [
+      4,
+      "Nút banner và điều hướng phòng xem từ 44 px trên điện thoại. Bộ lọc nhanh cuộn ngang, cần vuốt để thấy các lựa chọn cuối."
+    ],
+    "M4": [
+      5,
+      "Tab tới thanh xoay, mũi tên từ 29° về 28°, End đến 180°. Esc ở phòng tượng trả focus về nút Luffy. Có nút đóng riêng."
+    ],
+    "Q1": [
+      4,
+      "Bảy trang đều có một H1, không thiếu thuộc tính alt. Thanh xoay, chế độ xem và từng tượng có tên. Chưa thử đọc bằng trình đọc màn hình."
+    ],
+    "Q2": [
+      4,
+      "Không tự xoay hay tự đổi ảnh. Kiểm tra mã thấy thuộc tính hidden, liên kết noscript và biểu mẫu HTML. Chưa thử trình duyệt tắt JS."
+    ],
+    "Q3": [
+      4,
+      "HTML cùng phép thử 152.849, 162.088, 165.558 byte. WebP nhỏ 63.904–109.760 byte, lớn nhất 294.938 byte. Chưa đo tốc độ mạng di động."
+    ],
+    "Q4": [
+      5,
+      "Kiểm tra PHP, Node, SQLite, HTTP local, giỏ tách biệt và thử trực tiếp bốn kích thước. Không gặp lỗi mới trong phạm vi đã thử."
+    ]
+  }
+}

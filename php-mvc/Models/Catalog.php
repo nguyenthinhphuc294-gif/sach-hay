@@ -88,8 +88,30 @@ final class Catalog
         return $slug !== null ? ('/danh-muc/' . $slug) : ('/books?' . http_build_query(['category' => $categoryName]));
     }
 
-    public static function collectionPresets(): array
+    public static function pricePresets(bool $models): array
     {
+        // Label, minimum and maximum in VND (inclusive).
+        return $models ? [
+            'under-500k' => ['Dưới 500.000 ₫', 0, 499999],
+            '500k-1m' => ['500.000 ₫ – 1 triệu ₫', 500000, 1000000],
+            'over-1m' => ['Trên 1 triệu ₫', 1000001, null],
+        ] : [
+            'under-50k' => ['Đến 50.000 ₫', 0, 50000],
+            '50k-100k' => ['50.000 ₫ – 100.000 ₫', 50000, 100000],
+            '100k-200k' => ['100.000 ₫ – 200.000 ₫', 100000, 200000],
+            'over-200k' => ['Từ 200.000 ₫', 200000, null],
+        ];
+    }
+
+    public static function collectionPresets(bool $models = false): array
+    {
+        if ($models) {
+            return [
+                'best-seller' => 'Bán chạy nổi bật',
+                'top-rated' => 'Được quan tâm',
+                'new' => 'Mới lên kệ',
+            ];
+        }
         return [
             'best-seller' => '🔥 Bán chạy nổi bật',
             'under-50k' => '💸 Sách dưới 50.000₫',
@@ -105,7 +127,7 @@ final class Catalog
             'Văn Học' => ['Tiểu thuyết', 'Tản văn', 'Kinh điển', 'Nguyễn Nhật Ánh'],
             'Sách Kinh Tế' => ['Khởi nghiệp', 'Quản trị', 'Tài chính', 'Đầu tư'],
             'Tâm Lý - Kỹ Năng' => ['Thói quen', 'Giao tiếp', 'Tư duy', 'Tối giản'],
-            'Manga - Comic' => ['One Piece', 'Conan', 'Doraemon', 'Chú Thuật'],
+            'Manga - Comic' => ['One Piece', 'Conan', 'Dragon Ball', 'Naruto', 'Doraemon', 'Spy x Family', 'Chú Thuật'],
             'Sách Giáo Khoa' => ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Lớp 12'],
             'Sách Thiếu Nhi' => ['Cổ tích', 'Kỹ năng', 'Bách khoa', 'Truyện tranh'],
             'Sách Ngoại Văn' => ['English', 'Classic', 'Fiction', 'Business'],
@@ -220,18 +242,38 @@ final class Catalog
         )['c'];
     }
 
-    public function catalogSummary(string $category = '', string $query = '', array $extra = []): array
+    /** One in-stock example per series and department, best sellers first. */
+    public function seriesSpotlights(): array
     {
-        $filters = ['active=1', 'catalog IS NOT NULL'];
+        $series = ['Conan', 'One Piece', 'Dragon Ball', 'Naruto', 'Doraemon', 'Spy x Family'];
+        $rows = $this->db->run("SELECT id, title, price, json_extract(catalog,'$.categoryName') AS category
+            FROM books WHERE active=1 AND stock>0 AND json_extract(catalog,'$.categoryName') IN (?,?)
+            ORDER BY sold_count DESC, id", ['Manga - Comic', self::TOY_CATEGORY]);
+        $picks = [];
+        foreach ($rows as $row) {
+            foreach ($series as $name) {
+                if (mb_stripos($row['title'], $name) === false) continue;
+                $type = $row['category'] === self::TOY_CATEGORY ? 'model' : 'manga';
+                $picks[$name][$type] ??= $row;
+            }
+        }
+        return $picks;
+    }
+
+    public function catalogSummary(string $category = '', string $query = '', array $extra = [], string $sort = ''): array
+    {
+        $filters = ['active=1'];
         $args = [];
-        $this->applyCatalogFilters($filters, $args, $query, $category, '', $extra);
+        $this->applyCatalogFilters($filters, $args, $query, $category, $sort, $extra);
         $where = implode(' AND ', $filters);
         $stats = $this->db->one("SELECT COUNT(*) AS totalScope,
             SUM(CASE WHEN json_extract(catalog,'$.originalPrice')>price THEN 1 ELSE 0 END) AS saleCount,
+            MAX(CASE WHEN json_extract(catalog,'$.originalPrice')>price
+                THEN round(100.0 * (1.0 - price * 1.0 / json_extract(catalog,'$.originalPrice'))) ELSE 0 END) AS maxDiscount,
             SUM(CASE WHEN stock>0 THEN 1 ELSE 0 END) AS inStockCount
             FROM books WHERE $where", $args);
         $totalAll = (int) $this->db->one(
-            "SELECT COUNT(*) AS c FROM books WHERE active=1 AND catalog IS NOT NULL AND coalesce(json_extract(catalog,'$.categoryName'), '')!=?",
+            "SELECT COUNT(*) AS c FROM books WHERE active=1 AND coalesce(json_extract(catalog,'$.categoryName'), '')!=?",
             [self::TOY_CATEGORY]
         )['c'];
         $toyCount = $this->toyCount();
@@ -243,6 +285,7 @@ final class Catalog
             'toyCount' => $toyCount,
             'totalScope' => (int) ($stats['totalScope'] ?? 0),
             'saleCount' => (int) ($stats['saleCount'] ?? 0),
+            'maxDiscount' => (int) ($stats['maxDiscount'] ?? 0),
             'inStockCount' => (int) ($stats['inStockCount'] ?? 0),
             'publishers' => $publishers,
         ];
