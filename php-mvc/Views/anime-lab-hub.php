@@ -8,10 +8,13 @@ foreach ($scenes as $sc) {
 }
 $filters = [
     ['key' => 'all', 'label' => 'Tất cả', 'count' => $counts['all']],
+    ['key' => 'conan', 'label' => 'Thám Tử Conan', 'count' => $counts['conan'] ?? 1],
+    ['key' => 'doraemon', 'label' => 'Doraemon', 'count' => $counts['doraemon'] ?? 1],
+    ['key' => 'dragon-ball', 'label' => '7 Viên Ngọc Rồng', 'count' => $counts['dragon-ball'] ?? 1],
     ['key' => 'one-piece', 'label' => 'One Piece', 'count' => $counts['one-piece'] ?? 1],
     ['key' => 'naruto', 'label' => 'Naruto', 'count' => $counts['naruto'] ?? 1],
     ['key' => 'shingeki', 'label' => 'Đại Chiến Titan', 'count' => $counts['shingeki'] ?? 1],
-    ['key' => 'arena', 'label' => 'Đấu Trường Nhân Vật', 'count' => $counts['arena'] ?? 1],
+    ['key' => 'arena', 'label' => 'Đấu Trường', 'count' => $counts['arena'] ?? 1],
     ['key' => 'jjk-ds', 'label' => 'Chú Thuật & Tử Thần', 'count' => $counts['jjk-ds'] ?? 2],
 ];
 ?>
@@ -30,9 +33,9 @@ $filters = [
 
     <main class="alhub-container">
         <section class="alhub-hero">
-            <p class="alhub-kicker">PHÚC THỊNH INTERACTIVE ARCHIVE · 6 THẾ GIỚI SỐNG</p>
+            <p class="alhub-kicker">PHÚC THỊNH INTERACTIVE ARCHIVE · 9 THẾ GIỚI SỐNG</p>
             <h1 class="alhub-title">ANIME LAB</h1>
-            <p class="alhub-sub">Sáu không gian Manga tương tác dựng thủ công bằng WebGL, Canvas 2D và GSAP ScrollTrigger. Rê chuột để xem trước chuyển động, bấm để bước vào thế giới truyện và đặt mua ấn bản chính hãng.</p>
+            <p class="alhub-sub">Chín không gian truyện tranh tương tác sắc nét: phá án phòng kín cùng Conan, mở Cánh Cửa Thần Kỳ Doraemon, dò 7 Viên Ngọc Rồng triệu hồi Shenron, căng buồm One Piece, Naruto Tiên Nhân Thuật và Đại Chiến Titan.</p>
 
             <nav class="alhub-filters" aria-label="Bộ lọc bộ truyện">
                 <?php foreach ($filters as $idx => $f): ?>

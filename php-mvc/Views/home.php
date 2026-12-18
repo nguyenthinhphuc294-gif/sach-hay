@@ -13,7 +13,7 @@ $campaignQuickIcons = [
     ['#vong-quay-may-man', '🎡', 'Vòng Quay 100K', 'FREE', 'gold'],
     ['/books?sort=sale', '⚡', 'Flash Sale', 'LIVE', 'orange'],
     ['/hoi-sach-online#buffet-coupon', '🎟️', 'Buffet Coupon', '43 MÃ', 'rose'],
-    ['/manga', '🏴‍☠️', 'Vũ Trụ Manga', '6 THẾ GIỚI', 'crimson'],
+    ['/manga', '🎌', 'Vũ Trụ Manga', '9 THẾ GIỚI', 'crimson'],
     ['/danh-muc/van-hoc', '📖', 'Văn Học Hay', '', 'amber'],
     ['/danh-muc/sach-kinh-te', '💼', 'Kinh Tế Đầu Tư', '', 'teal'],
     ['/danh-muc/sach-thieu-nhi', '🧸', 'Thiếu Nhi', '', 'purple'],
@@ -146,6 +146,42 @@ if (!empty($primaryShelves[0]) && $primaryShelves[0]['style'] === 'sale') {
         <div class="book-grid"><?php foreach ($shelf['books'] as $book) require __DIR__ . '/book-card.php'; ?></div>
     </section>
 <?php endif; ?>
+
+<!-- 6B. VŨ TRỤ TRUYỆN TRANH TƯƠNG TÁC (CONAN · DORAEMON · 7 VIÊN NGỌC RỒNG · ONE PIECE · NARUTO · TITAN) -->
+<?php
+$homeInteractiveWorlds = [
+    ['/manga/conan', '🔍 PHÁ ÁN PHÒNG KÍN', 'Thám Tử Lừng Danh Conan', 'Soi vật chứng lật tẩy hung thủ & vận hành 5 bảo bối Agasa', '/anime-lab/classics/conan-hero.webp'],
+    ['/manga/doraemon', '🔔 TÚI THẦN KỲ 4 CHIỀU', 'Doraemon & Cánh Cửa Thần Kỳ', 'Mở cửa 3D du hành 5 miền đất & rút bảo bối Thế Kỷ 22', '/anime-lab/classics/doraemon-hero.webp'],
+    ['/manga/dragon-ball', '🐉 RADAR NGỌC RỒNG', '7 Viên Ngọc Rồng Shenron', 'Dò đủ 7 viên ngọc triệu hồi Rồng Thần ước voucher Freeship', '/anime-lab/classics/dragonball-hero.svg'],
+    ['/manga/one-piece#grand%20line', '🏴‍☠️ ĐẠI HẢI TRÌNH', 'One Piece Grand Line', 'Chuyển cảnh video theo con trỏ, nhạc nền & đọc thử Chương 1', '/onepiece/img/about.webp'],
+    ['/manga/naruto', '🍥 TIÊN NHÂN THUẬT', 'Naruto Shippuden', 'Tia chớp thời gian thực xé mở 3 tầng biến hình Chakra', '/anime-lab/naruto/2.webp'],
+    ['/manga/shingeki', '⚔️ TRINH SÁT ĐOÀN', 'Đại Chiến Titan · Shingeki', '10 phân cảnh sử thi, hồ sơ 13 chiến binh & bản vẽ ODM Gear', '/anime-lab/shingeki/images/scenes/rumbling.webp'],
+];
+?>
+<section class="fhs-manga-worlds" aria-labelledby="home-manga-worlds-title">
+    <div class="fhs-manga-worlds__head">
+        <div>
+            <span class="fhs-manga-worlds__kicker">🎌 TRẢI NGHIỆM ĐỘC QUYỀN PHÚC THỊNH · 9 THẾ GIỚI SỐNG</span>
+            <h2 id="home-manga-worlds-title">Vũ Trụ Truyện Tranh Tương Tác — Chơi Thử &amp; Khám Phá Ngay</h2>
+        </div>
+        <a href="/manga" class="fhs-manga-worlds__all">Vào đủ 9 thế giới Anime Lab →</a>
+    </div>
+    <div class="fhs-manga-worlds__grid">
+        <?php foreach ($homeInteractiveWorlds as [$wHref, $wTag, $wTitle, $wDesc, $wImg]): ?>
+            <a href="<?= $e($wHref) ?>" class="fhs-mworld-card">
+                <div class="fhs-mworld-card__media">
+                    <img src="<?= $e($wImg) ?>" alt="<?= $e($wTitle) ?>" width="480" height="300" loading="lazy" decoding="async">
+                    <span class="fhs-mworld-card__tag"><?= $e($wTag) ?></span>
+                </div>
+                <div class="fhs-mworld-card__body">
+                    <strong><?= $e($wTitle) ?></strong>
+                    <p><?= $e($wDesc) ?></p>
+                    <span class="fhs-mworld-card__cta">Khám phá ngay →</span>
+                </div>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</section>
 
 <!-- 7. VÒNG QUAY MAY MẮN MINIGAME SĂN VOUCHER 100K & FREESHIP 0Đ -->
 <?php require __DIR__ . '/partials/lucky-wheel.php'; ?>

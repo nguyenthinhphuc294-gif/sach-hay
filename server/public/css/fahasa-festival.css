@@ -1712,3 +1712,168 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* ==========================================================================
+   HOMEPAGE INTERACTIVE MANGA WORLDS SHOWCASE (RED & WHITE BRIGHT CARDS)
+   ========================================================================== */
+.fhs-manga-worlds {
+    margin: 1.35rem 0;
+    padding: 1.25rem 1.35rem 1.35rem;
+    background: linear-gradient(135deg, #ffffff 0%, #fff7f6 55%, #ffecee 100%);
+    border: 2px solid #f4a5ae;
+    border-radius: 1.15rem;
+    box-shadow: 0 10px 26px rgba(201, 33, 39, 0.08);
+}
+
+.fhs-manga-worlds__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1.5px dashed #f5c2c7;
+}
+
+.fhs-manga-worlds__kicker {
+    display: inline-block;
+    padding: 0.18rem 0.65rem;
+    border-radius: 999px;
+    background: #ffe4e6;
+    border: 1px solid #fda4af;
+    color: #be123c;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+}
+
+.fhs-manga-worlds__head h2 {
+    margin: 0;
+    font-size: clamp(1.12rem, 2vw, 1.38rem);
+    font-weight: 800;
+    color: #1f1617;
+}
+
+.fhs-manga-worlds__all {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    background: #c92127;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(201, 33, 39, 0.24);
+    transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.fhs-manga-worlds__all:hover {
+    background: #991b1b;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.fhs-manga-worlds__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+}
+
+.fhs-mworld-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1.5px solid #f3c4ca;
+    border-radius: 0.9rem;
+    overflow: hidden;
+    padding: 0.42rem;
+    box-shadow: 0 4px 14px rgba(185, 28, 28, 0.06);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fhs-mworld-card:hover {
+    transform: translateY(-3px);
+    border-color: #c92127;
+    box-shadow: 0 12px 24px rgba(201, 33, 39, 0.16);
+}
+
+.fhs-mworld-card__media {
+    position: relative;
+    border-radius: 0.65rem;
+    overflow: hidden;
+    aspect-ratio: 16 / 9.5;
+    background: #fff1f2;
+    border: 1px solid #fce7e9;
+}
+
+.fhs-mworld-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.fhs-mworld-card:hover .fhs-mworld-card__media img {
+    transform: scale(1.045);
+}
+
+.fhs-mworld-card__tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    font-size: 0.68rem;
+    font-weight: 800;
+    box-shadow: 0 2px 8px rgba(127, 17, 23, 0.18);
+}
+
+.fhs-mworld-card__body {
+    padding: 0.65rem 0.5rem 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+}
+
+.fhs-mworld-card__body strong {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #1f1617;
+    line-height: 1.28;
+}
+
+.fhs-mworld-card__body p {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: #5c4244;
+}
+
+.fhs-mworld-card__cta {
+    margin-top: auto;
+    padding-top: 0.3rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #c92127;
+}
+
+@media (max-width: 960px) {
+    .fhs-manga-worlds__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .fhs-manga-worlds {
+        padding: 1rem;
+    }
+    .fhs-manga-worlds__grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -136,6 +136,33 @@ final class PageController
                     AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'hub')
                 );
                 return;
+            case '/manga/conan':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
+                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $this->renderView(
+                    'anime-conan',
+                    'Thám Tử Lừng Danh Conan — Phá Án Phố Beika & Bảo Bối Agasa | Nhà Sách Phúc Thịnh',
+                    AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'conan')
+                );
+                return;
+            case '/manga/doraemon':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
+                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $this->renderView(
+                    'anime-doraemon',
+                    'Doraemon — Cánh Cửa Thần Kỳ & Túi Thần Kỳ 4 Chiều | Nhà Sách Phúc Thịnh',
+                    AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'doraemon')
+                );
+                return;
+            case '/manga/dragon-ball':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
+                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $this->renderView(
+                    'anime-dragonball',
+                    '7 Viên Ngọc Rồng — Radar Bulma & Triệu Hồi Shenron | Nhà Sách Phúc Thịnh',
+                    AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'dragon-ball')
+                );
+                return;
             case '/manga/one-piece':
             case '/doc-truyen-manga':
             case '/the-gioi-truyen-tranh':
@@ -299,6 +326,23 @@ final class PageController
                 'scripts' => ['/anime-lab/hub/hub.js?v=1'],
             ];
         }
+        if ($view === 'anime-conan' || $view === 'anime-doraemon' || $view === 'anime-dragonball') {
+            $scriptMap = [
+                'anime-conan' => '/anime-lab/classics/conan.js?v=1',
+                'anime-doraemon' => '/anime-lab/classics/doraemon.js?v=1',
+                'anime-dragonball' => '/anime-lab/classics/dragonball.js?v=1',
+            ];
+            return [
+                'styles' => [
+                    ['href' => '/anime-lab/classics/classics.css?v=1'],
+                    ['href' => '/anime-lab/hud.css?v=4'],
+                ],
+                'scripts' => [
+                    '/anime-lab/hud.js?v=2',
+                    $scriptMap[$view],
+                ],
+            ];
+        }
         if ($view === 'anime-naruto') {
             return [
                 'styles' => [
@@ -364,7 +408,7 @@ final class PageController
 
         if ($isHome) {
             $styles[] = ['href' => '/css/home.css?v=10'];
-            $styles[] = ['href' => '/css/fahasa-festival.css?v=2'];
+            $styles[] = ['href' => '/css/fahasa-festival.css?v=3'];
             $scripts[] = '/js/home.js?v=6';
             $scripts[] = '/js/fahasa-festival.js?v=1';
             $scripts[] = '/book-pairs.js?v=4';

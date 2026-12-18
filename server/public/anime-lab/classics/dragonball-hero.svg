@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="48%" r="68%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="38%" stop-color="#fde68a"/>
+      <stop offset="75%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#c92127"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="34%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="28%" stop-color="#facc15"/>
+      <stop offset="70%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </radialGradient>
+    <linearGradient id="dragon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <polygon id="star" points="0,-13 3.8,-4.2 13,-4.2 5.6,1.5 8.4,10.5 0,5 -8.4,10.5 -5.6,1.5 -13,-4.2 -3.8,-4.2" fill="#c92127"/>
+  </defs>
+  <rect width="1280" height="800" fill="url(#sky)"/>
+  <!-- Sunburst Ki Rays -->
+  <g opacity="0.24" fill="#ffffff" transform="translate(640,390)">
+    <polygon points="0,0 -90,-600 90,-600"/>
+    <polygon points="0,0 260,-560 430,-440"/>
+    <polygon points="0,0 560,-220 620,-30"/>
+    <polygon points="0,0 560,240 430,430"/>
+    <polygon points="0,0 110,600 -110,600"/>
+    <polygon points="0,0 -430,430 -560,240"/>
+    <polygon points="0,0 -620,-30 -560,-220"/>
+    <polygon points="0,0 -430,-440 -260,-560"/>
+  </g>
+  <!-- Shenron Stylized Sinuous Body & Golden Aura Ring -->
+  <circle cx="640" cy="390" r="248" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.75"/>
+  <circle cx="640" cy="390" r="226" fill="none" stroke="#fde047" stroke-width="14" stroke-dasharray="28 16" opacity="0.85"/>
+  <path d="M350,510 C310,330 470,190 640,240 C810,290 930,190 885,390 C845,560 660,590 520,490 C435,430 495,315 640,345 C740,365 760,445 660,468" fill="none" stroke="#fde047" stroke-width="52" stroke-linecap="round" opacity="0.45"/>
+  <path d="M350,510 C310,330 470,190 640,240 C810,290 930,190 885,390 C845,560 660,590 520,490 C435,430 495,315 640,345 C740,365 760,445 660,468" fill="none" stroke="url(#dragon)" stroke-width="34" stroke-linecap="round"/>
+  <!-- Clouds -->
+  <g fill="#ffffff" opacity="0.88">
+    <ellipse cx="210" cy="705" rx="190" ry="62"/>
+    <ellipse cx="420" cy="735" rx="220" ry="70"/>
+    <ellipse cx="860" cy="735" rx="230" ry="72"/>
+    <ellipse cx="1090" cy="700" rx="185" ry="60"/>
+  </g>
+  <!-- 7 Crystal Dragon Balls in Orbit -->
+  <!-- 4-Star Center Hero Orb -->
+  <g transform="translate(640,390)">
+    <circle r="84" fill="url(#orb)" stroke="#ffffff" stroke-width="5"/>
+    <ellipse cx="-26" cy="-28" rx="26" ry="14" transform="rotate(-28 -26 -28)" fill="#ffffff" opacity="0.65"/>
+    <use href="#star" transform="translate(0,-26) scale(1.25)"/>
+    <use href="#star" transform="translate(-24,6) scale(1.25)"/>
+    <use href="#star" transform="translate(24,6) scale(1.25)"/>
+    <use href="#star" transform="translate(0,30) scale(1.25)"/>
+  </g>
+  <!-- 1-Star -->
+  <g transform="translate(640,126)">
+    <circle r="54" fill="url(#orb)" stroke="#ffffff" stroke-width="4"/>
+    <ellipse cx="-16" cy="-18" rx="16" ry="9" transform="rotate(-28 -16 -18)" fill="#ffffff" opacity="0.6"/>
+    <use href="#star"/>
+  </g>
+  <!-- 2-Star -->
+  <g transform="translate(886,238)">
+    <circle r="54" fill="url(#orb)" stroke="#ffffff" stroke-width="4"/>
+    <ellipse cx="-16" cy="-18" rx="16" ry="9" transform="rotate(-28 -16 -18)" fill="#ffffff" opacity="0.6"/>
+    <use href="#star" transform="translate(-13,0)"/>
+    <use href="#star" transform="translate(13,0)"/>
+  </g>
+  <!-- 3-Star -->
+  <g transform="translate(912,516)">
+    <circle r="54" fill="url(#orb)" stroke="#ffffff" stroke-width="4"/>
+    <ellipse cx="-16" cy="-18" rx="16" ry="9" transform="rotate(-28 -16 -18)" fill="#ffffff" opacity="0.6"/>
+    <use href="#star" transform="translate(0,-14)"/>
+    <use href="#star" transform="translate(-14,11)"/>
+    <use href="#star" transform="translate(14,11)"/>
+  </g>
+  <!-- 5-Star -->
+  <g transform="translate(640,654)">
+    <circle r="54" fill="url(#orb)" stroke="#ffffff" stroke-width="4"/>
+    <ellipse cx="-16" cy="-18" rx="16" ry="9" transform="rotate(-28 -16 -18)" fill="#ffffff" opacity="0.6"/>
+    <use href="#star" transform="translate(0,0) scale(0.85)"/>
+    <use href="#star" transform="translate(-18,-16) scale(0.85)"/>
+    <use href="#star" transform="translate(18,-16) scale(0.85)"/>
+    <use href="#star" transform="translate(-18,16) scale(0.85)"/>
+    <use href="#star" transform="translate(18,16) scale(0.85)"/>
+  </g>
+  <!-- 6-Star -->
+  <g transform="translate(368,516)">
+    <circle r="54" fill="url(#orb)" stroke="#ffffff" stroke-width="4"/>
+    <ellipse cx="-16" cy="-18" rx="16" ry="9" transform="rotate(-28 -16 -18)" fill="#ffffff" opacity="0.6"/>
+    <use href="#star" transform="translate(-14,-16) scale(0.82)"/>
+    <use href="#star" transform="translate(14,-16) scale(0.82)"/>
+    <use href="#star" transform="translate(-20,2) scale(0.82)"/>
+    <use href="#star" transform="translate(20,2) scale(0.82)"/>
+    <use href="#star" transform="translate(-12,19) scale(0.82)"/>
+    <use href="#star" transform="translate(12,19) scale(0.82)"/>
+  </g>
+  <!-- 7-Star -->
+  <g transform="translate(394,238)">
+    <circle r="54" fill="url(#orb)" stroke="#ffffff" stroke-width="4"/>
+    <ellipse cx="-16" cy="-18" rx="16" ry="9" transform="rotate(-28 -16 -18)" fill="#ffffff" opacity="0.6"/>
+    <use href="#star" transform="translate(0,0) scale(0.78)"/>
+    <use href="#star" transform="translate(0,-20) scale(0.78)"/>
+    <use href="#star" transform="translate(18,-10) scale(0.78)"/>
+    <use href="#star" transform="translate(18,10) scale(0.78)"/>
+    <use href="#star" transform="translate(0,20) scale(0.78)"/>
+    <use href="#star" transform="translate(-18,10) scale(0.78)"/>
+    <use href="#star" transform="translate(-18,-10) scale(0.78)"/>
+  </g>
+</svg>
