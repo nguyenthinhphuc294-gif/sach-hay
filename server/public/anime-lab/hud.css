@@ -12,9 +12,19 @@
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 }
 
-body.op-manga-body .alab-hud-top,
+body.op-manga-body .alab-hud-top {
+    top: 84px;
+    left: auto;
+    right: 24px;
+}
+
 body.alab-shingeki-body .alab-hud-top {
     top: 78px;
+}
+
+body.op-manga-body .alab-world-dropdown {
+    left: auto;
+    right: 0;
 }
 
 .alab-pill {

@@ -195,7 +195,10 @@ function tryServeStatic(req, res) {
       res.end();
       return true;
     }
-    fs.createReadStream(realCandidate, { start, end }).pipe(res);
+    const rStream = fs.createReadStream(realCandidate, { start, end });
+    res.on('close', () => rStream.destroy());
+    rStream.on('error', () => res.destroy());
+    rStream.pipe(res);
     return true;
   }
 
@@ -220,7 +223,10 @@ function tryServeStatic(req, res) {
     res.end();
     return true;
   }
-  fs.createReadStream(realCandidate).pipe(res);
+  const fStream = fs.createReadStream(realCandidate);
+  res.on('close', () => fStream.destroy());
+  fStream.on('error', () => res.destroy());
+  fStream.pipe(res);
   return true;
 }
 
@@ -388,7 +394,7 @@ const server = http.createServer((req, res) => {
 
 server.keepAliveTimeout = 65000;
 server.headersTimeout = 66000;
-server.requestTimeout = 40000;
+server.requestTimeout = 0;
 
 function shutdown() {
   if (shuttingDown) return;

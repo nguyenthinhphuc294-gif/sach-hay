@@ -311,11 +311,11 @@ final class PageController
         if ($view === 'manga-world') {
             return [
                 'styles' => [
-                    ['href' => '/onepiece/dist/manga-world.css?v=4'],
-                    ['href' => '/anime-lab/hud.css?v=4'],
+                    ['href' => '/onepiece/dist/manga-world.css?v=5'],
+                    ['href' => '/anime-lab/hud.css?v=5'],
                 ],
                 'scripts' => [
-                    '/onepiece/dist/manga-world.js?v=4',
+                    '/onepiece/dist/manga-world.js?v=6',
                     '/anime-lab/hud.js?v=2',
                 ],
             ];
@@ -335,7 +335,7 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/classics/classics.css?v=1'],
-                    ['href' => '/anime-lab/hud.css?v=4'],
+                    ['href' => '/anime-lab/hud.css?v=5'],
                 ],
                 'scripts' => [
                     '/anime-lab/hud.js?v=2',
@@ -347,7 +347,7 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/naruto/naruto.css?v=1'],
-                    ['href' => '/anime-lab/hud.css?v=4'],
+                    ['href' => '/anime-lab/hud.css?v=5'],
                 ],
                 'scripts' => [
                     '/anime-lab/vendor/gsap.min.js?v=3.12.5',
@@ -361,7 +361,7 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/shingeki/dist/shingeki.css?v=2'],
-                    ['href' => '/anime-lab/hud.css?v=4'],
+                    ['href' => '/anime-lab/hud.css?v=5'],
                 ],
                 'scripts' => [
                     '/anime-lab/hud.js?v=2',
@@ -373,7 +373,7 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/arena/arena.css?v=2'],
-                    ['href' => '/anime-lab/hud.css?v=4'],
+                    ['href' => '/anime-lab/hud.css?v=5'],
                 ],
                 'scripts' => [
                     '/anime-lab/vendor/gsap.min.js?v=3.12.5',
@@ -386,7 +386,7 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/realms/realms.css?v=2'],
-                    ['href' => '/anime-lab/hud.css?v=4'],
+                    ['href' => '/anime-lab/hud.css?v=5'],
                 ],
                 'scripts' => [
                     '/anime-lab/hud.js?v=2',
