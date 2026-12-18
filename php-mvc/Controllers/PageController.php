@@ -126,14 +126,73 @@ final class PageController
                 $this->renderView('about', 'Về chúng tôi & Liên hệ');
                 return;
             case '/manga':
+            case '/anime-lab':
+            case '/vu-tru-manga':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
+                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $this->renderView(
+                    'anime-lab-hub',
+                    'Anime Lab — Vũ Trụ Manga Tương Tác | Nhà Sách Phúc Thịnh',
+                    AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'hub')
+                );
+                return;
+            case '/manga/one-piece':
             case '/doc-truyen-manga':
             case '/the-gioi-truyen-tranh':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
                 require_once dirname(__DIR__) . '/Models/MangaWorldStore.php';
                 $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $csrfVal = (string) ($_SESSION['csrf'] ?? '');
                 $this->renderView(
                     'manga-world',
                     'One Piece Grand Line — Thế Giới Đọc Truyện Manga Tương Tác',
-                    MangaWorldStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''))
+                    MangaWorldStore::build($this->db, $cartCount, $csrfVal)
+                        + ['animeHudPayload' => AnimeLabStore::build($this->db, $cartCount, $csrfVal, 'one-piece')['animeHudPayload']]
+                );
+                return;
+            case '/manga/naruto':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
+                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $this->renderView(
+                    'anime-naruto',
+                    'Naruto — Thức Tỉnh Tiên Nhân Thuật | Anime Lab Phúc Thịnh',
+                    AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'naruto')
+                );
+                return;
+            case '/manga/shingeki':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
+                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $this->renderView(
+                    'anime-shingeki',
+                    'Đại Chiến Titan — Đôi Cánh Tự Do (Shingeki) | Anime Lab Phúc Thịnh',
+                    AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'shingeki')
+                );
+                return;
+            case '/manga/chon-nhan-vat':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
+                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $this->renderView(
+                    'anime-arena',
+                    'Đấu Trường Tuyển Chọn Chiến Binh Manga | Anime Lab Phúc Thịnh',
+                    AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'chon-nhan-vat')
+                );
+                return;
+            case '/manga/vo-luong-khong-xu':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
+                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $this->renderView(
+                    'anime-gojo',
+                    'Gojo Satoru — Lục Nhãn & Vô Lượng Không Xứ | Anime Lab Phúc Thịnh',
+                    AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'vo-luong-khong-xu')
+                );
+                return;
+            case '/manga/kiem-khi-cuc-y':
+                require_once dirname(__DIR__) . '/Models/AnimeLabStore.php';
+                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+                $this->renderView(
+                    'anime-blade',
+                    'Hắc Nguyệt Trảm Kích & Cực Ý | Anime Lab Phúc Thịnh',
+                    AnimeLabStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), 'kiem-khi-cuc-y')
                 );
                 return;
             case '/giang-sinh':
@@ -226,9 +285,68 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/onepiece/dist/manga-world.css?v=4'],
+                    ['href' => '/anime-lab/hud.css?v=2'],
                 ],
                 'scripts' => [
                     '/onepiece/dist/manga-world.js?v=4',
+                    '/anime-lab/hud.js?v=1',
+                ],
+            ];
+        }
+        if ($view === 'anime-lab-hub') {
+            return [
+                'styles' => [['href' => '/anime-lab/hub/hub.css?v=1']],
+                'scripts' => ['/anime-lab/hub/hub.js?v=1'],
+            ];
+        }
+        if ($view === 'anime-naruto') {
+            return [
+                'styles' => [
+                    ['href' => '/anime-lab/naruto/naruto.css?v=1'],
+                    ['href' => '/anime-lab/hud.css?v=2'],
+                ],
+                'scripts' => [
+                    '/anime-lab/vendor/gsap.min.js?v=3.12.5',
+                    '/anime-lab/vendor/ScrollTrigger.min.js?v=3.12.5',
+                    '/anime-lab/hud.js?v=1',
+                    '/anime-lab/naruto/naruto.js?v=1',
+                ],
+            ];
+        }
+        if ($view === 'anime-shingeki') {
+            return [
+                'styles' => [
+                    ['href' => '/anime-lab/shingeki/dist/shingeki.css?v=2'],
+                    ['href' => '/anime-lab/hud.css?v=2'],
+                ],
+                'scripts' => [
+                    '/anime-lab/hud.js?v=1',
+                    '/anime-lab/shingeki/dist/shingeki.js?v=2',
+                ],
+            ];
+        }
+        if ($view === 'anime-arena') {
+            return [
+                'styles' => [
+                    ['href' => '/anime-lab/arena/arena.css?v=1'],
+                    ['href' => '/anime-lab/hud.css?v=2'],
+                ],
+                'scripts' => [
+                    '/anime-lab/vendor/gsap.min.js?v=3.12.5',
+                    '/anime-lab/hud.js?v=1',
+                    '/anime-lab/arena/arena.js?v=1',
+                ],
+            ];
+        }
+        if ($view === 'anime-gojo' || $view === 'anime-blade') {
+            return [
+                'styles' => [
+                    ['href' => '/anime-lab/realms/realms.css?v=1'],
+                    ['href' => '/anime-lab/hud.css?v=2'],
+                ],
+                'scripts' => [
+                    '/anime-lab/hud.js?v=1',
+                    $view === 'anime-gojo' ? '/anime-lab/realms/gojo.js?v=1' : '/anime-lab/realms/blade.js?v=1',
                 ],
             ];
         }
@@ -499,8 +617,8 @@ final class PageController
                 ];
             }
             $structuredData[] = $bookSchema;
-        } elseif ($view === 'manga-world') {
-            $description = 'Đọc truyện Manga tương tác One Piece Grand Line — Trải nghiệm hiệu ứng điện ảnh, nhạc nền Overtaken, đọc thử chương truyện và đặt mua Manga NXB Kim Đồng chính hãng.';
+        } elseif ($view === 'manga-world' || str_starts_with($view, 'anime-')) {
+            $description = 'Anime Lab — Vũ Trụ Manga Tương Tác Nhà sách Phúc Thịnh: One Piece Grand Line, Naruto Tiên Nhân Thuật, Đại Chiến Titan Shingeki, Đấu Trường Chọn Nhân Vật, Vô Lượng Không Xứ và đặt mua Manga NXB chính hãng.';
             $allowSpeculationRules = true;
             $ogImage = Http::url('/onepiece/img/about.jpg');
         } elseif ($view === 'hoi-sach-online') {

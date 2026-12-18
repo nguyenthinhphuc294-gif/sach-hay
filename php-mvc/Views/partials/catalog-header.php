@@ -116,7 +116,7 @@ if (count($bannerCovers) < 3) {
             <div class="catalog-ed-kicker-row">
                 <span class="catalog-ed-fest-pill">🎄 HỘI SÁCH &amp; LỄ HỘI GIÁNG SINH</span>
                 <?php if ($activeCatName === 'Manga - Comic'): ?>
-                    <a href="/manga#grand%20line" class="catalog-ed-wheel-pill">🏴‍☠️ Vào Grand Line Đọc Truyện Manga →</a>
+                    <a href="/manga" class="catalog-ed-wheel-pill">⚡ Vào Anime Lab · 6 Thế Giới Manga Tương Tác →</a>
                 <?php else: ?>
                     <a href="/hoi-sach-online?fhs_campaign=homepageicon" class="catalog-ed-wheel-pill">🎡 Quay trúng Voucher 100K →</a>
                 <?php endif; ?>

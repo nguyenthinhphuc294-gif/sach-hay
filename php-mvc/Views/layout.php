@@ -17,7 +17,20 @@ $navCategories = ['Văn Học', 'Sách Kinh Tế', 'Tâm Lý - Kỹ Năng', 'Man
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-<?php $docTitle = ($view === 'manga-world') ? $title : ($title . ' | Sách Hay'); ?>
+<?php
+$standaloneMap = [
+    'admin' => 'admin-app-body',
+    'manga-world' => 'op-manga-body',
+    'anime-lab-hub' => 'alab-hub-body',
+    'anime-naruto' => 'alab-naruto-body',
+    'anime-shingeki' => 'alab-shingeki-body',
+    'anime-arena' => 'alab-arena-body',
+    'anime-gojo' => 'alab-realm-body',
+    'anime-blade' => 'alab-realm-body',
+];
+$isStandaloneView = isset($standaloneMap[$view]);
+$docTitle = ($isStandaloneView && $view !== 'admin') ? $title : ($title . ' | Sách Hay');
+?>
     <title><?= $e($docTitle) ?></title>
     <meta name="description" content="<?= $e($metaDescription ?? 'Sách Hay — Nhà sách trực tuyến. Khám phá sách văn học, kỹ năng, kinh tế và thiếu nhi.') ?>">
     <meta name="robots" content="<?= $e($robotsMeta ?? 'index, follow') ?>">
@@ -53,8 +66,8 @@ $navCategories = ['Văn Học', 'Sách Kinh Tế', 'Tâm Lý - Kỹ Năng', 'Man
     <script src="<?= $e($sc) ?>" defer></script>
     <?php endforeach; ?>
 </head>
-<body<?= ($view === 'admin') ? ' class="admin-app-body"' : ($view === 'manga-world' ? ' class="op-manga-body"' : '') ?> data-authenticated="<?= $email ? '1' : '0' ?>">
-<?php if ($view === 'admin' || $view === 'manga-world'): ?>
+<body<?= $isStandaloneView ? ' class="' . $standaloneMap[$view] . '"' : '' ?> data-authenticated="<?= $email ? '1' : '0' ?>">
+<?php if ($isStandaloneView): ?>
     <?php require __DIR__ . '/' . $view . '.php'; ?>
 <?php else: ?>
 <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
@@ -108,7 +121,11 @@ $navCategories = ['Văn Học', 'Sách Kinh Tế', 'Tâm Lý - Kỹ Năng', 'Man
                     <?php foreach ($navCategories as $label):
                         $catUrl = Catalog::categoryUrl($label);
                     ?><a href="<?= $e($catUrl) ?>"><?= $e($label) ?></a><?php endforeach; ?>
-                    <a href="/manga#grand%20line" class="cat-menu-model">🏴‍☠️ Đọc Truyện Manga (Grand Line)</a>
+                    <a href="/manga" class="cat-menu-model">⚡ Vũ Trụ Anime Lab (6 Thế Giới)</a>
+                    <a href="/manga/one-piece#grand%20line" class="cat-menu-model">🏴‍☠️ One Piece · Grand Line</a>
+                    <a href="/manga/naruto" class="cat-menu-model">🍥 Naruto · Tiên Nhân Thuật</a>
+                    <a href="/manga/shingeki" class="cat-menu-model">⚔️ Đại Chiến Titan · Shingeki</a>
+                    <a href="/manga/chon-nhan-vat" class="cat-menu-model">🎮 Đấu Trường Chọn Nhân Vật</a>
                     <a href="/hoi-sach-online?fhs_campaign=homepageicon" class="cat-menu-model">🎪 Hội Sách Online &amp; Vòng Quay</a>
                 </div>
             </details>
@@ -116,7 +133,7 @@ $navCategories = ['Văn Học', 'Sách Kinh Tế', 'Tâm Lý - Kỹ Năng', 'Man
                 <a href="/"<?= ($home ?? false) ? ' aria-current="page"' : '' ?>>🏠 Trang Chủ</a>
                 <a href="/books"<?= ($view === 'books' && !($home ?? false) && empty($isModelSection) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>📚 Tất Cả Sách</a>
                 <a href="/hoi-sach-online?fhs_campaign=homepageicon" class="nav-model-link"<?= $view === 'hoi-sach-online' ? ' aria-current="page"' : '' ?>>🎪 Hội Sách Online</a>
-                <a href="/manga#grand%20line"<?= $view === 'manga-world' ? ' aria-current="page"' : '' ?>>🏴‍☠️ Đọc Truyện Manga</a>
+                <a href="/manga"<?= ($view === 'manga-world' || str_starts_with($view, 'anime-')) ? ' aria-current="page"' : '' ?>>🏴‍☠️ Đọc Truyện Manga</a>
                 <a href="/books?sort=sale"<?= ($view === 'books' && ($sort ?? '') === 'sale') ? ' aria-current="page"' : '' ?>>⚡ Flash Sale</a>
                 <?php if ($holiday): ?><a href="/giang-sinh"<?= $view === 'giang-sinh' ? ' aria-current="page"' : '' ?>>🎄 Giáng Sinh</a><?php endif; ?>
                 <a href="/wishlist"<?= $view === 'wishlist' ? ' aria-current="page"' : '' ?>>Yêu thích <span class="count nav-wishlist-badge" data-wishlist-badge hidden>0</span></a>

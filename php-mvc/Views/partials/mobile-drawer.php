@@ -15,7 +15,11 @@ $isAccountCur = ($curPath === '/account' || $curPath === '/orders');
             <p class="mdrawer-group-title">Khám phá nhanh</p>
             <a class="mdrawer-link" href="/"<?= $isHomeCur ? ' aria-current="page"' : '' ?>><span>🏠 Trang chủ</span></a>
             <a class="mdrawer-link" href="/hoi-sach-online?fhs_campaign=homepageicon"<?= $curPath === '/hoi-sach-online' ? ' aria-current="page"' : '' ?>><span>🎪 Hội Sách Online &amp; Vòng Quay</span></a>
-            <a class="mdrawer-link" href="/manga#grand%20line"<?= $curPath === '/manga' || $curPath === '/doc-truyen-manga' ? ' aria-current="page"' : '' ?>><span>🏴‍☠️ Đọc Truyện Manga (One Piece)</span></a>
+            <a class="mdrawer-link" href="/manga"<?= str_starts_with($curPath, '/manga') || $curPath === '/anime-lab' ? ' aria-current="page"' : '' ?>><span>⚡ Vũ Trụ Manga · Anime Lab (6 Thế Giới)</span></a>
+            <a class="mdrawer-link" href="/manga/one-piece#grand%20line"><span>🏴‍☠️ One Piece · Grand Line</span></a>
+            <a class="mdrawer-link" href="/manga/naruto"><span>🍥 Naruto · Tiên Nhân Thuật</span></a>
+            <a class="mdrawer-link" href="/manga/shingeki"><span>⚔️ Đại Chiến Titan · Shingeki</span></a>
+            <a class="mdrawer-link" href="/manga/chon-nhan-vat"><span>🎮 Đấu Trường Chọn Nhân Vật</span></a>
             <a class="mdrawer-link" href="/books"<?= $curPath === '/books' && empty($sort) ? ' aria-current="page"' : '' ?>><span>📚 Tất cả sách</span></a>
             <a class="mdrawer-link" href="/books?sort=sale"<?= ($sort ?? '') === 'sale' ? ' aria-current="page"' : '' ?>><span>⚡ Flash Sale Giờ Vàng</span></a>
             <?php if (!empty($holiday)): ?>

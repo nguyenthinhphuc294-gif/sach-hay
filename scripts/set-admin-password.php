@@ -8,6 +8,9 @@ if (PHP_SAPI !== 'cli') {
 
 $path = $argv[1] ?? dirname(__DIR__) . '/.sachhay-admin.hash';
 $password = rtrim((string) fgets(STDIN), "\r\n");
+if (str_starts_with($password, "\xEF\xBB\xBF")) {
+    $password = substr($password, 3);
+}
 if (strlen($password) < 12 || strlen($password) > 72) {
     fwrite(STDERR, "Mật khẩu quản trị cần dài từ 12 đến 72 ký tự.\n");
     exit(1);
