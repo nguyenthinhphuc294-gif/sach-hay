@@ -315,7 +315,7 @@ final class PageController
                     ['href' => '/anime-lab/hud.css?v=5'],
                 ],
                 'scripts' => [
-                    '/onepiece/dist/manga-world.js?v=8',
+                    '/onepiece/dist/manga-world.js?v=9',
                     '/anime-lab/hud.js?v=2',
                 ],
             ];
