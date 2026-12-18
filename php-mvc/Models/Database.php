@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 final class Database extends PDO
 {
+    public int $queryCount = 0;
+    public int $execCount = 0;
+
     public function __construct()
     {
         $file = Env::get('SACHHAY_DB_FILE') ?: dirname(__DIR__) . '/storage/sachhay.sqlite';
@@ -25,19 +28,26 @@ final class Database extends PDO
             );
         }, 1, PDO::SQLITE_DETERMINISTIC);
         $this->sqliteCreateFunction('sachhay_lower', static fn(string $value): string => mb_strtolower($value, 'UTF-8'), 1);
-        $ready = $this->one("SELECT name FROM sqlite_master WHERE name='schema_ready'");
-        if (!$ready || $this->one('SELECT version FROM schema_ready')['version'] < 4) {
+        $currentVersion = 0;
+        try {
+            $readyRow = $this->one('SELECT version FROM schema_ready LIMIT 1');
+            $currentVersion = (int) ($readyRow['version'] ?? 0);
+        } catch (PDOException) {
+            $currentVersion = 0;
+        }
+        if ($currentVersion < 9) {
             $this->write(function (): void {
-                if (!$this->one("SELECT name FROM sqlite_master WHERE name='schema_ready'")) {
+                if (!$this->one("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_ready'")) {
                     $this->install();
                 }
-                $version = $this->one('SELECT version FROM schema_ready')['version'];
+                $version = (int) $this->one('SELECT version FROM schema_ready')['version'];
                 if ($version < 2) {
                     $details = json_decode(file_get_contents(dirname(__DIR__) . '/book-metadata.json'), true, 64, JSON_THROW_ON_ERROR);
                     foreach ($details as $id => $book) {
                         $this->run('UPDATE books SET catalog=? WHERE id=? AND catalog IS NULL',
                             [json_encode($book, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),$id]);
                     }
+                    $this->exec('UPDATE schema_ready SET version=2');
                 }
                 if ($version < 3) {
                     $this->exec('CREATE TABLE IF NOT EXISTS newsletter_subscribers (email TEXT PRIMARY KEY, created_at TEXT NOT NULL)');
@@ -49,7 +59,139 @@ final class Database extends PDO
                     $this->exec('CREATE INDEX IF NOT EXISTS book_reviews_book ON book_reviews(book_id, created_at DESC)');
                     $this->exec('UPDATE schema_ready SET version=4');
                 }
+                if ($version < 5) {
+                    $this->exec('CREATE TABLE IF NOT EXISTS customer_profiles (customer_id TEXT PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE, full_name TEXT, phone TEXT, province TEXT, district TEXT, ward TEXT, address TEXT, updated_at TEXT NOT NULL)');
+                    $this->exec("CREATE INDEX IF NOT EXISTS books_active_cat ON books(active, json_extract(catalog, '$.categoryName'), sold_count DESC)");
+                    $this->exec('CREATE INDEX IF NOT EXISTS books_active_price ON books(active, price)');
+                    $this->exec('CREATE INDEX IF NOT EXISTS books_active_sold ON books(active, sold_count DESC)');
+                    $this->exec('CREATE INDEX IF NOT EXISTS orders_created ON orders(created_at DESC, id DESC)');
+                    $this->exec("CREATE INDEX IF NOT EXISTS orders_status_created ON orders(json_extract(payload, '$.order.status'), created_at DESC)");
+                    $this->exec('UPDATE schema_ready SET version=5');
+                }
+                if ($version < 6) {
+                    $this->exec('UPDATE schema_ready SET version=6');
+                }
+                if ($version < 7) {
+                    $this->seedChristmasDecorItems();
+                    $this->exec('UPDATE schema_ready SET version=7');
+                }
+                if ($version < 8) {
+                    $localFixes = [
+                        'stn-157' => '/covers/categories/stn-157.webp',
+                        'book-77' => '/covers/about/book-77.webp',
+                        'book-206' => '/covers/categories/book-199.webp',
+                        'book-216' => '/covers/categories/book-199.webp',
+                        'book-346' => '/covers/categories/book-328.webp',
+                    ];
+                    foreach ($localFixes as $fid => $fPath) {
+                        $this->run('UPDATE books SET cover_path = ? WHERE id = ?', [$fPath, $fid]);
+                    }
+                    $this->exec('UPDATE schema_ready SET version=8');
+                }
+                if ($version < 9) {
+                    // Xóa toàn bộ 12 mã mô hình AI giả lập (book-413..book-424) và cập nhật 14 sản phẩm Noel chính hãng thật 100%
+                    $this->exec("DELETE FROM books WHERE id IN ('book-413','book-414','book-415','book-416','book-417','book-418','book-419','book-420','book-421','book-422','book-423','book-424')");
+                    $this->seedChristmasDecorItems();
+                    $this->exec('UPDATE schema_ready SET version=9');
+                }
             });
+        }
+    }
+
+    private function seedChristmasDecorItems(): void
+    {
+        $seedFile = dirname(__DIR__) . '/christmas-decor-seed.php';
+        if (!is_file($seedFile)) {
+            return;
+        }
+        $items = require $seedFile;
+        if (!is_array($items)) {
+            return;
+        }
+        foreach ($items as $it) {
+            $catalogMeta = [
+                'categoryName' => $it['categoryName'],
+                'noelGroup' => $it['noelGroup'],
+                'author' => $it['author'],
+                'publisher' => $it['publisher'],
+                'isbn' => $it['isbn'],
+                'originalPrice' => (int) $it['originalPrice'],
+                'description' => $it['description'],
+            ];
+            $this->run(
+                'INSERT INTO books(id, title, price, stock, sold_count, cover_path, active, catalog, created_at)
+                 VALUES(?, ?, ?, ?, ?, ?, 1, ?, NULL)
+                 ON CONFLICT(id) DO UPDATE SET
+                     title = excluded.title,
+                     price = excluded.price,
+                     stock = excluded.stock,
+                     sold_count = excluded.sold_count,
+                     cover_path = excluded.cover_path,
+                     catalog = excluded.catalog,
+                     active = 1,
+                     created_at = NULL',
+                [
+                    $it['id'],
+                    $it['title'],
+                    (int) $it['price'],
+                    (int) $it['stock'],
+                    (int) $it['soldCount'],
+                    $it['coverImage'],
+                    json_encode($catalogMeta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                ]
+            );
+        }
+    }
+
+    private function seedFlagshipAnimeFigures(): void
+    {
+        $seedFile = dirname(__DIR__) . '/anime-figures-seed.php';
+        if (!is_file($seedFile)) {
+            return;
+        }
+        $figures = require $seedFile;
+        if (!is_array($figures)) {
+            return;
+        }
+        $createdBase = time();
+        foreach ($figures as $idx => $fig) {
+            $catalogMeta = [
+                'categoryName' => $fig['categoryName'],
+                'franchise' => $fig['franchise'],
+                'author' => $fig['author'],
+                'publisher' => $fig['publisher'],
+                'studio' => $fig['studio'],
+                'isbn' => $fig['isbn'],
+                'originalPrice' => $fig['originalPrice'],
+                'scale' => $fig['scale'],
+                'heightCm' => $fig['heightCm'],
+                'material' => $fig['material'],
+                'model3dPreset' => $fig['model3dPreset'],
+                'pairedMangaId' => $fig['pairedMangaId'],
+                'accessories' => $fig['accessories'],
+                'hotspots' => $fig['hotspots'],
+                'description' => $fig['description'],
+            ];
+            $createdAt = gmdate(DATE_ATOM, $createdBase + $idx);
+            $this->run(
+                'INSERT INTO books(id, title, price, stock, sold_count, cover_path, active, catalog, created_at)
+                 VALUES(?, ?, ?, ?, ?, ?, 1, ?, ?)
+                 ON CONFLICT(id) DO UPDATE SET
+                     title = excluded.title,
+                     price = excluded.price,
+                     cover_path = excluded.cover_path,
+                     catalog = excluded.catalog',
+                [
+                    $fig['id'],
+                    $fig['title'],
+                    (int) $fig['price'],
+                    (int) $fig['stock'],
+                    (int) $fig['soldCount'],
+                    $fig['coverImage'],
+                    json_encode($catalogMeta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                    $createdAt,
+                ]
+            );
         }
     }
 
@@ -117,8 +259,15 @@ final class Database extends PDO
         $this->exec('INSERT INTO schema_ready VALUES (1)');
     }
 
+    public function exec(string $statement): int|false
+    {
+        $this->execCount++;
+        return parent::exec($statement);
+    }
+
     public function run(string $sql, array $args = []): PDOStatement
     {
+        $this->queryCount++;
         $statement = $this->prepare($sql);
         foreach (array_values($args) as $index => $value) {
             $type = match (true) { $value === null => PDO::PARAM_NULL, is_int($value) => PDO::PARAM_INT, default => PDO::PARAM_STR };

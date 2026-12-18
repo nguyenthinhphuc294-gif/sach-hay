@@ -105,17 +105,55 @@ final class Catalog
             'Văn Học' => ['Tiểu thuyết', 'Tản văn', 'Kinh điển', 'Nguyễn Nhật Ánh'],
             'Sách Kinh Tế' => ['Khởi nghiệp', 'Quản trị', 'Tài chính', 'Đầu tư'],
             'Tâm Lý - Kỹ Năng' => ['Thói quen', 'Giao tiếp', 'Tư duy', 'Tối giản'],
-            'Manga - Comic' => ['One Piece', 'Conan', 'Doraemon', 'Chú Thuật'],
+            'Manga - Comic' => ['One Piece', 'Conan', 'Ngọc Rồng', 'Doraemon', 'Chú Thuật', 'Naruto', 'Diệt Quỷ'],
             'Sách Giáo Khoa' => ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Lớp 12'],
             'Sách Thiếu Nhi' => ['Cổ tích', 'Kỹ năng', 'Bách khoa', 'Truyện tranh'],
             'Sách Ngoại Văn' => ['English', 'Classic', 'Fiction', 'Business'],
             'Văn Phòng Phẩm' => ['Bút', 'Sổ', 'Máy tính', 'Casio'],
-            'Mô Hình - Đồ Chơi' => ['Gundam', 'Nendoroid', 'Keeppley', 'Xe mô hình', 'Blind Box'],
+            'Mô Hình - Đồ Chơi' => ['One Piece', 'Conan', 'Ngọc Rồng', 'Gundam', 'Nendoroid', 'Keeppley', 'Doraemon'],
         ];
         if ($category !== '' && isset($map[$category])) {
             return $map[$category];
         }
         return ['Tiểu thuyết', 'Khởi nghiệp', 'Tài chính', 'Tư duy', 'Manga', 'Gundam', 'Bút'];
+    }
+
+    /**
+     * @return list<array{key:string,label:string}>
+     */
+    public static function animeFranchisePills(bool $includeGundam = false): array
+    {
+        $list = [
+            ['key' => 'One Piece', 'label' => '🏴‍☠️ One Piece'],
+            ['key' => '7 Viên Ngọc Rồng', 'label' => '🐉 7 Viên Ngọc Rồng'],
+            ['key' => 'Thám Tử Lừng Danh Conan', 'label' => '🔍 Conan & Kaitou Kid'],
+            ['key' => 'Thanh Gươm Diệt Quỷ', 'label' => '🔥 Thanh Gươm Diệt Quỷ'],
+            ['key' => 'Chú Thuật Hồi Chiến', 'label' => '⚡ Chú Thuật Hồi Chiến'],
+            ['key' => 'Naruto', 'label' => '🍥 Naruto Shippuden'],
+            ['key' => 'Doraemon', 'label' => '🔔 Doraemon'],
+        ];
+        if ($includeGundam) {
+            $list[] = ['key' => 'Gundam', 'label' => '🤖 Gundam Bandai'];
+        }
+        return $list;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function franchiseKeywords(string $franchise): array
+    {
+        $aliases = [
+            '7 Viên Ngọc Rồng' => ['7 Viên Ngọc Rồng', 'Dragon Ball', 'Goku', 'Vegeta', 'Shenron', 'Ngọc Rồng'],
+            'Thám Tử Lừng Danh Conan' => ['Conan', 'Kaitou Kid'],
+            'One Piece' => ['One Piece', 'Luffy', 'Zoro', 'Ace'],
+            'Thanh Gươm Diệt Quỷ' => ['Thanh Gươm Diệt Quỷ', 'Kimetsu', 'Tanjiro', 'Diệt Quỷ'],
+            'Chú Thuật Hồi Chiến' => ['Chú Thuật Hồi Chiến', 'Jujutsu', 'Gojo', 'Chú Thuật'],
+            'Naruto' => ['Naruto'],
+            'Doraemon' => ['Doraemon'],
+            'Gundam' => ['Gundam', 'Gunpla'],
+        ];
+        return $aliases[$franchise] ?? [$franchise];
     }
 
     private function applyCatalogFilters(array &$filters, array &$args, string $query, string $category, string $sort, array $extra): void
@@ -158,6 +196,15 @@ final class Catalog
             $filters[] = "instr(sachhay_lower(title || ' ' || coalesce(catalog,'')), sachhay_lower(?))>0";
             $args[] = (string) $extra['subtag'];
         }
+        if (!empty($extra['franchise'])) {
+            $terms = self::franchiseKeywords((string) $extra['franchise']);
+            $orClauses = [];
+            foreach ($terms as $tm) {
+                $orClauses[] = "instr(sachhay_lower(title || ' ' || coalesce(catalog,'')), sachhay_lower(?))>0";
+                $args[] = $tm;
+            }
+            $filters[] = '(' . implode(' OR ', $orClauses) . ')';
+        }
         $collection = (string) ($extra['collection'] ?? '');
         if ($collection === 'under-50k') {
             $filters[] = 'price<=50000';
@@ -170,7 +217,7 @@ final class Catalog
         }
     }
 
-    public function browse(string $query = '', string $category = '', string $sort = '', int $page = 1, array $extra = []): array
+    public function browse(string $query = '', string $category = '', string $sort = '', int $page = 1, array $extra = [], bool $withCount = true): array
     {
         $filters = ['active=1'];
         $args = [];
@@ -183,7 +230,18 @@ final class Catalog
         if (($extra['collection'] ?? '') === 'top-rated' && $sort === '') {
             $order = 'COALESCE((SELECT AVG(r.rating) FROM book_reviews r WHERE r.book_id=books.id), 0) DESC, sold_count DESC';
         }
-        $perPage = in_array((int) ($extra['perPage'] ?? 12), [12, 16, 24, 36], true) ? (int) ($extra['perPage'] ?? 12) : 12;
+        $rawPerPage = (int) ($extra['perPage'] ?? 12);
+        $perPage = in_array($rawPerPage, [4, 5, 6, 8, 12, 16, 24, 36], true) ? $rawPerPage : 12;
+        if (!$withCount) {
+            $offset = max(0, $page - 1) * $perPage;
+            $books = $this->db->run("SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE $where ORDER BY $order,id LIMIT $perPage OFFSET ?", [...$args, $offset])->fetchAll();
+            $total = count($books);
+            $pages = 1;
+            $from = $total > 0 ? 1 : 0;
+            $to = $total;
+            return compact('books', 'pages', 'page', 'total', 'perPage', 'from', 'to');
+        }
         $total = (int) $this->db->one("SELECT COUNT(*) AS total FROM books WHERE $where", $args)['total'];
         $pages = max(1, (int) ceil($total / $perPage));
         $page = min(max(1, $page), $pages);
@@ -193,6 +251,165 @@ final class Catalog
         $from = $total > 0 ? $offset + 1 : 0;
         $to = min($total, $offset + count($books));
         return compact('books', 'pages', 'page', 'total', 'perPage', 'from', 'to');
+    }
+
+    /**
+     * Gom toàn bộ dữ liệu trang chủ trong 4 truy vấn SQLite gọn nhẹ (0 query ở View).
+     */
+    public function homeBundle(?string $customerId = null): array
+    {
+        // Query 1: Đếm số sách theo danh mục + lấy top 3 ID bán chạy mỗi danh mục cho Bento Grid
+        $bentoRows = $this->db->run(
+            "WITH ranked AS (
+                SELECT id,
+                       json_extract(catalog, '$.categoryName') AS cat,
+                       COUNT(*) OVER (PARTITION BY json_extract(catalog, '$.categoryName')) AS cat_total,
+                       ROW_NUMBER() OVER (PARTITION BY json_extract(catalog, '$.categoryName') ORDER BY sold_count DESC, id ASC) AS rn
+                FROM books
+                WHERE active=1 AND catalog IS NOT NULL
+            )
+            SELECT id, cat, cat_total, rn FROM ranked WHERE rn <= 6 ORDER BY cat ASC, rn ASC"
+        )->fetchAll();
+
+        $catCountMap = [];
+        $catTopIds = [];
+        $categories = [];
+        foreach ($bentoRows as $r) {
+            $cat = trim((string) ($r['cat'] ?? ''));
+            if ($cat === '') continue;
+            $catCountMap[$cat] = (int) $r['cat_total'];
+            $catTopIds[$cat][] = (string) $r['id'];
+            if ($cat !== self::TOY_CATEGORY && !in_array($cat, $categories, true)) {
+                $categories[] = $cat;
+            }
+        }
+        sort($categories);
+
+        // Query 2: Gom toàn bộ các kệ sách trang chủ + bộ trang trí Giáng Sinh Fahasa trong 1 câu UNION ALL (0 thêm query, bỏ kệ mô hình)
+        $shelfRows = $this->db->run(
+            "SELECT 'ranking' AS shelf_key, b.* FROM (
+                SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE active=1 AND coalesce(json_extract(catalog,'$.categoryName'),'')!=? AND id NOT LIKE 'noel-%'
+                ORDER BY sold_count DESC, id ASC LIMIT 6
+            ) b
+            UNION ALL
+            SELECT 'sale' AS shelf_key, b.* FROM (
+                SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE active=1 AND coalesce(json_extract(catalog,'$.categoryName'),'')!=? AND id NOT LIKE 'noel-%'
+                  AND json_extract(catalog,'$.originalPrice')>price
+                ORDER BY sold_count DESC, id ASC LIMIT 5
+            ) b
+            UNION ALL
+            SELECT 'noel' AS shelf_key, b.* FROM (
+                SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE active=1 AND id LIKE 'noel-%'
+                ORDER BY id ASC LIMIT 14
+            ) b
+            UNION ALL
+            SELECT 'kinh-te' AS shelf_key, b.* FROM (
+                SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE active=1 AND json_extract(catalog,'$.categoryName')='Sách Kinh Tế'
+                ORDER BY sold_count DESC, id ASC LIMIT 5
+            ) b
+            UNION ALL
+            SELECT 'van-hoc' AS shelf_key, b.* FROM (
+                SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE active=1 AND json_extract(catalog,'$.categoryName')='Văn Học'
+                ORDER BY created_at DESC, sold_count DESC, id DESC LIMIT 5
+            ) b
+            UNION ALL
+            SELECT 'thieu-nhi' AS shelf_key, b.* FROM (
+                SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE active=1 AND json_extract(catalog,'$.categoryName')='Sách Thiếu Nhi'
+                ORDER BY sold_count DESC, id ASC LIMIT 5
+            ) b
+            UNION ALL
+            SELECT 'manga' AS shelf_key, b.* FROM (
+                SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE active=1 AND json_extract(catalog,'$.categoryName')='Manga - Comic'
+                ORDER BY created_at DESC, sold_count DESC, id DESC LIMIT 5
+            ) b",
+            [self::TOY_CATEGORY, self::TOY_CATEGORY]
+        )->fetchAll();
+
+        $grouped = ['ranking' => [], 'sale' => [], 'noel' => [], 'kinh-te' => [], 'van-hoc' => [], 'thieu-nhi' => [], 'manga' => []];
+        $ratingIds = [];
+        foreach ($shelfRows as $row) {
+            $k = (string) $row['shelf_key'];
+            unset($row['shelf_key']);
+            $grouped[$k][] = $row;
+            $ratingIds[] = (string) $row['id'];
+        }
+
+        $ranking = $grouped['ranking'];
+        $homeShelves = [
+            ['title' => 'Flash Sale', 'style' => 'sale', 'params' => ['sort' => 'sale'], 'books' => $grouped['sale']],
+            ['title' => '🔥 Sách Bán Chạy Nhất Tuần', 'style' => 'trending', 'params' => ['sort' => 'popular'], 'books' => array_slice($ranking, 0, 5)],
+        ];
+        if (!empty($grouped['kinh-te'])) {
+            $homeShelves[] = ['title' => '💼 Sách Kinh Tế & Đầu Tư Tinh Hoa', 'style' => 'category', 'params' => ['category' => 'Sách Kinh Tế'], 'books' => $grouped['kinh-te']];
+        }
+        if (!empty($grouped['van-hoc'])) {
+            $homeShelves[] = ['title' => '📖 Tác Phẩm Văn Học Kinh Điển', 'style' => 'category', 'params' => ['category' => 'Văn Học'], 'books' => $grouped['van-hoc']];
+        }
+        if (!empty($grouped['thieu-nhi'])) {
+            $homeShelves[] = ['title' => '🧸 Sách Thiếu Nhi & Quà Tặng Gia Đình', 'style' => 'category', 'params' => ['category' => 'Sách Thiếu Nhi'], 'books' => $grouped['thieu-nhi']];
+        }
+        if (!empty($grouped['manga'])) {
+            $homeShelves[] = ['title' => '🎌 Truyện Tranh Manga - Comic Bản Quyền', 'style' => 'category', 'params' => ['category' => 'Manga - Comic'], 'books' => $grouped['manga']];
+        }
+
+        // Query 3: Điểm đánh giá trung bình cho toàn bộ sách hiển thị trên trang chủ
+        $ratingMap = $this->ratingMap($ratingIds);
+
+        // Query 4: Gom cả voucher mini-game Lật Sách & 8 giải thưởng Vòng Quay May Mắn Fahasa trong 1 câu SELECT duy nhất
+        $nowTs = (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->getTimestamp();
+        $voucherRows = $this->db->run(
+            "SELECT v.code, v.kind, v.value, v.minimum, v.cap,
+                    min(v.value, coalesce(v.cap, v.value)) AS amount, v.valid_until
+             FROM vouchers v LEFT JOIN voucher_uses u ON u.code=v.code AND u.customer_id=?
+             WHERE v.code IN ('SACH10K','SACH15K','SACHHAY20K','SACH100K','FREESHIP0D','GIAM30','SACH50K','SINHNHAT20','FREESHIPXTRA','BANMOI10')
+               AND v.active=1 AND v.valid_from<=? AND v.valid_until>?
+               AND (v.max_uses IS NULL OR v.used<v.max_uses) AND coalesce(u.used,0)<v.max_per_user",
+            [$customerId, $nowTs, $nowTs]
+        )->fetchAll();
+
+        $pairOffers = [];
+        $wheelVouchers = [];
+        $wheelCodes = ['SACH100K', 'FREESHIP0D', 'GIAM30', 'SACH50K', 'SINHNHAT20', 'SACHHAY20K', 'FREESHIPXTRA', 'BANMOI10'];
+        foreach ($voucherRows as $vr) {
+            if (in_array($vr['code'], ['SACH10K', 'SACH15K', 'SACHHAY20K'], true) && $vr['kind'] === 'fixed') {
+                $pairOffers[] = $vr;
+            }
+            if (in_array($vr['code'], $wheelCodes, true)) {
+                $wheelVouchers[$vr['code']] = $vr;
+            }
+        }
+        $orderedWheel = [];
+        foreach ($wheelCodes as $wc) {
+            if (isset($wheelVouchers[$wc])) {
+                $orderedWheel[] = $wheelVouchers[$wc];
+            }
+        }
+
+        return [
+            'books' => array_slice($ranking, 0, 12),
+            'pages' => 1,
+            'page' => 1,
+            'total' => array_sum($catCountMap),
+            'perPage' => 12,
+            'from' => 1,
+            'to' => min(12, count($ranking)),
+            'categories' => $categories,
+            'catCountMap' => $catCountMap,
+            'catTopIds' => $catTopIds,
+            'ranking' => $ranking,
+            'homeShelves' => $homeShelves,
+            'noelDecorItems' => $grouped['noel'],
+            'wheelVouchers' => $orderedWheel,
+            'ratingMap' => $ratingMap,
+            'pairOffers' => $pairOffers,
+        ];
     }
 
     public function categories(bool $excludeToys = false): array
@@ -407,6 +624,65 @@ final class Catalog
                     $this->restore($id);
                 }
             }
+        });
+    }
+
+    public function bulkUpdateInventory(string $operation, array $ids, mixed $value): int
+    {
+        if (!in_array($operation, ['set_stock', 'adjust_stock', 'set_category'], true) || !array_is_list($ids) || !$ids || count($ids) > 50) {
+            Http::invalid('Hãy chọn từ 1 đến 50 sản phẩm để cập nhật theo nhóm.');
+        }
+        $ids = array_map(static fn(mixed $id): string => Http::text($id, 80), $ids);
+        if (count(array_unique($ids)) !== count($ids)) {
+            Http::invalid('Danh sách sản phẩm bị trùng.');
+        }
+
+        if ($operation === 'set_category') {
+            $catName = Http::text($value, 160);
+            $allowedCats = array_values(self::categorySlugMap());
+            if (!in_array($catName, $allowedCats, true)) {
+                Http::invalid('Danh mục đích không hợp lệ.');
+            }
+            $catId = 'cat-' . substr(hash('sha256', mb_strtolower($catName, 'UTF-8')), 0, 16);
+            return $this->db->write(function () use ($ids, $catName, $catId): int {
+                foreach ($ids as $id) {
+                    $row = $this->db->one('SELECT id, catalog FROM books WHERE id=?', [$id]);
+                    if (!$row) {
+                        $this->missing();
+                    }
+                    $det = self::details($row);
+                    $det['categoryName'] = $catName;
+                    $det['categoryId'] = $catId;
+                    $this->db->run(
+                        'UPDATE books SET catalog=? WHERE id=?',
+                        [json_encode($det, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $id]
+                    );
+                }
+                return count($ids);
+            });
+        }
+
+        $num = filter_var($value, FILTER_VALIDATE_INT);
+        if ($num === false) {
+            Http::invalid('Số lượng tồn kho không hợp lệ.');
+        }
+        if ($operation === 'set_stock' && ($num < 0 || $num > 1000000)) {
+            Http::invalid('Số lượng tồn kho phải từ 0 đến 1.000.000.');
+        }
+        if ($operation === 'adjust_stock' && ($num === 0 || abs($num) > 100000)) {
+            Http::invalid('Mức điều chỉnh tồn kho phải khác 0 và trong phạm vi ±100.000.');
+        }
+
+        return $this->db->write(function () use ($operation, $ids, $num): int {
+            foreach ($ids as $id) {
+                $row = $this->db->one('SELECT id, stock FROM books WHERE id=?', [$id]);
+                if (!$row) {
+                    $this->missing();
+                }
+                $nextStock = $operation === 'set_stock' ? $num : max(0, min(1000000, (int) $row['stock'] + $num));
+                $this->db->run('UPDATE books SET stock=? WHERE id=?', [$nextStock, $id]);
+            }
+            return count($ids);
         });
     }
 
@@ -645,6 +921,197 @@ final class Catalog
             }
         }
         return $this->getWishlistIds($customerId);
+    }
+
+    /**
+     * Chuẩn hóa một dòng sản phẩm mô hình thành item cho bàn xoay 3D WebGL.
+     *
+     * @return array<string,mixed>
+     */
+    public function build3dShowcaseItem(array $row, ?string $pairedMangaTitle = null): array
+    {
+        $d = self::details($row);
+        $pairedId = trim((string) ($d['pairedMangaId'] ?? ''));
+        if ($pairedId !== '' && $pairedMangaTitle === null) {
+            $mRow = $this->db->one('SELECT title FROM books WHERE id=? AND active=1', [$pairedId]);
+            $pairedMangaTitle = $mRow ? (string) $mRow['title'] : '';
+        }
+        $accessories = is_array($d['accessories'] ?? null) && $d['accessories'] !== []
+            ? array_values(array_map('strval', $d['accessories']))
+            : [
+                'Chi tiết đúc sắc nét chính hãng ' . ($d['publisher'] ?? 'Bandai / Keeppley'),
+                'Sơn phủ bền màu chống ố, khớp nối & đế trưng bày chuẩn xác',
+                'Hộp màu nguyên seal kèm khay bảo vệ chống sốc đa lớp',
+            ];
+        $hotspots = is_array($d['hotspots'] ?? null) && $d['hotspots'] !== []
+            ? $d['hotspots']
+            : [
+                'head' => 'Độ hoàn thiện bề mặt và đường nét chi tiết chính hãng của ' . $row['title'] . '.',
+                'weapon' => 'Cấu trúc phụ kiện và khớp nối tinh xảo, bắt sáng đẹp dưới đèn bàn trưng bày.',
+                'base' => 'Đế trưng bày cân bằng trọng tâm ổn định, phù hợp đặt cạnh kệ sách & góc làm việc.',
+            ];
+
+        return [
+            'id' => (string) $row['id'],
+            'title' => (string) $row['title'],
+            'price' => (int) $row['price'],
+            'originalPrice' => (int) ($d['originalPrice'] ?? 0),
+            'stock' => (int) ($row['stock'] ?? 0),
+            'coverImage' => (string) ($row['cover_path'] ?? ''),
+            'franchise' => (string) ($d['franchise'] ?? ($d['author'] ?? 'Mô Hình Sưu Tầm')),
+            'scale' => (string) ($d['scale'] ?? 'Collector Grade'),
+            'heightCm' => (int) ($d['heightCm'] ?? 18),
+            'studio' => (string) ($d['studio'] ?? ($d['publisher'] ?? 'Chính hãng')),
+            'publisher' => (string) ($d['publisher'] ?? ''),
+            'material' => (string) ($d['material'] ?? 'PVC & ABS nguyên sinh cao cấp'),
+            'isbn' => (string) ($d['isbn'] ?? $row['id']),
+            'model3dPreset' => (string) ($d['model3dPreset'] ?? 'gundam'),
+            'pairedMangaId' => $pairedId,
+            'pairedMangaTitle' => (string) ($pairedMangaTitle ?? ''),
+            'accessories' => $accessories,
+            'hotspots' => $hotspots,
+        ];
+    }
+
+    /**
+     * Lấy danh sách mô hình Anime 3D cho Studio Xoay 360° tại /mo-hinh & /danh-muc/manga-comic.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function animeShowcaseItems(string $franchise = '', int $limit = 12): array
+    {
+        $rows = $this->db->run(
+            "SELECT b.id, b.title, b.price, b.stock, b.sold_count, b.cover_path, b.catalog,
+                    m.title AS paired_manga_title
+             FROM books b
+             LEFT JOIN books m ON m.id = json_extract(b.catalog, '$.pairedMangaId') AND m.active = 1
+             WHERE b.active = 1 AND json_extract(b.catalog, '$.model3dPreset') IS NOT NULL
+             ORDER BY CASE b.id
+                 WHEN 'book-418' THEN 1
+                 WHEN 'book-415' THEN 2
+                 WHEN 'book-413' THEN 3
+                 WHEN 'book-416' THEN 4
+                 WHEN 'book-419' THEN 5
+                 WHEN 'book-414' THEN 6
+                 ELSE 10 END, b.sold_count DESC
+             LIMIT ?",
+            [$limit]
+        )->fetchAll();
+
+        if ($franchise !== '') {
+            $keywords = self::franchiseKeywords($franchise);
+            $filtered = array_values(array_filter($rows, static function (array $r) use ($keywords): bool {
+                $hay = mb_strtolower($r['title'] . ' ' . ($r['catalog'] ?? ''), 'UTF-8');
+                foreach ($keywords as $kw) {
+                    if (str_contains($hay, mb_strtolower($kw, 'UTF-8'))) {
+                        return true;
+                    }
+                }
+                return false;
+            }));
+            if ($filtered !== []) {
+                $rows = $filtered;
+            } elseif ($franchise === 'Gundam') {
+                $gundamRows = $this->db->run(
+                    "SELECT id, title, price, stock, sold_count, cover_path, catalog, '' AS paired_manga_title
+                     FROM books
+                     WHERE active=1 AND json_extract(catalog,'$.categoryName')=?
+                       AND instr(sachhay_lower(title), 'gundam')>0
+                     ORDER BY sold_count DESC LIMIT 6",
+                    [self::TOY_CATEGORY]
+                )->fetchAll();
+                if ($gundamRows !== []) {
+                    $rows = $gundamRows;
+                }
+            }
+        }
+
+        return array_map(
+            fn(array $r): array => $this->build3dShowcaseItem($r, (string) ($r['paired_manga_title'] ?? '')),
+            $rows
+        );
+    }
+
+    /**
+     * Gợi ý chéo 2 chiều giữa Truyện Tranh Manga <-> Mô Hình Anime 3D cùng bộ phim.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function crossoverItemsForBook(array $book, array $details, int $limit = 4): array
+    {
+        $cat = (string) ($details['categoryName'] ?? '');
+        if ($cat !== self::TOY_CATEGORY && $cat !== 'Manga - Comic') {
+            return [];
+        }
+
+        $targetCat = ($cat === self::TOY_CATEGORY) ? 'Manga - Comic' : self::TOY_CATEGORY;
+        $hay = mb_strtolower($book['title'] . ' ' . ($details['franchise'] ?? ''), 'UTF-8');
+        $matchedFranchise = '';
+        foreach (['One Piece', '7 Viên Ngọc Rồng', 'Thám Tử Lừng Danh Conan', 'Thanh Gươm Diệt Quỷ', 'Chú Thuật Hồi Chiến', 'Naruto', 'Doraemon'] as $frKey) {
+            foreach (self::franchiseKeywords($frKey) as $kw) {
+                if (str_contains($hay, mb_strtolower($kw, 'UTF-8'))) {
+                    $matchedFranchise = $frKey;
+                    break 2;
+                }
+            }
+        }
+
+        $rows = [];
+        $seen = [(string) $book['id']];
+
+        if ($cat === self::TOY_CATEGORY && !empty($details['pairedMangaId'])) {
+            $paired = $this->book((string) $details['pairedMangaId']);
+            if ($paired) {
+                $rows[] = $paired;
+                $seen[] = (string) $paired['id'];
+            }
+        } elseif ($cat === 'Manga - Comic') {
+            $directFigs = $this->db->run(
+                "SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                 WHERE active=1 AND json_extract(catalog,'$.pairedMangaId')=? ORDER BY sold_count DESC LIMIT ?",
+                [$book['id'], $limit]
+            )->fetchAll();
+            foreach ($directFigs as $df) {
+                $rows[] = $df;
+                $seen[] = (string) $df['id'];
+            }
+        }
+
+        if (count($rows) < $limit && $matchedFranchise !== '') {
+            $kws = self::franchiseKeywords($matchedFranchise);
+            $orParts = [];
+            $args = [$targetCat];
+            foreach ($kws as $kw) {
+                $orParts[] = "instr(sachhay_lower(title || ' ' || coalesce(catalog,'')), sachhay_lower(?))>0";
+                $args[] = $kw;
+            }
+            $notIn = implode(',', array_fill(0, count($seen), '?'));
+            $more = $this->db->run(
+                "SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                 WHERE active=1 AND json_extract(catalog,'$.categoryName')=?
+                   AND (" . implode(' OR ', $orParts) . ")
+                   AND id NOT IN ($notIn)
+                 ORDER BY CASE WHEN json_extract(catalog,'$.model3dPreset') IS NOT NULL THEN 0 ELSE 1 END, sold_count DESC LIMIT ?",
+                [...$args, ...$seen, $limit - count($rows)]
+            )->fetchAll();
+            foreach ($more as $m) {
+                $rows[] = $m;
+                $seen[] = (string) $m['id'];
+            }
+        }
+
+        if (count($rows) < $limit) {
+            $notIn = implode(',', array_fill(0, count($seen), '?'));
+            $fallback = $this->db->run(
+                "SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                 WHERE active=1 AND json_extract(catalog,'$.categoryName')=? AND id NOT IN ($notIn)
+                 ORDER BY CASE WHEN json_extract(catalog,'$.model3dPreset') IS NOT NULL THEN 0 ELSE 1 END, sold_count DESC LIMIT ?",
+                [$targetCat, ...$seen, $limit - count($rows)]
+            )->fetchAll();
+            $rows = array_merge($rows, $fallback);
+        }
+
+        return $rows;
     }
 
     private function missing(): never

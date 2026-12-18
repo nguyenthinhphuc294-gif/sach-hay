@@ -1,0 +1,1714 @@
+/* ==========================================================================
+   FAHASA FESTIVE DESIGN SYSTEM — KHÔNG GIAN TRANG TRÍ GIÁNG SINH,
+   VÒNG QUAY MAY MẮN 8 Ô LED & CHIẾN DỊCH HỘI SÁCH ONLINE (/hoi-sach-online)
+   ========================================================================== */
+
+/* 1. MODULE "KHÔNG GIAN TRANG TRÍ GIÁNG SINH" CHUẨN 100% MẪU FAHASA */
+.fhs-noel {
+    position: relative;
+    margin: 2.6rem 0 1.35rem;
+}
+
+.sh-gs [data-gs-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.fhs-noel__crown {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto -1.25rem;
+    pointer-events: none;
+}
+
+.fhs-noel__crown img {
+    width: min(820px, 94%);
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(16, 62, 26, 0.14));
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.fhs-noel__box {
+    position: relative;
+    z-index: 2;
+    background: #ffffff;
+    border: 3px solid #2b6e24;
+    border-radius: 1.15rem;
+    padding: 1.25rem;
+    box-shadow: 0 14px 36px -10px rgba(22, 82, 34, 0.16);
+}
+
+.fhs-noel__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+    gap: 1.25rem;
+    align-items: stretch;
+}
+
+.fhs-noel__left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+}
+
+.fhs-noel__header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.fhs-noel__icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #0f5c3a, #1b7a4c);
+    border: 1.5px solid #86efac;
+    display: grid;
+    place-items: center;
+    font-size: 1.45rem;
+    flex: none;
+    box-shadow: 0 4px 10px rgba(15, 92, 58, 0.22);
+}
+
+.fhs-noel__title-group h2 {
+    margin: 0;
+    font-size: clamp(1.14rem, 1.85vw, 1.42rem);
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.22;
+}
+
+.fhs-noel__title-group p {
+    margin: 0.18rem 0 0;
+    font-size: 0.82rem;
+    color: #6b7280;
+    line-height: 1.38;
+}
+
+.fhs-noel__room-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 330px;
+    border-radius: 0.95rem;
+    overflow: hidden;
+    background: #f5ebe0;
+    border: 1px solid #e5e7eb;
+}
+
+.fhs-noel__room-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.fhs-noel__room-img {
+    width: 100%;
+    height: 100%;
+    min-height: 330px;
+    object-fit: cover;
+    display: block;
+}
+
+/* Thẻ ảnh sản phẩm vuông gắn trực tiếp trên ảnh phòng khách đúng chuẩn Fahasa */
+.fhs-noel__pin {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+    margin: -23px 0 0 -23px;
+    padding: 2px;
+    border-radius: 9px;
+    background: #ffffff;
+    border: 2px solid #ffffff;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.34), 0 0 0 2px rgba(215, 25, 32, 0.25);
+    cursor: pointer;
+    z-index: 4;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fhs-noel__pin img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+}
+
+.fhs-noel__pin:hover,
+.fhs-noel__pin.is-selected {
+    transform: scale(1.14);
+    border-color: #d71920;
+    box-shadow: 0 8px 20px rgba(215, 25, 32, 0.42), 0 0 0 4px rgba(254, 240, 138, 0.78);
+    z-index: 6;
+}
+
+.fhs-noel__pin-popover {
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 2.35rem;
+    z-index: 8;
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid #fca5a5;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+}
+
+.fhs-noel__pin-popover[hidden] {
+    display: none !important;
+}
+
+.fhs-noel__pin-popover > img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    border-radius: 0.45rem;
+    background: #fff8f6;
+    border: 1px solid #f1f5f9;
+}
+
+.fhs-noel__pop-meta {
+    min-width: 0;
+}
+
+.fhs-noel__pop-meta a {
+    display: block;
+    font-size: 0.79rem;
+    font-weight: 700;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fhs-noel__pop-meta a:hover {
+    color: #d71920;
+}
+
+.fhs-noel__pop-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+}
+
+.fhs-noel__pop-prices strong {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #d71920;
+}
+
+.fhs-noel__pop-prices del {
+    font-size: 0.72rem;
+    color: #9ca3af;
+}
+
+.fhs-noel__pop-form {
+    margin: 0;
+}
+
+.fhs-noel__mini-cart {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border: 0;
+    background: #d71920;
+    color: #ffffff;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.fhs-noel__pop-close {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    border: 0;
+    background: #f3f4f6;
+    color: #374151;
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.fhs-noel__room-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 0.65rem;
+    transform: translateX(-50%);
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.22rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, 0.34);
+}
+
+.fhs-noel__rdot {
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+    min-height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    cursor: pointer;
+    transition: width 0.22s ease, background 0.22s ease;
+}
+
+.fhs-noel__rdot.is-active {
+    width: 24px;
+    background: #d71920;
+}
+
+/* Cột phải: 5 Thẻ Danh Mục Có Ảnh + Sản phẩm bán chạy + Banner xanh ngọc */
+.fhs-noel__right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    min-width: 0;
+}
+
+.fhs-noel__cats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.55rem;
+}
+
+.fhs-noel__cat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.52rem 0.35rem;
+    border-radius: 0.8rem;
+    background: #ffffff;
+    border: 1.5px solid #eef0f3;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    color: #1f2937;
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+
+.fhs-noel__cat-card:hover,
+.fhs-noel__cat-card.is-active {
+    border-color: #2b6e24;
+    background: #f2fbf4;
+    transform: translateY(-2px);
+}
+
+.fhs-noel__cat-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 0.6rem;
+    overflow: hidden;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+}
+
+.fhs-noel__cat-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.fhs-noel__cat-name {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #374151;
+    line-height: 1.24;
+    text-align: center;
+}
+
+.fhs-noel__best-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.fhs-noel__best-head h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #111827;
+}
+
+.fhs-noel__best-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.fhs-noel__FilterReset {
+    min-height: 30px;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #b91c1c;
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fhs-noel__nav-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #1f2937;
+    font-size: 1.1rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.fhs-noel__nav-btn:hover {
+    background: #d71920;
+    border-color: #d71920;
+    color: #ffffff;
+}
+
+.fhs-noel__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(28.5% - 0.5rem);
+    gap: 0.65rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.15rem 0.1rem 0.35rem;
+    scrollbar-width: none;
+}
+
+.fhs-noel__track::-webkit-scrollbar {
+    display: none;
+}
+
+.fhs-noel__pcard {
+    scroll-snap-align: start;
+    background: #ffffff;
+    border: 1px solid #eef0f3;
+    border-radius: 0.8rem;
+    padding: 0.55rem;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.fhs-noel__pcard.is-highlighted,
+.fhs-noel__pcard:hover {
+    border-color: #fca5a5;
+    box-shadow: 0 10px 22px rgba(215, 25, 32, 0.12);
+}
+
+.fhs-noel__pthumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    border-radius: 0.55rem;
+    overflow: hidden;
+    background: #fafafa;
+    margin-bottom: 0.5rem;
+}
+
+.fhs-noel__pthumb > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.24s ease;
+}
+
+.fhs-noel__pcard:hover .fhs-noel__pthumb > img {
+    transform: scale(1.05);
+}
+
+.fhs-noel__pdisc {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+    padding: 0.12rem 0.42rem;
+    border-radius: 6px;
+    background: #fde8e8;
+    color: #d71920;
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.fhs-noel__pinset {
+    position: absolute;
+    top: 22px;
+    right: 5px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    background: #ffffff;
+}
+
+.fhs-noel__pinset img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.45);
+}
+
+.fhs-noel__ptitle {
+    margin: 0 0 0.35rem;
+    font-size: 0.79rem;
+    font-weight: 600;
+    line-height: 1.34;
+    min-height: 2.12rem;
+}
+
+.fhs-noel__ptitle a {
+    color: #1f2937;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.fhs-noel__ptitle a:hover {
+    color: #d71920;
+}
+
+.fhs-noel__pprices {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+}
+
+.fhs-noel__pnow {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #d71920;
+}
+
+.fhs-noel__porig {
+    font-size: 0.7rem;
+    color: #9ca3af;
+}
+
+.fhs-noel__pfoot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+}
+
+.fhs-noel__psold {
+    font-size: 0.7rem;
+    color: #9ca3af;
+}
+
+.fhs-noel__pform {
+    margin: 0;
+}
+
+.fhs-noel__pcart-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #d71920;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.fhs-noel__pcart-btn:hover {
+    background: #d71920;
+    color: #ffffff;
+}
+
+/* Banner xanh ngọc lục bảo dưới đáy cột phải y hệt ảnh mẫu Fahasa */
+.fhs-noel__dealbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.72rem 1rem;
+    border-radius: 0.85rem;
+    background: linear-gradient(95deg, #0b4635 0%, #135d46 58%, #0d4a37 100%);
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.fhs-noel__deal-left {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+}
+
+.fhs-noel__deal-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    flex: none;
+}
+
+.fhs-noel__deal-copy strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #fde68a;
+    line-height: 1.25;
+}
+
+.fhs-noel__deal-copy span {
+    display: block;
+    font-size: 0.75rem;
+    color: #d1fae5;
+    line-height: 1.35;
+}
+
+.fhs-noel__deal-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: none;
+}
+
+.fhs-noel__deal-giftart {
+    width: 78px;
+    height: 58px;
+}
+
+.fhs-noel__deal-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    background: #e11d2a;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+}
+
+.fhs-noel__deal-cta:hover {
+    background: #fde047;
+    color: #7f1d1d;
+}
+
+/* ==========================================================================
+   2. MINIGAME VÒNG QUAY MAY MẮN 8 Ô ĐÈN LED (QUAY LÀ TRÚNG 100%)
+   ========================================================================== */
+.fhs-wheel-sec {
+    position: relative;
+    margin: 1.25rem 0;
+    padding: clamp(1.2rem, 2.5vw, 1.85rem);
+    border-radius: 1.2rem;
+    background: radial-gradient(circle at 18% 50%, rgba(254, 240, 138, 0.24), transparent 46%),
+                linear-gradient(120deg, #b91c1c 0%, #d71920 50%, #b45309 100%);
+    border: 2px solid #fde047;
+    color: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 18px 40px -14px rgba(185, 28, 28, 0.38);
+}
+
+.fhs-wheel__confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.fhs-wheel__inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 1.65rem;
+    align-items: center;
+}
+
+.fhs-wheel__stage-col {
+    display: flex;
+    justify-content: center;
+}
+
+.fhs-wheel__rim {
+    position: relative;
+    width: 336px;
+    height: 336px;
+    padding: 15px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #fde047, #d97706 55%, #92400e);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35), inset 0 0 0 5px #7f1d1d;
+}
+
+.fhs-wheel__bulbs {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.fhs-wheel__bulb {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 8px #fef08a;
+    transform: rotate(calc(var(--bi) * 18deg)) translateY(-160px);
+    animation: fhs-bulb-blink 1.1s infinite alternate;
+    animation-delay: calc(var(--bi) * 0.09s);
+}
+
+@keyframes fhs-bulb-blink {
+    from { opacity: 0.45; background: #fde047; }
+    to   { opacity: 1; background: #ffffff; box-shadow: 0 0 12px #ffffff; }
+}
+
+.fhs-wheel__pointer {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    font-size: 2rem;
+    line-height: 1;
+    color: #fef08a;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+.fhs-wheel__canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: block;
+    background: #fffbeb;
+}
+
+.fhs-wheel__spin-hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 4px solid #fef08a;
+    background: radial-gradient(circle at 35% 30%, #ef4444, #991b1b);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    z-index: 6;
+    transition: transform 0.16s ease;
+}
+
+.fhs-wheel__spin-hub:hover {
+    transform: translate(-50%, -50%) scale(1.07);
+}
+
+.fhs-wheel__spin-hub span {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.fhs-wheel__spin-hub strong {
+    font-size: 0.74rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    color: #fef08a;
+}
+
+.fhs-wheel__badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.fhs-wheel__kicker {
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(254, 240, 138, 0.55);
+    color: #fef08a;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.fhs-wheel__turns-pill {
+    padding: 0.22rem 0.72rem;
+    border-radius: 999px;
+    background: #14532d;
+    border: 1px solid #86efac;
+    color: #ecfdf5;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.fhs-wheel__heading {
+    margin: 0 0 0.45rem;
+    font-size: clamp(1.35rem, 2.3vw, 1.82rem);
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.22;
+}
+
+.fhs-wheel__heading span {
+    color: #fef08a;
+}
+
+.fhs-wheel__desc {
+    margin: 0 0 0.9rem;
+    font-size: 0.88rem;
+    color: #fffbeb;
+    line-height: 1.5;
+}
+
+.fhs-wheel__cta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 0.95rem;
+}
+
+.fhs-wheel__main-btn {
+    min-height: 44px;
+    padding: 0.55rem 1.25rem;
+    border-radius: 999px;
+    border: 2px solid #ffffff;
+    background: linear-gradient(135deg, #fef08a, #f59e0b);
+    color: #7f1d1d;
+    font-size: 0.9rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+}
+
+.fhs-wheel__main-btn:hover {
+    background: #ffffff;
+    color: #b91c1c;
+}
+
+.fhs-wheel__bonus-btn {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 0.81rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fhs-wheel__bonus-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+.fhs-wheel__result-card {
+    margin-bottom: 0.85rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.9rem;
+    background: #fffbeb;
+    border: 2px solid #f59e0b;
+    color: #1f2937;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.fhs-wheel__result-card[hidden] {
+    display: none !important;
+}
+
+.fhs-wheel__res-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.6rem;
+}
+
+.fhs-wheel__res-emo {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.fhs-wheel__res-head small {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #b45309;
+}
+
+.fhs-wheel__res-head strong {
+    display: block;
+    font-size: 1.02rem;
+    font-weight: 900;
+    color: #b91c1c;
+}
+
+.fhs-wheel__res-head span {
+    font-size: 0.76rem;
+    color: #4b5563;
+}
+
+.fhs-wheel__res-codebar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.fhs-wheel__res-codebar code {
+    flex: 1;
+    min-width: 120px;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    border: 2px dashed #d71920;
+    color: #b91c1c;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-align: center;
+}
+
+.fhs-wheel__copy-btn,
+.fhs-wheel__use-btn {
+    min-height: 38px;
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.5rem;
+    font-size: 0.79rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}
+
+.fhs-wheel__copy-btn {
+    background: #fef08a;
+    border: 1px solid #f59e0b;
+    color: #7f1d1d;
+}
+
+.fhs-wheel__use-btn {
+    background: #d71920;
+    color: #ffffff;
+}
+
+.fhs-wheel__use-btn:hover {
+    background: #991b1b;
+    color: #ffffff;
+}
+
+.fhs-wheel__wallet {
+    padding: 0.72rem 0.9rem;
+    border-radius: 0.8rem;
+    background: rgba(127, 29, 29, 0.45);
+    border: 1px solid rgba(254, 240, 138, 0.34);
+    margin-bottom: 0.65rem;
+}
+
+.fhs-wheel__wallet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fef08a;
+    margin-bottom: 0.45rem;
+}
+
+.fhs-wheel__cart-jump {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.fhs-wheel__wallet-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.fhs-wheel__wallet-empty {
+    font-size: 0.78rem;
+    color: #fde68a;
+}
+
+.fhs-wheel__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    background: #fffbeb;
+    color: #991b1b;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.fhs-wheel__ticker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: #fef3c7;
+}
+
+.fhs-wheel__ticker b {
+    color: #fef08a;
+}
+
+/* ==========================================================================
+   3. TRANG CHIẾN DỊCH HỘI SÁCH ONLINE (/hoi-sach-online)
+   ========================================================================== */
+.fhs-hoisach {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-bottom: 1.5rem;
+}
+
+.fhs-hs-hero {
+    position: relative;
+    border-radius: 1.2rem;
+    overflow: hidden;
+    background: #d71920;
+    border: 2px solid #fca5a5;
+    box-shadow: 0 16px 36px -12px rgba(201, 33, 39, 0.32);
+}
+
+.fhs-hs-hero__bg img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fhs-hs-hero__content {
+    position: relative;
+    z-index: 2;
+    padding: clamp(1.5rem, 3.2vw, 2.6rem) clamp(1.25rem, 3vw, 2.5rem) 1.4rem;
+    background: linear-gradient(95deg, rgba(180, 18, 26, 0.52) 0%, rgba(201, 33, 39, 0.2) 52%, transparent 80%);
+}
+
+.fhs-hs-hero__copy {
+    max-width: 650px;
+    color: #ffffff;
+}
+
+.fhs-hs-hero__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.65rem;
+}
+
+.fhs-hs-pill-gold {
+    padding: 0.24rem 0.75rem;
+    border-radius: 999px;
+    background: #fef08a;
+    color: #991b1b;
+    font-size: 0.73rem;
+    font-weight: 800;
+}
+
+.fhs-hs-pill-green {
+    padding: 0.24rem 0.75rem;
+    border-radius: 999px;
+    background: #15803d;
+    color: #ffffff;
+    font-size: 0.73rem;
+    font-weight: 800;
+}
+
+.fhs-hs-hero__copy h1 {
+    margin: 0 0 0.55rem;
+    font-size: clamp(1.55rem, 2.9vw, 2.35rem);
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.18;
+    text-shadow: 0 2px 12px rgba(127, 16, 22, 0.35);
+}
+
+.fhs-hs-hero__copy h1 span {
+    color: #fef08a;
+}
+
+.fhs-hs-hero__copy p {
+    margin: 0 0 1rem;
+    font-size: 0.94rem;
+    color: #fffbeb;
+    line-height: 1.52;
+}
+
+.fhs-hs-hero__clock-row {
+    margin-bottom: 1.1rem;
+}
+
+.fhs-hs-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 0.75rem;
+    background: rgba(127, 29, 29, 0.72);
+    border: 1px solid rgba(254, 240, 138, 0.5);
+    color: #ffffff;
+}
+
+.fhs-hs-clock__lbl {
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-right: 0.25rem;
+}
+
+.fhs-hs-clock b {
+    min-width: 2rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 0.38rem;
+    background: #fef08a;
+    color: #991b1b;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    text-align: center;
+}
+
+.fhs-hs-clock i {
+    font-style: normal;
+    font-weight: 900;
+    color: #fef08a;
+}
+
+.fhs-hs-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.fhs-hs-btn-gold {
+    min-height: 44px;
+    padding: 0.55rem 1.25rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fef08a, #f59e0b);
+    border: 2px solid #ffffff;
+    color: #7f1d1d;
+    font-size: 0.88rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+}
+
+.fhs-hs-btn-white {
+    min-height: 44px;
+    padding: 0.55rem 1.15rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #b91c1c;
+    font-size: 0.86rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+}
+
+.fhs-hs-jumpbar {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.55rem;
+    padding: 0.85rem 1.1rem;
+    background: rgba(255, 251, 235, 0.96);
+    border-top: 1.5px solid #fde68a;
+}
+
+.fhs-hs-jump {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0.45rem 0.35rem;
+    border-radius: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #fecdd3;
+    color: #1f2937;
+    transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.fhs-hs-jump:hover {
+    transform: translateY(-2px);
+    border-color: #d71920;
+    color: #d71920;
+}
+
+.fhs-hs-jump__emo {
+    font-size: 1.45rem;
+    margin-bottom: 0.15rem;
+}
+
+.fhs-hs-jump strong {
+    font-size: 0.79rem;
+    font-weight: 800;
+}
+
+.fhs-hs-jump small {
+    font-size: 0.68rem;
+    color: #6b7280;
+}
+
+/* Trạm Buffet Coupon Vé Đục Lỗ */
+.fhs-sec-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    padding: 1rem 1.25rem;
+    border-radius: 1rem 1rem 0 0;
+    color: #ffffff;
+}
+
+.fhs-sec-banner--gold {
+    background: linear-gradient(95deg, #b45309, #d97706 55%, #dc2626);
+}
+
+.fhs-sec-banner--green {
+    background: linear-gradient(95deg, #0f5c3a, #15803d 60%, #166534);
+}
+
+.fhs-sec-banner--red {
+    background: linear-gradient(95deg, #b91c1c, #d71920 60%, #e11d48);
+}
+
+.fhs-sec-banner__left {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.fhs-sec-banner__emo {
+    font-size: 1.9rem;
+    line-height: 1;
+}
+
+.fhs-sec-banner h2 {
+    margin: 0;
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.fhs-sec-banner p {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    color: #fef3c7;
+}
+
+.fhs-sec-banner__cta {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    background: #fef08a;
+    color: #7f1d1d;
+    font-size: 0.8rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.fhs-buffet,
+.fhs-fest-shelf,
+.fhs-stage-flash {
+    background: #ffffff;
+    border: 1.5px solid #f3d2d5;
+    border-radius: 1.05rem;
+    overflow: hidden;
+    box-shadow: 0 8px 24px -12px rgba(201, 33, 39, 0.15);
+}
+
+.fhs-buffet__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+    padding: 1.1rem;
+    background: #fffbeb;
+}
+
+.fhs-ticket {
+    display: grid;
+    grid-template-columns: 94px minmax(0, 1fr);
+    background: #ffffff;
+    border: 1.5px solid #fca5a5;
+    border-radius: 0.85rem;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.08);
+}
+
+.fhs-ticket__stub {
+    background: linear-gradient(155deg, #d71920, #991b1b);
+    color: #ffffff;
+    border-right: 2px dashed #fde68a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    text-align: center;
+}
+
+.fhs-ticket__emo {
+    font-size: 1.55rem;
+}
+
+.fhs-ticket__stub strong {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #fef08a;
+    word-break: break-all;
+}
+
+.fhs-ticket__body {
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.fhs-ticket__body h3 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #b91c1c;
+}
+
+.fhs-ticket__body p {
+    margin: 0;
+    font-size: 0.74rem;
+    color: #4b5563;
+    line-height: 1.35;
+}
+
+.fhs-ticket__bar {
+    height: 6px;
+    border-radius: 999px;
+    background: #fee2e2;
+    overflow: hidden;
+    margin: 0.2rem 0;
+}
+
+.fhs-ticket__bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #d71920);
+}
+
+.fhs-ticket__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+}
+
+.fhs-ticket__foot small {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #b45309;
+}
+
+.fhs-ticket__btns {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.fhs-ticket__copy,
+.fhs-ticket__apply {
+    min-height: 30px;
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.42rem;
+    font-size: 0.73rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}
+
+.fhs-ticket__copy {
+    background: #fef08a;
+    border: 1px solid #f59e0b;
+    color: #7f1d1d;
+}
+
+.fhs-ticket__apply {
+    background: #d71920;
+    color: #ffffff;
+}
+
+/* Sân Khấu Flash Sale 4 Khung Giờ */
+.fhs-stage-flash__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(95deg, #d71920, #e11d48 55%, #ea580c);
+    color: #ffffff;
+}
+
+.fhs-stage-flash__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.fhs-stage-flash__bolt {
+    font-size: 1.85rem;
+}
+
+.fhs-stage-flash__brand h2 {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 900;
+    color: #ffffff;
+}
+
+.fhs-stage-flash__brand p {
+    margin: 0.12rem 0 0;
+    font-size: 0.8rem;
+    color: #fef08a;
+}
+
+.fhs-stage-flash__all {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    background: #fef08a;
+    color: #991b1b;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.fhs-stage-flash__slots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: #fff1f2;
+    border-bottom: 1px solid #fecdd3;
+}
+
+.fhs-slot-tab {
+    padding: 0.7rem 0.5rem;
+    border: 0;
+    border-right: 1px solid #fecdd3;
+    background: transparent;
+    color: #7f1d1d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.12rem;
+    cursor: pointer;
+}
+
+.fhs-slot-tab strong {
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.fhs-slot-tab span {
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.fhs-slot-tab.is-active {
+    background: #d71920;
+    color: #ffffff;
+}
+
+.fhs-fest-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.85rem;
+    padding: 1.1rem;
+}
+
+.fhs-fest-grid[hidden] {
+    display: none !important;
+}
+
+.fhs-fest-card {
+    background: #ffffff;
+    border: 1px solid #eef0f3;
+    border-radius: 0.85rem;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.fhs-fest-card:hover {
+    transform: translateY(-3px);
+    border-color: #fca5a5;
+    box-shadow: 0 12px 24px rgba(215, 25, 32, 0.12);
+}
+
+.fhs-fest-card__thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4;
+    border-radius: 0.55rem;
+    overflow: hidden;
+    background: #fffafa;
+    margin-bottom: 0.55rem;
+}
+
+.fhs-fest-card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.fhs-fest-card__disc {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    background: #d71920;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.fhs-fest-card__hot {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 0.14rem 0.44rem;
+    border-radius: 6px;
+    background: #fef08a;
+    color: #991b1b;
+    font-size: 0.66rem;
+    font-weight: 800;
+}
+
+.fhs-fest-card__title {
+    margin: 0 0 0.4rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.34;
+    min-height: 2.3rem;
+}
+
+.fhs-fest-card__title a {
+    color: #111827;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.fhs-fest-card__prices {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.45rem;
+}
+
+.fhs-fest-card__prices strong {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #d71920;
+}
+
+.fhs-fest-card__prices del {
+    font-size: 0.75rem;
+    color: #9ca3af;
+}
+
+.fhs-fest-card__firebar {
+    position: relative;
+    height: 18px;
+    border-radius: 999px;
+    background: #fee2e2;
+    overflow: hidden;
+    margin-bottom: 0.55rem;
+    display: grid;
+    place-items: center;
+}
+
+.fhs-fest-card__firefill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, #f59e0b, #d71920);
+    border-radius: 999px;
+}
+
+.fhs-fest-card__firebar em {
+    position: relative;
+    z-index: 2;
+    font-style: normal;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.fhs-fest-card__sold {
+    font-size: 0.74rem;
+    color: #6b7280;
+    margin-bottom: 0.55rem;
+}
+
+.fhs-fest-card__form {
+    margin-top: auto;
+}
+
+.fhs-fest-card__buy {
+    width: 100%;
+    min-height: 36px;
+    padding: 0.38rem 0.7rem;
+    border-radius: 0.5rem;
+    border: 1.5px solid #d71920;
+    background: #fff1f2;
+    color: #d71920;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.fhs-fest-card__buy:hover {
+    background: #d71920;
+    color: #ffffff;
+}
+
+/* Responsive 1024px / 768px / 375px Mobile */
+@media (max-width: 1024px) {
+    .fhs-noel__grid,
+    .fhs-wheel__inner {
+        grid-template-columns: 1fr;
+    }
+    .fhs-noel__track {
+        grid-auto-columns: calc(36% - 0.45rem);
+    }
+    .fhs-buffet__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fhs-fest-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .fhs-hs-jumpbar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .fhs-noel {
+        margin-top: 1.4rem;
+    }
+    .fhs-noel__crown {
+        margin-bottom: -0.65rem;
+    }
+    .fhs-noel__box {
+        padding: 0.85rem;
+    }
+    .fhs-noel__room-wrap,
+    .fhs-noel__room-img {
+        min-height: 235px;
+    }
+    .fhs-noel__cats {
+        display: flex;
+        overflow-x: auto;
+        gap: 0.5rem;
+        padding-bottom: 0.2rem;
+        scrollbar-width: none;
+    }
+    .fhs-noel__cats::-webkit-scrollbar {
+        display: none;
+    }
+    .fhs-noel__cat-card {
+        flex: 0 0 88px;
+    }
+    .fhs-noel__track {
+        grid-auto-columns: calc(48% - 0.35rem);
+    }
+    .fhs-noel__dealbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .fhs-noel__deal-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .fhs-wheel__rim {
+        width: 284px;
+        height: 284px;
+        padding: 12px;
+    }
+    .fhs-wheel__bulb {
+        transform: rotate(calc(var(--bi) * 18deg)) translateY(-135px);
+    }
+    .fhs-buffet__grid {
+        grid-template-columns: 1fr;
+    }
+    .fhs-stage-flash__slots,
+    .fhs-fest-grid,
+    .fhs-hs-jumpbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

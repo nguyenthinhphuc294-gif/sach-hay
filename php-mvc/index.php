@@ -44,17 +44,44 @@ require __DIR__ . '/Models/Env.php';
 require __DIR__ . '/Http.php';
 Http::sendSecurityHeaders();
 
+if (str_starts_with($path, '/media/')) {
+    require __DIR__ . '/media.php';
+    return;
+}
+
 $isApi = str_starts_with($path, '/api/');
 if ($isApi) {
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex, nofollow');
 }
-foreach (['Models/Database','Models/Accounts','Models/Catalog','Models/Orders','Models/BookChatbot','Controllers/StoreController','Controllers/PageController'] as $file) {
+foreach (['Models/Database','Models/Accounts','Models/Catalog','Models/Orders','Models/BookSearchIndex','Models/BookChatbot','Controllers/StoreController','Controllers/PageController'] as $file) {
     require __DIR__ . '/' . $file . '.php';
 }
 
 try {
     if (!$isApi) {
+        if (str_starts_with($decodedPath, '/css/') || str_starts_with($decodedPath, '/js/')) {
+            $isCssDir = str_starts_with($decodedPath, '/css/');
+            $subDir = $isCssDir ? 'css' : 'js';
+            $assetRoot = realpath(__DIR__ . '/../server/public/' . $subDir);
+            $assetCandidate = $assetRoot !== false
+                ? realpath($assetRoot . DIRECTORY_SEPARATOR . ltrim(substr($decodedPath, strlen('/' . $subDir . '/')), '/\\'))
+                : false;
+            if (
+                $assetRoot !== false
+                && $assetCandidate !== false
+                && str_starts_with(strtolower($assetCandidate), strtolower($assetRoot . DIRECTORY_SEPARATOR))
+                && is_file($assetCandidate)
+                && strtolower(pathinfo($assetCandidate, PATHINFO_EXTENSION)) === $subDir
+            ) {
+                header('Content-Type: ' . ($isCssDir ? 'text/css; charset=UTF-8' : 'application/javascript; charset=UTF-8'));
+                header('Cache-Control: public, max-age=604800');
+                readfile($assetCandidate);
+                return;
+            }
+            http_response_code(404);
+            return;
+        }
         if ($path === '/sachhay.css') {
             $cssFile = __DIR__ . '/../server/public/sachhay.css';
             if (is_file($cssFile)) {
@@ -120,7 +147,7 @@ try {
             $rows = $db->run("SELECT id, created_at FROM books WHERE active=1 ORDER BY created_at DESC, id DESC LIMIT 5000")->fetchAll();
             $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
             $xml .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-            foreach ([['/', '1.0', 'daily'], ['/books', '0.9', 'daily'], ['/mo-hinh', '0.9', 'daily'], ['/giang-sinh', '0.9', 'daily'], ['/about', '0.7', 'monthly']] as [$locPath, $prio, $freq]) {
+            foreach ([['/', '1.0', 'daily'], ['/hoi-sach-online', '0.98', 'daily'], ['/giang-sinh', '0.95', 'daily'], ['/manga', '0.95', 'weekly'], ['/books', '0.9', 'daily'], ['/about', '0.7', 'monthly']] as [$locPath, $prio, $freq]) {
                 $xml .= "  <url>\n";
                 $xml .= "    <loc>" . htmlspecialchars(Http::url($locPath), ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</loc>\n";
                 $xml .= "    <changefreq>$freq</changefreq>\n";

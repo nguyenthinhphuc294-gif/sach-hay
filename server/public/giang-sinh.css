@@ -1063,109 +1063,6 @@
     transform: translateY(-8px) scale(1.08);
 }
 
-/* ---------------- 7. 2 VIDEO NGANG CẠNH NHAU ---------------- */
-.sh-gs__videos-section {
-    margin-top: 26px;
-}
-
-.sh-gs__videos-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-}
-
-.sh-gs__vid-card {
-    border-radius: 10px;
-    overflow: hidden;
-    background: #1f0306;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
-}
-
-.sh-gs__vid-frame {
-    position: relative;
-}
-
-.sh-gs__vid-el {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 720 / 460;
-    object-fit: cover;
-}
-
-.sh-gs__vid-play {
-    position: absolute;
-    left: 50%;
-    top: calc(50% - 16px);
-    transform: translate(-50%, -50%);
-    width: 62px;
-    height: 44px;
-    border-radius: 12px;
-    border: none;
-    background: rgba(201, 33, 39, .92);
-    color: #ffffff;
-    font-size: 18px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, .42);
-    transition: transform .16s ease, opacity .16s ease;
-}
-
-.sh-gs__vid-play:hover {
-    transform: translate(-50%, -50%) scale(1.08);
-    background: #dc2626;
-}
-
-.sh-gs__vid-card.is-playing .sh-gs__vid-play {
-    opacity: .22;
-}
-
-.sh-gs__vid-card.is-playing .sh-gs__vid-frame:hover .sh-gs__vid-play {
-    opacity: .92;
-}
-
-.sh-gs__vid-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 14px;
-    background: #2b0408;
-    color: #fffaf0;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.sh-gs__vid-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-}
-
-.sh-gs__vid-meta em {
-    font-style: normal;
-    font-size: 11.5px;
-    color: #fde68a;
-    font-variant-numeric: tabular-nums;
-}
-
-.sh-gs__vid-prog {
-    width: 64px;
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .24);
-    overflow: hidden;
-}
-
-.sh-gs__vid-prog span {
-    display: block;
-    width: 0%;
-    height: 100%;
-    background: #fde047;
-}
-
 /* ---------------- 8. DẢI XANH LÁ MẠ "GỢI Ý CHO BẠN" ---------------- */
 .sh-gs__suggest-section {
     margin-top: 26px;
@@ -1315,7 +1212,6 @@
     .sh-gs__mid-actions { justify-content: center; }
     .sh-gs__mid-books { display: none; }
 
-    .sh-gs__videos-grid { grid-template-columns: 1fr; }
     .sh-gs__backtop { right: 12px; bottom: 82px; }
     .sh-gs__backtop img { width: 58px; }
 }

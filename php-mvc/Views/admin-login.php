@@ -1,6 +1,5 @@
 <p class="crumb"><a href="/">Trang chủ</a> / Quản trị viên</p>
 
-<!-- GIAO DIỆN ĐĂNG NHẬP QUẢN TRỊ (CHUẨN FORM TÀI KHOẢN) -->
 <div class="auth-wrapper">
     <div class="auth-card">
         <div class="auth-header">
@@ -20,12 +19,12 @@
                 <div class="form-group">
                     <div class="label-row">
                         <label for="admin-password">Mật khẩu</label>
-                        <button type="button" class="link-inline-btn sub-link" onclick="const h = document.getElementById('admin-forgot-hint'); if (h) h.hidden = !h.hidden;">Quên mật khẩu?</button>
+                        <button type="button" class="link-inline-btn sub-link" data-action="toggle-hint" data-target="admin-forgot-hint">Quên mật khẩu?</button>
                     </div>
                     <p id="admin-forgot-hint" class="inline-alert is-info" hidden>Để đặt lại mật khẩu quản trị viên, vui lòng chạy tệp <code>set-admin-password.bat</code> trực tiếp trên máy chủ.</p>
                     <div class="password-wrapper">
                         <input type="password" id="admin-password" name="password" required minlength="6" maxlength="72" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn">
-                        <button type="button" class="toggle-password" onclick="togglePass('admin-password', this)" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
+                        <button type="button" class="toggle-password" data-action="toggle-password" data-target="admin-password" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
                             <span class="eye-icon" aria-hidden="true">👁️</span>
                         </button>
                     </div>
@@ -33,9 +32,7 @@
 
                 <p role="alert" data-auth-message class="form-error" hidden style="margin: 0; padding: .5rem .75rem; background: #fee2e2; border-radius: .45rem; font-size: .84rem; font-weight: 600;"></p>
 
-                <button type="submit" class="auth-btn-primary">
-                    Đăng Nhập
-                </button>
+                <button type="submit" class="auth-btn-primary">Đăng Nhập</button>
 
                 <div class="auth-footer-links">
                     <div class="admin-quick-link">

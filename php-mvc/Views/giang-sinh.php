@@ -109,7 +109,6 @@ $heroSparkles = [
     [90, 22], [15, 42], [61, 45], [82, 38], [52, 74], [93, 68],
 ];
 ?>
-<link rel="stylesheet" href="/giang-sinh.css?v=14">
 
 <div class="sh-gs" id="shGsRoot">
     <!-- 50 Bông tuyết nhẹ trên nền đỏ (chế độ fixed pointer-events: none) -->
@@ -225,6 +224,17 @@ $heroSparkles = [
     </section>
 
     <!-- ================================================================
+         1B. KHÔNG GIAN TRANG TRÍ GIÁNG SINH CHUẨN 100% MẪU FAHASA + VÒNG QUAY MAY MẮN
+         ================================================================ -->
+    <div class="sh-gs__container">
+        <?php require __DIR__ . '/partials/fahasa-noel-space.php'; ?>
+    </div>
+
+    <div class="sh-gs__container">
+        <?php require __DIR__ . '/partials/lucky-wheel.php'; ?>
+    </div>
+
+    <!-- ================================================================
          2. KHU VỰC 1: CHRISTMAS HOME INSPIRATION (THANH TRƯỢT BEFORE / AFTER)
          ================================================================ -->
     <div class="sh-gs__container">
@@ -322,33 +332,33 @@ $heroSparkles = [
     </section>
 
     <!-- ================================================================
-         4. NHÓM DANH MỤC 1: ĐỒ CHƠI LẮP RÁP NOEL & MÔ HÌNH TRANG TRÍ
+         4. NHÓM DANH MỤC 1: PHỤ KIỆN TRANG TRÍ GIÁNG SINH & QUÀ TẶNG MÙA ĐÔNG
          ================================================================ -->
-    <section id="sh-gs-toys" class="sh-gs__cat-section" aria-label="Đồ chơi Giáng Sinh và Mô hình trang trí" data-gs-reveal>
+    <section id="sh-gs-toys" class="sh-gs__cat-section" aria-label="Phụ kiện trang trí Giáng Sinh và Quà tặng mùa đông" data-gs-reveal>
         <div class="sh-gs__container">
-            <?php $renderTagBanner('Đồ Chơi & Mô Hình Trang Trí', '/christmas/reindeer-3d.webp', '/christmas/tree-3d.webp'); ?>
+            <?php $renderTagBanner('Cây Thông · Cầu Tuyết & Quà Noel', '/christmas/reindeer-3d.webp', '/christmas/tree-3d.webp'); ?>
 
             <div class="sh-gs__white-shelf" data-gs-shelf>
                 <div class="sh-gs__shelf-head">
-                    <div class="sh-gs__tabs" role="tablist" aria-label="Đồ chơi Giáng Sinh và Mô hình">
-                        <button type="button" role="tab" class="sh-gs__tab is-active" data-gs-tab="toy-build" data-gs-more-url="/mo-hinh" aria-selected="true">Đồ chơi Giáng Sinh &amp; Lắp Ráp</button>
-                        <button type="button" role="tab" class="sh-gs__tab" data-gs-tab="toy-decor" data-gs-more-url="/mo-hinh" aria-selected="false">Mô Hình Nhân Vật &amp; Decor</button>
+                    <div class="sh-gs__tabs" role="tablist" aria-label="Trang trí Giáng Sinh">
+                        <button type="button" role="tab" class="sh-gs__tab is-active" data-gs-tab="toy-build" data-gs-more-url="/hoi-sach-online" aria-selected="true">🎄 Cây Thông · Cầu Tuyết &amp; Đèn LED</button>
+                        <button type="button" role="tab" class="sh-gs__tab" data-gs-tab="toy-decor" data-gs-more-url="/danh-muc/sach-thieu-nhi" aria-selected="false">🎁 Quà Tặng &amp; Sách Tranh Giáng Sinh</button>
                     </div>
                 </div>
 
                 <div class="sh-gs__slider-shell">
                     <div class="sh-gs__row-5" data-gs-panel="toy-build" data-gs-track>
-                        <?php foreach ($toyBuild as $item): $renderFhsCard($item, $ratingMap, $csrfVal); endforeach; ?>
+                        <?php foreach ((!empty($noelDecorItems) ? $noelDecorItems : $toyBuild) as $item): $renderFhsCard($item, $ratingMap, $csrfVal); endforeach; ?>
                     </div>
                     <div class="sh-gs__row-5" data-gs-panel="toy-decor" data-gs-track hidden>
-                        <?php foreach ($toyDecor as $item): $renderFhsCard($item, $ratingMap, $csrfVal); endforeach; ?>
+                        <?php foreach ($childBooks as $item): $renderFhsCard($item, $ratingMap, $csrfVal); endforeach; ?>
                     </div>
                     <button type="button" class="sh-gs__arrow-prev" data-gs-prev aria-label="Cuộn trái">‹</button>
                     <button type="button" class="sh-gs__arrow-next" data-gs-next aria-label="Cuộn phải">›</button>
                 </div>
 
                 <div class="sh-gs__shelf-foot">
-                    <a href="/mo-hinh" class="sh-gs__more-btn" data-gs-more-link>Xem Thêm</a>
+                    <a href="/hoi-sach-online?fhs_campaign=homepageicon" class="sh-gs__more-btn" data-gs-more-link>Xem Thêm Tại Hội Sách Online</a>
                 </div>
             </div>
         </div>
@@ -467,54 +477,6 @@ $heroSparkles = [
     </section>
 
     <!-- ================================================================
-         7. KHU VỰC 4: 2 VIDEO NGANG CẠNH NHAU (col-sm-6)
-         ================================================================ -->
-    <section id="sh-gs-videos" class="sh-gs__videos-section" aria-label="Video Giáng Sinh Phúc Thịnh" data-gs-reveal>
-        <div class="sh-gs__container sh-gs__videos-grid">
-            <?php
-            $pairVideos = [
-                [
-                    'src' => '/christmas/videos/noel-space.mp4',
-                    'poster' => '/christmas/videos/poster-space.webp',
-                    'title' => 'Không Gian Trang Trí Noel Tại Nhà Sách Phúc Thịnh',
-                ],
-                [
-                    'src' => '/christmas/videos/noel-tree-guide.mp4',
-                    'poster' => '/christmas/videos/poster-tree.webp',
-                    'title' => 'Hướng Dẫn Trang Trí Cây Thông & Góc Đọc Sách',
-                ],
-            ];
-            foreach ($pairVideos as $vid): ?>
-                <article class="sh-gs__vid-card" data-gs-video-card>
-                    <div class="sh-gs__vid-frame">
-                        <video
-                            class="sh-gs__vid-el"
-                            src="<?= $e($vid['src']) ?>"
-                            poster="<?= $e($vid['poster']) ?>"
-                            preload="metadata"
-                            playsinline
-                            muted
-                            loop
-                            width="720"
-                            height="460"
-                        ></video>
-                        <button type="button" class="sh-gs__vid-play" data-gs-play aria-label="Phát hoặc tạm dừng: <?= $e($vid['title']) ?>">
-                            <span class="sh-gs__play-sym">▶</span>
-                        </button>
-                        <div class="sh-gs__vid-bar">
-                            <span><?= $e($vid['title']) ?></span>
-                            <div class="sh-gs__vid-meta">
-                                <em data-gs-vtime>0:00 / 0:05</em>
-                                <div class="sh-gs__vid-prog"><span data-gs-vprog></span></div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            <?php endforeach; ?>
-        </div>
-    </section>
-
-    <!-- ================================================================
          8. DẢI XANH LÁ MẠ "GỢI Ý CHO BẠN" + LƯỚI 5x2 + XEM TẤT CẢ
          ================================================================ -->
     <?php if (!empty($suggestedMix)): ?>
@@ -548,5 +510,3 @@ $heroSparkles = [
         <span class="sh-gs__backtop-pill">Back to top ↑</span>
     </button>
 </div>
-
-<script src="/giang-sinh.js?v=3" defer></script>

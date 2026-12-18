@@ -15,7 +15,6 @@ $fallbackMotes = [
     ['x' => '79%', 'y' => '61%', 'sz' => '5px', 'dur' => '6.3s', 'delay' => '-0.8s'],
 ];
 ?>
-<link rel="stylesheet" href="/about-leadership-3d.css?v=4">
 
 <section
     class="sh-leadership-3d"
@@ -190,5 +189,3 @@ $fallbackMotes = [
         </div>
     </div>
 </section>
-
-<script src="/about-leadership-3d.js?v=7" defer></script>

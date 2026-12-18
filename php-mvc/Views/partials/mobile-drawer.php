@@ -1,0 +1,76 @@
+<?php
+$curPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$isHomeCur = ($curPath === '/');
+$isBooksCur = ($curPath === '/books' || str_starts_with($curPath, '/danh-muc/') || $curPath === '/mo-hinh');
+$isCartCur = ($curPath === '/cart' || str_starts_with($curPath, '/checkout'));
+$isAccountCur = ($curPath === '/account' || $curPath === '/orders');
+?>
+<dialog id="mobile-menu" class="mobile-drawer-dialog" aria-label="Menu điều hướng cửa hàng">
+    <header class="mdrawer-head">
+        <a href="/" class="mdrawer-brand">Sách <em>Hay</em></a>
+        <button type="button" class="mdrawer-close" data-action="close-mobile-drawer" aria-label="Đóng danh mục">×</button>
+    </header>
+    <div class="mdrawer-body">
+        <section class="mdrawer-section" aria-label="Khám phá nhanh">
+            <p class="mdrawer-group-title">Khám phá nhanh</p>
+            <a class="mdrawer-link" href="/"<?= $isHomeCur ? ' aria-current="page"' : '' ?>><span>🏠 Trang chủ</span></a>
+            <a class="mdrawer-link" href="/hoi-sach-online?fhs_campaign=homepageicon"<?= $curPath === '/hoi-sach-online' ? ' aria-current="page"' : '' ?>><span>🎪 Hội Sách Online &amp; Vòng Quay</span></a>
+            <a class="mdrawer-link" href="/manga#grand%20line"<?= $curPath === '/manga' || $curPath === '/doc-truyen-manga' ? ' aria-current="page"' : '' ?>><span>🏴‍☠️ Đọc Truyện Manga (One Piece)</span></a>
+            <a class="mdrawer-link" href="/books"<?= $curPath === '/books' && empty($sort) ? ' aria-current="page"' : '' ?>><span>📚 Tất cả sách</span></a>
+            <a class="mdrawer-link" href="/books?sort=sale"<?= ($sort ?? '') === 'sale' ? ' aria-current="page"' : '' ?>><span>⚡ Flash Sale Giờ Vàng</span></a>
+            <?php if (!empty($holiday)): ?>
+                <a class="mdrawer-link" href="/giang-sinh"<?= $curPath === '/giang-sinh' ? ' aria-current="page"' : '' ?>><span>🎄 Giáng Sinh Phúc Thịnh</span></a>
+            <?php endif; ?>
+        </section>
+
+        <section class="mdrawer-section" aria-label="Danh mục sách">
+            <p class="mdrawer-group-title">Thể loại sách</p>
+            <?php foreach (($navCategories ?? []) as $catLabel):
+                $cHref = Catalog::categoryUrl($catLabel);
+            ?>
+                <a class="mdrawer-link" href="<?= $e($cHref) ?>"<?= $curPath === $cHref ? ' aria-current="page"' : '' ?>>
+                    <span><?= $e($catLabel) ?></span>
+                    <span aria-hidden="true">›</span>
+                </a>
+            <?php endforeach; ?>
+        </section>
+
+        <section class="mdrawer-section" aria-label="Cá nhân và hỗ trợ">
+            <p class="mdrawer-group-title">Tài khoản &amp; Hỗ trợ</p>
+            <a class="mdrawer-link" href="/account"<?= $isAccountCur ? ' aria-current="page"' : '' ?>>
+                <span>👤 <?= !empty($email) ? 'Tài khoản &amp; Đơn hàng' : 'Đăng nhập / Tra cứu đơn' ?></span>
+            </a>
+            <a class="mdrawer-link" href="/wishlist"<?= $curPath === '/wishlist' ? ' aria-current="page"' : '' ?>>
+                <span>♡ Sách yêu thích</span>
+                <span class="mdrawer-count" data-wishlist-badge hidden>0</span>
+            </a>
+            <a class="mdrawer-link" href="/about"<?= $curPath === '/about' ? ' aria-current="page"' : '' ?>>
+                <span>📍 Giới thiệu &amp; Liên hệ</span>
+            </a>
+        </section>
+    </div>
+</dialog>
+
+<nav class="mobile-bottom-nav" aria-label="Thanh điều hướng nhanh">
+    <a href="/" class="mbnav-item<?= $isHomeCur ? ' is-active' : '' ?>"<?= $isHomeCur ? ' aria-current="page"' : '' ?>>
+        <?php $icon = 'book'; require __DIR__ . '/../store-icon.php'; ?>
+        <span>Trang chủ</span>
+    </a>
+    <button type="button" class="mbnav-item" data-action="open-mobile-drawer" aria-controls="mobile-menu">
+        <?php $icon = 'menu'; require __DIR__ . '/../store-icon.php'; ?>
+        <span>Danh mục</span>
+    </button>
+    <a href="/books" class="mbnav-item<?= $isBooksCur ? ' is-active' : '' ?>"<?= $isBooksCur ? ' aria-current="page"' : '' ?>>
+        <?php $icon = 'search'; require __DIR__ . '/../store-icon.php'; ?>
+        <span>Kho sách</span>
+    </a>
+    <a href="/cart" class="mbnav-item<?= $isCartCur ? ' is-active' : '' ?>"<?= $isCartCur ? ' aria-current="page"' : '' ?>>
+        <?php $icon = 'cart'; require __DIR__ . '/../store-icon.php'; ?>
+        <span class="mbnav-badge" data-cart-badge style="<?= ($cartCount ?? 0) > 0 ? '' : 'display:none;' ?>"><?= (int) ($cartCount ?? 0) ?></span>
+        <span>Giỏ hàng</span>
+    </a>
+    <a href="/account" class="mbnav-item<?= $isAccountCur ? ' is-active' : '' ?>"<?= $isAccountCur ? ' aria-current="page"' : '' ?>>
+        <?php $icon = 'user'; require __DIR__ . '/../store-icon.php'; ?>
+        <span><?= !empty($email) ? 'Của tôi' : 'Tài khoản' ?></span>
+    </a>
+</nav>

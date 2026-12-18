@@ -1,5 +1,4 @@
 <?php $supportChannels = require dirname(__DIR__) . '/chatbox-config.php'; ?>
-<link rel="stylesheet" href="/support/chatbox.css?v=5">
 <aside class="sh-chat<?= $view === 'basket' ? ' sh-chat-basket' : '' ?>" aria-label="Trợ lý tìm sách và tư vấn AI">
     <section id="sh-chat-panel" role="dialog" aria-labelledby="sh-chat-title" hidden>
         <header class="sh-chat-head">
@@ -117,4 +116,3 @@
         </svg>
     </button>
 </aside>
-<script src="/support/chatbox.js?v=4" defer></script>

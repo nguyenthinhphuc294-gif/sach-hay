@@ -1,16 +1,16 @@
 <?php
-$author = trim((string)($details['author'] ?? ''));
-$publisher = trim((string)($details['publisher'] ?? ''));
-$isbn = trim((string)($details['isbn'] ?? ''));
-$category = trim((string)($details['categoryName'] ?? ''));
-$description = trim((string)($details['description'] ?? ''));
-$originalPrice = (int)($details['originalPrice'] ?? 0);
-$currentPrice = (int)$book['price'];
+$author = trim((string) ($details['author'] ?? ''));
+$publisher = trim((string) ($details['publisher'] ?? ''));
+$isbn = trim((string) ($details['isbn'] ?? ''));
+$category = trim((string) ($details['categoryName'] ?? ''));
+$description = trim((string) ($details['description'] ?? ''));
+$originalPrice = (int) ($details['originalPrice'] ?? 0);
+$currentPrice = (int) $book['price'];
 $hasDiscount = $originalPrice > $currentPrice;
-$discountPct = $hasDiscount ? (int)round(100 * (1 - $currentPrice / $originalPrice)) : 0;
+$discountPct = $hasDiscount ? (int) round(100 * (1 - $currentPrice / $originalPrice)) : 0;
 $savings = $hasDiscount ? ($originalPrice - $currentPrice) : 0;
-$stock = (int)$book['stock'];
-$sold = (int)$book['sold_count'];
+$stock = (int) $book['stock'];
+$sold = (int) $book['sold_count'];
 $maxQty = max(1, min(99, $stock));
 $isToy = ($category === 'Mô Hình - Đồ Chơi');
 $isStationery = ($category === 'Văn Phòng Phẩm');
@@ -19,7 +19,15 @@ $creatorLabel = $isNonBook ? 'Thương hiệu' : 'Tác giả';
 $originLabel = $isNonBook ? 'Hãng / Phân phối' : 'Nhà xuất bản';
 $codeLabel = $isNonBook ? 'Mã sản phẩm' : 'Mã ISBN';
 $formatLabel = $isToy ? 'Dòng sản phẩm' : ($isStationery ? 'Quy cách' : 'Hình thức');
-$formatValue = $isToy ? 'Mô hình sưu tầm / Lắp ráp' : ($isStationery ? 'Dụng cụ học tập chính hãng' : 'Bìa mềm · Tiếng Việt');
+$scaleText = trim((string) ($details['scale'] ?? ''));
+$heightCmVal = (int) ($details['heightCm'] ?? 0);
+$franchiseName = trim((string) ($details['franchise'] ?? ''));
+$studioName = trim((string) ($details['studio'] ?? ''));
+$materialText = trim((string) ($details['material'] ?? ''));
+$accessoriesList = is_array($details['accessories'] ?? null) ? array_values(array_filter(array_map('strval', $details['accessories']))) : [];
+$formatValue = $isToy
+    ? ($scaleText !== '' ? $scaleText . ($heightCmVal > 0 ? ' · Cao ' . $heightCmVal . ' cm' : '') : 'Mô hình sưu tầm / Lắp ráp')
+    : ($isStationery ? 'Dụng cụ học tập chính hãng' : 'Bìa mềm · Tiếng Việt');
 $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
 ?>
 
@@ -40,7 +48,6 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
 </nav>
 
 <section class="pdp-showcase">
-    <!-- Left Column: Cover Showcase -->
     <div class="pdp-gallery-col">
         <div class="pdp-cover-stage">
             <div class="pdp-cover-badges">
@@ -60,7 +67,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
             [$pdpCoverW, $pdpCoverH] = Catalog::imageDimensions((string) $book['cover_path']);
             $pdpCoverWebp = Catalog::webpAlternate((string) $book['cover_path']);
             ?>
-            <button type="button" class="pdp-cover-zoom-btn" onclick="openCoverLightbox(this)" aria-label="Phóng to ảnh <?= $e($book['title']) ?>">
+            <button type="button" class="pdp-cover-zoom-btn" data-action="open-cover-lightbox" aria-label="Phóng to ảnh <?= $e($book['title']) ?>">
                 <picture>
                     <?php if ($pdpCoverWebp): ?><source type="image/webp" srcset="<?= $e($pdpCoverWebp) ?>"><?php endif; ?>
                     <img src="<?= $e($book['cover_path']) ?>" alt="<?= $isNonBook ? 'Hình sản phẩm ' : 'Bìa ' ?><?= $e($book['title']) ?>" width="<?= $pdpCoverW ?>" height="<?= $pdpCoverH ?>" fetchpriority="high" decoding="async">
@@ -87,11 +94,10 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
         </div>
     </div>
 
-    <!-- Right Column: Product Info & Buybox -->
     <div class="pdp-buybox-col">
         <div class="pdp-top-meta">
             <?php if ($category !== ''): ?>
-                <a href="/books?category=<?= urlencode($category) ?>" class="pdp-cat-pill"><?= $e($category) ?></a>
+                <a href="<?= $e(Catalog::categoryUrl($category)) ?>" class="pdp-cat-pill"><?= $e($category) ?></a>
             <?php endif; ?>
             <span class="pdp-sku-pill">Mã SP: <code><?= $e($book['id']) ?></code></span>
             <span class="pdp-sold-pill">Đã bán <strong><?= number_format($sold, 0, ',', '.') ?></strong></span>
@@ -132,7 +138,6 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
             </div>
         </div>
 
-        <!-- Price Box -->
         <div class="pdp-price-card<?= $hasDiscount ? ' is-sale' : '' ?>">
             <?php if ($hasDiscount): ?>
                 <div class="pdp-price-banner">
@@ -149,22 +154,21 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
             </div>
         </div>
 
-        <!-- Copyable Promo Vouchers -->
         <?php if (!empty($promoVouchers)): ?>
             <div class="pdp-voucher-box">
-                <div class="pdp-voucher-head">🎟️ Mã ưu đãi đang áp dụng (bấm để sao chép):</div>
+                <div class="pdp-voucher-head">🎟️ Mã ưu đãi thành viên (bấm để sao chép):</div>
                 <div class="pdp-voucher-list">
                     <?php foreach ($promoVouchers as $v):
                         $vDesc = match ($v['kind']) {
-                            'shipping' => 'Freeship ' . $money((int)$v['value']),
-                            'percentage' => 'Giảm ' . (int)$v['value'] . '%',
-                            default => 'Giảm ' . $money((int)$v['value']),
+                            'shipping' => 'Freeship ' . $money((int) $v['value']),
+                            'percentage' => 'Giảm ' . (int) $v['value'] . '%',
+                            default => 'Giảm ' . $money((int) $v['value']),
                         };
-                        if ((int)$v['minimum'] > 0) {
-                            $vDesc .= ' · Đơn ' . ((int)$v['minimum'] >= 1000 ? ((int)($v['minimum'] / 1000)) . 'k' : $money((int)$v['minimum']));
+                        if ((int) $v['minimum'] > 0) {
+                            $vDesc .= ' · Đơn ' . ((int) $v['minimum'] >= 1000 ? ((int) ($v['minimum'] / 1000)) . 'k' : $money((int) $v['minimum']));
                         }
                     ?>
-                        <button type="button" class="pdp-voucher-chip" data-voucher-code="<?= $e($v['code']) ?>" onclick="copyPdpVoucher(this)" title="Sao chép mã <?= $e($v['code']) ?>">
+                        <button type="button" class="pdp-voucher-chip" data-action="copy-pdp-voucher" data-voucher-code="<?= $e($v['code']) ?>" title="Sao chép mã <?= $e($v['code']) ?>">
                             <span class="v-code"><?= $e($v['code']) ?></span>
                             <span class="v-desc"><?= $e($vDesc) ?></span>
                         </button>
@@ -173,13 +177,12 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
             </div>
         <?php endif; ?>
 
-        <!-- Delivery & Policy Box -->
         <div class="pdp-delivery-box">
             <div class="pdp-delivery-row">
                 <span class="pdp-del-icon">🚚</span>
                 <div>
                     <strong>Giao hàng nhanh toàn quốc</strong>
-                    <span>Miễn phí vận chuyển cho đơn hàng từ 250.000 ₫</span>
+                    <span>Miễn phí vận chuyển tự động cho đơn hàng từ 250.000 ₫</span>
                 </div>
             </div>
             <div class="pdp-delivery-row">
@@ -198,7 +201,6 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
             </div>
         </div>
 
-        <!-- Actions & Quantity -->
         <div class="pdp-actions-box">
             <?php if ($stock > 0): ?>
                 <form action="/cart" method="post" id="pdpAddCartForm" class="pdp-cart-form">
@@ -209,9 +211,9 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                     <div class="pdp-qty-row">
                         <label for="pdpQtyInput" class="pdp-qty-label">Số lượng</label>
                         <div class="pdp-stepper">
-                            <button type="button" class="stepper-btn" onclick="stepPdpQty(-1)" aria-label="Giảm số lượng">−</button>
-                            <input type="number" name="quantity" id="pdpQtyInput" min="1" max="<?= $maxQty ?>" value="1" onchange="stepPdpQty(0)" required>
-                            <button type="button" class="stepper-btn" onclick="stepPdpQty(1)" aria-label="Tăng số lượng">+</button>
+                            <button type="button" class="stepper-btn" data-action="pdp-qty-step" data-step="-1" aria-label="Giảm số lượng">−</button>
+                            <input type="number" name="quantity" id="pdpQtyInput" min="1" max="<?= $maxQty ?>" value="1" required>
+                            <button type="button" class="stepper-btn" data-action="pdp-qty-step" data-step="1" aria-label="Tăng số lượng">+</button>
                         </div>
                         <span class="pdp-qty-avail"><?= number_format($stock, 0, ',', '.') ?> sản phẩm có sẵn</span>
                     </div>
@@ -221,7 +223,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                             <?php $icon = 'cart'; require __DIR__ . '/store-icon.php'; ?>
                             <span>Thêm vào giỏ hàng</span>
                         </button>
-                        <button type="button" class="pdp-btn-buynow" id="pdpBuyNowBtn" onclick="buyNowPdp()">
+                        <button type="button" class="pdp-btn-buynow" id="pdpBuyNowBtn" data-action="pdp-buy-now">
                             ⚡ Mua ngay
                         </button>
                     </div>
@@ -247,7 +249,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                         data-wishlist-btn="<?= $e($book['id']) ?>"
                         data-wishlist-title="<?= $e($book['title']) ?>"
                         aria-pressed="false">♡ Yêu thích</button>
-                <button type="button" class="pdp-btn-sample" onclick="openSampleReader(this)">
+                <button type="button" class="pdp-btn-sample" data-action="open-sample-reader">
                     <?= $isNonBook ? '📦 Thông tin &amp; thông số' : '📖 Đọc thử &amp; Tóm tắt' ?>
                 </button>
             </div>
@@ -255,21 +257,43 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
     </div>
 </section>
 
-<!-- Content Description & Detailed Specs -->
 <section class="pdp-details-layout">
-    <article class="pdp-card pdp-desc-panel">
-        <div class="pdp-section-head">
-            <h2>📖 Giới thiệu nội dung</h2>
+    <div class="pdp-left-stack">
+        <article class="pdp-card pdp-desc-panel">
+            <div class="pdp-section-head">
+                <h2>📖 Giới thiệu nội dung</h2>
+            </div>
+            <div class="pdp-desc-body" id="pdpDescBody">
+                <?php if ($description !== ''): ?>
+                    <p><?= nl2br($e($description)) ?></p>
+                <?php else: ?>
+                    <p><strong><?= $e($book['title']) ?></strong> là ấn phẩm chính hãng được tuyển chọn kỹ lưỡng tại Nhà sách Sách Hay<?= $author !== '' ? ', tác giả ' . $e($author) : '' ?><?= $publisher !== '' ? ', do ' . $e($publisher) . ' phát hành' : '' ?>.</p>
+                    <p>Sách được in sắc nét trên giấy chuẩn chất lượng cao, đóng gói chống sốc nhiều lớp trước khi giao tận tay bạn đọc trên toàn quốc.</p>
+                <?php endif; ?>
+
+                <?php if ($accessoriesList !== []): ?>
+                    <div class="pdp-collector-acc-box">
+                        <h3>✨ Chi tiết &amp; Phụ kiện đi kèm trong hộp Collector</h3>
+                        <ul>
+                            <?php foreach ($accessoriesList as $accLine): ?>
+                                <li><?= $e($accLine) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+            </div>
+            <button type="button" id="pdpDescToggle" class="pdp-desc-toggle" aria-expanded="false" hidden>Xem thêm nội dung ▾</button>
+        </article>
+
+        <div class="pdp-card pdp-trust-card">
+            <h3>Cam kết từ Sách Hay</h3>
+            <ul>
+                <li><span>✓</span> <?= $isNonBook ? 'Kiểm tra ngoại quan hộp và sản phẩm trước khi thanh toán COD.' : 'Kiểm tra ngoại quan sách trước khi thanh toán COD.' ?></li>
+                <li><span>✓</span> Đổi trả miễn phí 100% trong vòng 7 ngày nếu có lỗi.</li>
+                <li><span>✓</span> Hỗ trợ xuất hóa đơn điện tử khi đặt hàng.</li>
+            </ul>
         </div>
-        <div class="pdp-desc-body">
-            <?php if ($description !== ''): ?>
-                <p><?= nl2br($e($description)) ?></p>
-            <?php else: ?>
-                <p><strong><?= $e($book['title']) ?></strong> là ấn phẩm chính hãng được tuyển chọn kỹ lưỡng tại Nhà sách Sách Hay<?= $author !== '' ? ', tác giả ' . $e($author) : '' ?><?= $publisher !== '' ? ', do ' . $e($publisher) . ' phát hành' : '' ?>.</p>
-                <p>Sách được in sắc nét trên giấy chuẩn chất lượng cao, đóng gói chống sốc nhiều lớp trước khi giao tận tay bạn đọc trên toàn quốc.</p>
-            <?php endif; ?>
-        </div>
-    </article>
+    </div>
 
     <aside class="pdp-side-stack">
         <div class="pdp-card pdp-specs-panel">
@@ -278,48 +302,33 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
             </div>
             <table class="pdp-specs-table">
                 <tbody>
-                    <tr>
-                        <th>Mã hàng</th>
-                        <td><code><?= $e($book['id']) ?></code></td>
-                    </tr>
+                    <tr><th>Mã hàng</th><td><code><?= $e($book['id']) ?></code></td></tr>
                     <?php if ($author !== ''): ?>
-                        <tr>
-                            <th><?= $creatorLabel ?></th>
-                            <td><a href="/books?author=<?= urlencode($author) ?>"><?= $e($author) ?></a></td>
-                        </tr>
+                        <tr><th><?= $creatorLabel ?></th><td><a href="/books?author=<?= urlencode($author) ?>"><?= $e($author) ?></a></td></tr>
                     <?php endif; ?>
                     <?php if ($publisher !== ''): ?>
-                        <tr>
-                            <th><?= $originLabel ?></th>
-                            <td><a href="/books?publisher=<?= urlencode($publisher) ?>"><?= $e($publisher) ?></a></td>
-                        </tr>
+                        <tr><th><?= $originLabel ?></th><td><a href="/books?publisher=<?= urlencode($publisher) ?>"><?= $e($publisher) ?></a></td></tr>
                     <?php endif; ?>
                     <?php if ($category !== ''): ?>
-                        <tr>
-                            <th>Danh mục</th>
-                            <td><a href="/books?category=<?= urlencode($category) ?>"><?= $e($category) ?></a></td>
-                        </tr>
+                        <tr><th>Danh mục</th><td><a href="<?= $e(Catalog::categoryUrl($category)) ?>"><?= $e($category) ?></a></td></tr>
                     <?php endif; ?>
                     <?php if ($isbn !== ''): ?>
-                        <tr>
-                            <th><?= $codeLabel ?></th>
-                            <td><code><?= $e($isbn) ?></code></td>
-                        </tr>
+                        <tr><th><?= $codeLabel ?></th><td><code><?= $e($isbn) ?></code></td></tr>
                     <?php endif; ?>
-                    <tr>
-                        <th><?= $formatLabel ?></th>
-                        <td><?= $formatValue ?></td>
-                    </tr>
+                    <?php if ($franchiseName !== ''): ?>
+                        <tr><th>Bộ phim / Vũ trụ</th><td><a href="/mo-hinh?franchise=<?= urlencode($franchiseName) ?>"><?= $e($franchiseName) ?></a></td></tr>
+                    <?php endif; ?>
+                    <?php if ($studioName !== ''): ?>
+                        <tr><th>Studio chế tác</th><td><?= $e($studioName) ?></td></tr>
+                    <?php endif; ?>
+                    <tr><th><?= $formatLabel ?></th><td><?= $e($formatValue) ?></td></tr>
+                    <?php if ($materialText !== ''): ?>
+                        <tr><th>Chất liệu</th><td><?= $e($materialText) ?></td></tr>
+                    <?php endif; ?>
                     <?php if (!$isNonBook): ?>
-                        <tr>
-                            <th>Ngôn ngữ</th>
-                            <td>Tiếng Việt</td>
-                        </tr>
+                        <tr><th>Ngôn ngữ</th><td>Tiếng Việt</td></tr>
                     <?php endif; ?>
-                    <tr>
-                        <th>Đã bán</th>
-                        <td><?= number_format($sold, 0, ',', '.') ?> sản phẩm</td>
-                    </tr>
+                    <tr><th>Đã bán</th><td><?= number_format($sold, 0, ',', '.') ?> sản phẩm</td></tr>
                     <tr>
                         <th>Tình trạng</th>
                         <td>
@@ -331,19 +340,9 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                 </tbody>
             </table>
         </div>
-
-        <div class="pdp-card pdp-trust-card">
-            <h3>Cam kết từ Sách Hay</h3>
-            <ul>
-                <li><span>✓</span> <?= $isNonBook ? 'Kiểm tra ngoại quan hộp và sản phẩm trước khi thanh toán COD.' : 'Kiểm tra ngoại quan sách trước khi thanh toán COD.' ?></li>
-                <li><span>✓</span> Đổi trả miễn phí 100% trong vòng 7 ngày nếu có lỗi.</li>
-                <li><span>✓</span> Hỗ trợ xuất hóa đơn điện tử khi đặt hàng.</li>
-            </ul>
-        </div>
     </aside>
 </section>
 
-<!-- Same Series Books Shelf -->
 <?php if (!empty($seriesBooks)):
     $seriesBatchIds = array_values(array_filter(array_merge([$stock > 0 ? $book['id'] : null], array_map(static fn($sb) => ((int) $sb['stock'] > 0 ? $sb['id'] : null), $seriesBooks))));
 ?>
@@ -378,7 +377,6 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
     </section>
 <?php endif; ?>
 
-<!-- Related Books Shelf -->
 <?php if (!empty($relatedBooks)): ?>
     <section class="pdp-card pdp-related-section">
         <div class="pdp-related-head">
@@ -389,7 +387,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                 <?php endif; ?>
             </div>
             <?php if ($category !== ''): ?>
-                <a href="/books?category=<?= urlencode($category) ?>" class="pdp-see-all">Xem tất cả →</a>
+                <a href="<?= $e(Catalog::categoryUrl($category)) ?>" class="pdp-see-all">Xem tất cả →</a>
             <?php endif; ?>
         </div>
         <div class="book-grid pdp-related-grid">
@@ -406,7 +404,6 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
     </section>
 <?php endif; ?>
 
-<!-- Recently Viewed Strip (Populated cleanly by client JS) -->
 <section id="pdp-recent-section" class="pdp-card pdp-related-section" data-current-book="<?= $e($book['id']) ?>" hidden>
     <div class="pdp-related-head">
         <div>
@@ -417,7 +414,6 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
     <div id="pdp-recent-grid" class="book-grid pdp-related-grid"></div>
 </section>
 
-<!-- Customer Reviews Section -->
 <?php
 $revAvg = (float) ($reviewsData['average'] ?? 0);
 $revCount = (int) ($reviewsData['count'] ?? 0);
@@ -451,7 +447,7 @@ $revItems = $reviewsData['items'] ?? [];
         </div>
 
         <div class="pdp-reviews-main">
-            <form id="pdpReviewForm" class="pdp-review-form">
+            <form id="pdpReviewForm" class="pdp-review-form" data-book-id="<?= $e($book['id']) ?>">
                 <h3>Viết cảm nhận của bạn</h3>
                 <p id="pdpReviewAlert" class="inline-alert" role="alert" hidden></p>
                 <div class="pdp-star-picker" role="group" aria-label="Chọn số sao đánh giá">
@@ -461,8 +457,7 @@ $revItems = $reviewsData['items'] ?? [];
                                 class="pdp-star-btn<?= $s <= 5 ? ' is-selected' : '' ?>"
                                 data-star-val="<?= $s ?>"
                                 aria-pressed="true"
-                                aria-label="<?= $s ?> sao"
-                                onclick="selectPdpStar(<?= $s ?>)">★</button>
+                                aria-label="<?= $s ?> sao">★</button>
                     <?php endfor; ?>
                     <input type="hidden" id="pdpRevRating" value="5">
                 </div>
@@ -502,9 +497,10 @@ $revItems = $reviewsData['items'] ?? [];
     </div>
 </section>
 
-<!-- Sample Reader & Synopsis Modal -->
+<?php require __DIR__ . '/partials/pdp-sticky-bar.php'; ?>
+
 <div id="sampleReaderModal" class="pdp-lightbox pdp-sample-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sampleReaderTitle">
-    <div class="pdp-lightbox-backdrop" onclick="closeSampleReader()"></div>
+    <div class="pdp-lightbox-backdrop" data-action="close-sample-reader"></div>
     <div class="pdp-sample-sheet">
         <div class="pdp-sample-head">
             <div>
@@ -512,7 +508,7 @@ $revItems = $reviewsData['items'] ?? [];
                 <h2 id="sampleReaderTitle"><?= $e($book['title']) ?></h2>
                 <p class="muted"><?= $e(implode(' · ', array_filter([$author, $publisher, $category]))) ?></p>
             </div>
-            <button type="button" class="pdp-sample-close" onclick="closeSampleReader()" aria-label="Đóng khung xem chi tiết">&times;</button>
+            <button type="button" class="pdp-sample-close" data-action="close-sample-reader" aria-label="Đóng khung xem chi tiết">&times;</button>
         </div>
         <div class="pdp-sample-body">
             <div class="pdp-sample-page">
@@ -534,19 +530,18 @@ $revItems = $reviewsData['items'] ?? [];
             </div>
         </div>
         <div class="pdp-sample-foot">
-            <button type="button" class="secondary" onclick="closeSampleReader()">Đóng lại</button>
+            <button type="button" class="secondary" data-action="close-sample-reader">Đóng lại</button>
             <?php if ($stock > 0): ?>
-                <button type="button" class="pdp-btn-cart" onclick="closeSampleReader(); document.getElementById('pdpAddCartForm')?.requestSubmit();">🛒 Thêm vào giỏ hàng</button>
+                <button type="button" class="pdp-btn-cart" data-action="sample-add-cart">🛒 Thêm vào giỏ hàng</button>
             <?php endif; ?>
         </div>
     </div>
 </div>
 
-<!-- Cover Zoom Lightbox Modal -->
 <div id="coverLightboxModal" class="pdp-lightbox" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh bìa kích thước lớn">
-    <div class="pdp-lightbox-backdrop" onclick="closeCoverLightbox()"></div>
+    <div class="pdp-lightbox-backdrop" data-action="close-cover-lightbox"></div>
     <div class="pdp-lightbox-inner">
-        <button type="button" class="pdp-lightbox-close" onclick="closeCoverLightbox()" aria-label="Đóng xem ảnh">&times;</button>
+        <button type="button" class="pdp-lightbox-close" data-action="close-cover-lightbox" aria-label="Đóng xem ảnh">&times;</button>
         <picture>
             <?php if ($pdpCoverWebp): ?><source type="image/webp" srcset="<?= $e($pdpCoverWebp) ?>"><?php endif; ?>
             <img src="<?= $e($book['cover_path']) ?>" alt="Bìa <?= $e($book['title']) ?>" width="<?= $pdpCoverW ?>" height="<?= $pdpCoverH ?>" decoding="async">
@@ -554,242 +549,3 @@ $revItems = $reviewsData['items'] ?? [];
         <p class="pdp-lightbox-caption"><?= $e($book['title']) ?></p>
     </div>
 </div>
-
-<script>
-function stepPdpQty(delta) {
-    var input = document.getElementById('pdpQtyInput');
-    if (!input) return;
-    var min = parseInt(input.min || '1', 10);
-    var max = parseInt(input.max || '99', 10);
-    var val = parseInt(input.value || '1', 10);
-    if (isNaN(val)) val = min;
-    var next = Math.max(min, Math.min(max, val + delta));
-    input.value = String(next);
-}
-
-function copyPdpVoucher(btn) {
-    var code = btn.getAttribute('data-voucher-code');
-    if (!code) return;
-    var finish = function () {
-        btn.classList.add('is-copied');
-        var codeEl = btn.querySelector('.v-code');
-        var orig = codeEl ? codeEl.textContent : code;
-        if (codeEl) codeEl.textContent = '✓ ' + code;
-        if (typeof window.showToast === 'function') {
-            window.showToast('Đã sao chép mã giảm giá ' + code);
-        }
-        setTimeout(function () {
-            btn.classList.remove('is-copied');
-            if (codeEl) codeEl.textContent = orig;
-        }, 1600);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(finish).catch(finish);
-    } else {
-        finish();
-    }
-}
-
-function buyNowPdp() {
-    var form = document.getElementById('pdpAddCartForm');
-    var btn = document.getElementById('pdpBuyNowBtn');
-    if (!form || !btn) return;
-    btn.disabled = true;
-    var originalText = btn.textContent;
-    btn.textContent = 'Đang chuyển...';
-    fetch('/cart', {
-        method: 'POST',
-        body: new FormData(form),
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
-        }
-    }).then(function (res) {
-        if (!res.ok) throw new Error('Cart error');
-        window.location.href = '/cart';
-    }).catch(function () {
-        btn.disabled = false;
-        btn.textContent = originalText;
-        form.submit();
-    });
-}
-
-let lastLightboxTrigger = null;
-
-function openCoverLightbox(trigger) {
-    var modal = document.getElementById('coverLightboxModal');
-    if (!modal) return;
-    lastLightboxTrigger = trigger || document.activeElement;
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    var closeBtn = modal.querySelector('.pdp-lightbox-close');
-    if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 30);
-}
-
-function closeCoverLightbox() {
-    var modal = document.getElementById('coverLightboxModal');
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    document.body.style.overflow = '';
-    if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === 'function') {
-        lastLightboxTrigger.focus({ preventScroll: true });
-    }
-    lastLightboxTrigger = null;
-}
-
-document.addEventListener('keydown', function (e) {
-    var modal = document.getElementById('coverLightboxModal');
-    var sample = document.getElementById('sampleReaderModal');
-    var activeModal = (modal && !modal.hidden) ? modal : ((sample && !sample.hidden) ? sample : null);
-    if (!activeModal) return;
-    if (e.key === 'Escape') {
-        e.preventDefault();
-        if (activeModal === modal) closeCoverLightbox();
-        else closeSampleReader();
-        return;
-    }
-    if (e.key === 'Tab') {
-        var focusable = Array.from(activeModal.querySelectorAll('button:not([disabled]), [href], input:not([disabled])'));
-        if (focusable.length === 0) return;
-        var first = focusable[0], last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-        }
-    }
-});
-
-var lastSampleTrigger = null;
-function openSampleReader(trigger) {
-    var modal = document.getElementById('sampleReaderModal');
-    if (!modal) return;
-    lastSampleTrigger = trigger || document.activeElement;
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    var closeBtn = modal.querySelector('.pdp-sample-close');
-    if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 30);
-}
-function closeSampleReader() {
-    var modal = document.getElementById('sampleReaderModal');
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    document.body.style.overflow = '';
-    if (lastSampleTrigger && typeof lastSampleTrigger.focus === 'function') {
-        lastSampleTrigger.focus({ preventScroll: true });
-    }
-    lastSampleTrigger = null;
-}
-
-function selectPdpStar(val) {
-    var ratingInput = document.getElementById('pdpRevRating');
-    if (ratingInput) ratingInput.value = String(val);
-    document.querySelectorAll('#pdpReviewForm .pdp-star-btn').forEach(function (btn) {
-        var bVal = parseInt(btn.getAttribute('data-star-val') || '0', 10);
-        var active = bVal <= val;
-        btn.classList.toggle('is-selected', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-}
-
-(function () {
-    var form = document.getElementById('pdpReviewForm');
-    if (!form) return;
-    form.addEventListener('submit', async function (e) {
-        e.preventDefault();
-        var alertEl = document.getElementById('pdpReviewAlert');
-        var submitBtn = document.getElementById('pdpRevSubmitBtn');
-        var nameEl = document.getElementById('pdpRevName');
-        var commentEl = document.getElementById('pdpRevComment');
-        var ratingEl = document.getElementById('pdpRevRating');
-        var csrfMeta = document.querySelector('meta[name="csrf-token"]');
-        var csrf = csrfMeta ? csrfMeta.getAttribute('content') || '' : '';
-
-        if (alertEl) alertEl.hidden = true;
-        var nameVal = (nameEl?.value || '').trim();
-        var commentVal = (commentEl?.value || '').trim();
-        var ratingVal = parseInt(ratingEl?.value || '5', 10);
-        if (nameVal.length < 2 || commentVal.length < 10) {
-            if (alertEl) {
-                alertEl.textContent = 'Vui lòng nhập tên (tối thiểu 2 ký tự) và nhận xét từ 10 ký tự trở lên.';
-                alertEl.hidden = false;
-            }
-            return;
-        }
-        if (submitBtn) submitBtn.disabled = true;
-        try {
-            var res = await fetch('/api/books/' + encodeURIComponent(<?= json_encode((string) $book['id']) ?>) + '/reviews', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-SachHay-Request': '1' },
-                body: JSON.stringify({ name: nameVal, rating: ratingVal, comment: commentVal, csrf: csrf })
-            });
-            var data = await res.json();
-            if (!res.ok) throw new Error(data.message || 'Không thể gửi đánh giá.');
-
-            var emptyEl = document.getElementById('pdpReviewsEmpty');
-            if (emptyEl) emptyEl.remove();
-
-            var listEl = document.getElementById('pdpReviewsList');
-            if (listEl && data.review) {
-                var item = document.createElement('article');
-                item.className = 'pdp-review-item';
-                var head = document.createElement('div');
-                head.className = 'pdp-review-head';
-                var strong = document.createElement('strong');
-                strong.textContent = data.review.name;
-                head.appendChild(strong);
-                if (data.review.verifiedPurchase) {
-                    var badge = document.createElement('span');
-                    badge.className = 'rev-verified-badge';
-                    badge.textContent = '✓ Đã mua tại Sách Hay';
-                    head.appendChild(badge);
-                }
-                var stars = document.createElement('span');
-                stars.className = 'rev-stars';
-                var rNum = Number(data.review.rating) || 5;
-                stars.textContent = '★'.repeat(rNum) + '☆'.repeat(Math.max(0, 5 - rNum));
-                var tm = document.createElement('time');
-                tm.textContent = String(data.review.createdAt || '').slice(0, 10);
-                head.append(stars, tm);
-
-                var bodyP = document.createElement('p');
-                bodyP.className = 'pdp-review-body';
-                bodyP.textContent = data.review.comment;
-
-                item.append(head, bodyP);
-                listEl.prepend(item);
-            }
-
-            if (data.summary) {
-                var avgEl = document.getElementById('pdpRevAvgVal');
-                var totalEl = document.getElementById('pdpRevTotalCount');
-                var lblEl = document.getElementById('pdpRevCountLabel');
-                if (avgEl) avgEl.textContent = Number(data.summary.average || 0).toFixed(1);
-                if (totalEl) totalEl.textContent = String(data.summary.count || 0);
-                if (lblEl) lblEl.textContent = (data.summary.count || 0) + ' lượt đánh giá';
-                var tot = Math.max(1, Number(data.summary.count || 0));
-                [5, 4, 3, 2, 1].forEach(function (st) {
-                    var cnt = Number((data.summary.distribution || {})[st] || 0);
-                    var bar = document.querySelector('[data-star-bar="' + st + '"]');
-                    var cntEl = document.querySelector('[data-star-count="' + st + '"]');
-                    if (bar) bar.style.width = Math.round((cnt / tot) * 100) + '%';
-                    if (cntEl) cntEl.textContent = String(cnt);
-                });
-            }
-            if (commentEl) commentEl.value = '';
-            if (typeof window.showToast === 'function') {
-                window.showToast('Cảm ơn bạn đã gửi đánh giá sách!');
-            }
-        } catch (err) {
-            if (alertEl) {
-                alertEl.textContent = err.message || 'Không thể gửi đánh giá.';
-                alertEl.hidden = false;
-            }
-        } finally {
-            if (submitBtn) submitBtn.disabled = false;
-        }
-    });
-})();
-</script>

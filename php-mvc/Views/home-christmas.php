@@ -1,34 +1,36 @@
 <?php
+$noelSource = is_array($noelTabItems ?? null) ? $noelTabItems : [];
+$fallbackPopular = array_slice(is_array($ranking ?? null) ? $ranking : [], 0, 4);
 $noelTabs = [
     [
         'key' => 'featured',
         'label' => 'Nổi bật Noel',
         'href' => '/books?collection=gift',
-        'items' => array_slice($this->catalog->browse('', '', 'popular', 1, ['excludeCategory' => Catalog::TOY_CATEGORY])['books'], 0, 4),
+        'items' => array_slice($noelSource['featured'] ?? $fallbackPopular, 0, 4),
     ],
     [
         'key' => 'van-hoc',
         'label' => 'Văn Học',
         'href' => Catalog::categoryUrl('Văn Học'),
-        'items' => array_slice($this->catalog->browse('', 'Văn Học', 'popular')['books'], 0, 4),
+        'items' => array_slice($noelSource['van-hoc'] ?? $fallbackPopular, 0, 4),
     ],
     [
         'key' => 'thieu-nhi',
         'label' => 'Thiếu Nhi',
         'href' => Catalog::categoryUrl('Sách Thiếu Nhi'),
-        'items' => array_slice($this->catalog->browse('', 'Sách Thiếu Nhi', 'popular')['books'], 0, 4),
+        'items' => array_slice($noelSource['thieu-nhi'] ?? $fallbackPopular, 0, 4),
     ],
     [
         'key' => 'ky-nang',
         'label' => 'Kỹ Năng',
         'href' => Catalog::categoryUrl('Tâm Lý - Kỹ Năng'),
-        'items' => array_slice($this->catalog->browse('', 'Tâm Lý - Kỹ Năng', 'popular')['books'], 0, 4),
+        'items' => array_slice($noelSource['ky-nang'] ?? $fallbackPopular, 0, 4),
     ],
     [
         'key' => 'mo-hinh',
         'label' => 'MÔ HÌNH',
         'href' => '/mo-hinh',
-        'items' => array_slice($this->catalog->browse('', Catalog::TOY_CATEGORY, 'popular')['books'], 0, 4),
+        'items' => array_slice($noelSource['mo-hinh'] ?? [], 0, 4),
     ],
 ];
 
@@ -54,7 +56,6 @@ $noelGlints = [
     ['x' => '48%', 'y' => '88%', 'sz' => '13px', 'dur' => '3.9s', 'delay' => '-0.8s'],
 ];
 ?>
-<link rel="stylesheet" href="/home-christmas.css?v=2">
 
 <section class="sh-noel" aria-labelledby="sh-noel-heading" data-sh-noel>
     <!-- ÔNG GIÀ NOEL 3D VÁC TÚI QUÀ LỚN PHÍA TRÊN VIỀN ĐỎ -->

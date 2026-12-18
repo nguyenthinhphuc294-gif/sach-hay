@@ -16,6 +16,10 @@ $assets = [
     '/media/hero-stationery.webp'=>'images/hero-stationery.webp',
     '/media/flash-sale.jpg'=>'images/flash-sale.jpg',
     '/media/flash-sale.webp'=>'images/flash-sale.webp',
+    '/media/festival-books.jpg'=>'images/festival-books.jpg',
+    '/media/festival-books.webp'=>'images/festival-books.webp',
+    '/media/hero-hoisach.jpg'=>'images/hero-hoisach.jpg',
+    '/media/hero-hoisach.webp'=>'images/hero-hoisach.webp',
     '/media/about-hero-bg.jpg'=>'images/about-hero-bg.jpg',
     '/media/about-hero-bg.webp'=>'images/about-hero-bg.webp',
 ];

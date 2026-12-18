@@ -1,24 +1,15 @@
 <?php
 $today = new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh'));
-$offers = $this->db->run(
-    "SELECT v.code, v.minimum, min(v.value, coalesce(v.cap,v.value)) AS amount, v.valid_until
-     FROM vouchers v LEFT JOIN voucher_uses u ON u.code=v.code AND u.customer_id=?
-     WHERE v.code IN ('SACH10K','SACH15K','SACHHAY20K') AND v.kind='fixed'
-       AND v.active=1 AND v.valid_from<=? AND v.valid_until>?
-       AND (v.max_uses IS NULL OR v.used<v.max_uses) AND coalesce(u.used,0)<v.max_per_user",
-    [$this->customer, $today->getTimestamp(), $today->getTimestamp()]
-)->fetchAll();
+$offers = is_array($pairOffers ?? null) ? $pairOffers : [];
 if (!$offers) return;
 ?>
-<link rel="stylesheet" href="/book-pairs.css?v=1">
-<script defer src="/book-pairs.js?v=1"></script>
 <section class="pairs-invite" id="book-pairs" data-day="<?= $e($today->format('Y-m-d')) ?>" hidden>
     <div class="pairs-art" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></div>
     <div>
         <h2>Lật sách, mở quà</h2>
         <p>Ghép 4 cặp bìa sách để mở mã giảm đến <?= $money(max(array_column($offers, 'amount'))) ?>.</p>
     </div>
-    <button type="button" aria-haspopup="dialog">Chơi ngay <span aria-hidden="true">→</span></button>
+    <button type="button" aria-haspopup="dialog">Săn mã ngay <span aria-hidden="true">→</span></button>
 </section>
 <dialog id="pairs-game" aria-labelledby="pairs-heading">
     <form method="dialog"><button aria-label="Đóng trò chơi">×</button></form>

@@ -43,6 +43,7 @@ $inventoryStates = [
                 <option value="stock">Tồn ít nhất</option>
                 <option value="-stock">Tồn nhiều nhất</option>
             </select>
+            <a href="/admin/export?type=inventory" class="btn-secondary-neutral" style="text-decoration:none; white-space:nowrap;">⬇ Xuất CSV tồn kho</a>
         </div>
     </div>
     <div class="inventory-summary">
@@ -51,6 +52,9 @@ $inventoryStates = [
     </div>
     <div id="inventoryBulk" hidden>
         <strong id="inventorySelected" role="status"></strong>
+        <button type="button" class="btn-mini-edit" id="inventoryBulkSetStock">Đặt tồn kho</button>
+        <button type="button" class="btn-mini-edit" id="inventoryBulkAdjustStock">Cộng/trừ tồn</button>
+        <button type="button" class="btn-mini-edit" id="inventoryBulkCategory">Đổi danh mục</button>
         <button type="button" class="btn-mini-edit" id="inventoryHide">Ẩn</button>
         <button type="button" class="btn-mini-edit" id="inventoryRestore">Khôi phục</button>
         <button type="button" class="btn-mini-edit" id="inventoryClear">Bỏ chọn</button>
@@ -107,6 +111,7 @@ $inventoryStates = [
             <div id="inventoryFields"></div>
             <h2 id="inventoryHeading"></h2>
             <strong id="inventoryTarget"></strong>
+            <div id="inventoryBulkInputWrap" hidden style="margin: 0.75rem 0;"></div>
             <p id="inventoryNote"></p>
             <div class="inventory-actions">
                 <button type="button" class="btn-secondary-neutral" id="inventoryCancel" autofocus>Hủy</button>

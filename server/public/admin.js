@@ -1,5 +1,6 @@
 /* ==========================================================================
-   SÁCH HAY ADMIN WORKSPACE — INTERACTION, SVG CHART & MANAGEMENT LOGIC
+   SÁCH HAY ADMIN WORKSPACE — INTERACTION, SVG CHART & DELEGATED EVENTS
+   (Zero inline HTML event handlers; reads JSON data island #adminChartData)
    ========================================================================== */
 (function () {
     'use strict';
@@ -7,10 +8,28 @@
     const PLACEHOLDER_COVER = "data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27140%27 viewBox=%270 0 100 140%27%3E%3Crect width=%27100%27 height=%27140%27 rx=%276%27 fill=%27%23efece6%27/%3E%3Cpath d=%27M32 44h36v52H32z%27 fill=%27none%27 stroke=%27%23999287%27 stroke-width=%272%27/%3E%3Cpath d=%27M39 56h22M39 65h15%27 stroke=%27%23999287%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3C/svg%3E";
 
     window.handleAdminCoverError = function (img) {
-        if (!img) return;
-        img.onerror = null;
+        if (!img || img.dataset.fallbackApplied === '1') return;
+        img.dataset.fallbackApplied = '1';
         img.src = PLACEHOLDER_COVER;
     };
+
+    document.addEventListener('error', (event) => {
+        const target = event.target;
+        if (target instanceof HTMLImageElement && target.hasAttribute('data-admin-cover')) {
+            window.handleAdminCoverError(target);
+        }
+    }, true);
+
+    function parseChartPayload() {
+        const node = document.getElementById('adminChartData');
+        if (!node || !node.textContent) return {};
+        try {
+            return JSON.parse(node.textContent);
+        } catch {
+            return {};
+        }
+    }
+    const chartDataPayload = parseChartPayload();
 
     const prefersReducedMotion = () =>
         Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -112,7 +131,8 @@
         }
 
         if (history.replaceState) {
-            history.replaceState(null, '', '#' + sectionKey);
+            const search = window.location.search || '';
+            history.replaceState(null, '', window.location.pathname + search + '#' + sectionKey);
         }
 
         setSidebarOpen(false);
@@ -120,12 +140,7 @@
     };
 
     window.jumpToPendingOrders = function () {
-        window.selectAdminSection('orders');
-        const sel = document.getElementById('orderStatusSelect');
-        if (sel) {
-            sel.value = 'pending';
-            window.filterOrdersByStatus('pending');
-        }
+        window.location.href = '/admin?order_status=pending#orders';
     };
 
     window.restockBook = function (bookData) {
@@ -180,6 +195,7 @@
        4. SELF-CONTAINED SVG REVENUE & ORDERS CHART (7 DAYS / 30 DAYS)
        ---------------------------------------------------------------------- */
     let chartAnimatedOnce = false;
+    let currentChartDays = 7;
 
     function formatShortCurrencyAxis(val) {
         if (val <= 0) return '0';
@@ -190,10 +206,8 @@
         return Math.round(val / 1000) + 'k';
     }
 
-    let currentChartDays = 7;
-
     window.switchDashboardChartRange = function (days) {
-        currentChartDays = days === 30 ? 30 : 7;
+        currentChartDays = Number(days) === 30 ? 30 : 7;
         document.querySelectorAll('[data-chart-range]').forEach((btn) => {
             const active = Number(btn.dataset.chartRange) === currentChartDays;
             btn.classList.toggle('active', active);
@@ -207,8 +221,7 @@
         const emptyOverlay = document.getElementById('admChartEmptyOverlay');
         const emptyText = document.getElementById('admChartEmptyText');
         const tooltip = document.getElementById('admChartTooltip');
-        const payload = window.__ADMIN_CHART_DATA || {};
-        const series = days === 30 ? (payload.days30 || []) : (payload.days7 || []);
+        const series = days === 30 ? (chartDataPayload.days30 || []) : (chartDataPayload.days7 || []);
 
         if (!svg || !series.length) return;
         if (tooltip) tooltip.hidden = true;
@@ -240,7 +253,6 @@
             return node;
         };
 
-        // Defs for subtle area gradient
         const defs = el('defs');
         const grad = el('linearGradient', { id: 'admRevAreaGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
         grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#c92127', 'stop-opacity': '0.15' }));
@@ -248,7 +260,6 @@
         defs.appendChild(grad);
         svg.appendChild(defs);
 
-        // Horizontal gridlines + Y labels
         const steps = 3;
         for (let i = 0; i <= steps; i++) {
             const ratio = i / steps;
@@ -277,9 +288,8 @@
 
         const count = series.length;
         const stepX = count > 1 ? plotW / (count - 1) : plotW;
-
-        // X-axis date labels (thin out automatically on narrow mobile screens)
         const isNarrowChart = W < 520;
+
         series.forEach((pt, idx) => {
             let showLabel = false;
             if (days === 7) {
@@ -302,7 +312,6 @@
             svg.appendChild(t);
         });
 
-        // Empty State: muted background curve + guided callout
         if (totalOrdersInWindow === 0) {
             const mutedPoints = series.map((_, idx) => {
                 const x = padL + idx * stepX;
@@ -330,7 +339,6 @@
 
         if (emptyOverlay) emptyOverlay.hidden = true;
 
-        // Order volume subtle bars along baseline (max 38% height so revenue line stays clear)
         const barWidth = days === 30 ? Math.max(6, (plotW / count) * 0.48) : 22;
         series.forEach((pt, idx) => {
             const ord = Number(pt.orders) || 0;
@@ -347,7 +355,6 @@
             }));
         });
 
-        // Revenue coordinates
         const coords = series.map((pt, idx) => {
             const x = padL + idx * stepX;
             const rev = Number(pt.revenue) || 0;
@@ -370,7 +377,6 @@
         });
         svg.appendChild(revPath);
 
-        // One-time draw animation
         if (!chartAnimatedOnce && !prefersReducedMotion() && typeof revPath.getTotalLength === 'function') {
             chartAnimatedOnce = true;
             const len = revPath.getTotalLength();
@@ -383,7 +389,6 @@
             chartAnimatedOnce = true;
         }
 
-        // Hover guide + points
         const guideLine = el('line', {
             x1: padL,
             y1: padT,
@@ -446,7 +451,7 @@
     }
 
     /* ----------------------------------------------------------------------
-       5. EXISTING MANAGEMENT FUNCTIONS (REVENUE, BOOKS, ORDERS, VOUCHERS)
+       5. MANAGEMENT FUNCTIONS (REVENUE, BOOKS MODAL, VOUCHERS, LOGOUT)
        ---------------------------------------------------------------------- */
     window.filterRevenueTable = function () {
         const inp = document.getElementById('searchRevenueOrder');
@@ -470,52 +475,6 @@
             inp.focus();
         }
         window.filterRevenueTable();
-    };
-
-    window.exportRevenueToCsv = function () {
-        const rows = document.querySelectorAll('#revenueDataTable tbody tr');
-        let csvContent = '\uFEFF';
-        csvContent += 'Mã đơn hàng,Thời gian đặt,Khách hàng,Hình thức thanh toán,Doanh thu (VNĐ),Trạng thái đơn,Trạng thái thanh toán\n';
-
-        rows.forEach((r) => {
-            const cols = r.querySelectorAll('td');
-            if (cols.length >= 7) {
-                const code = cols[0].innerText.replace(/#/g, '').trim();
-                const date = cols[1].innerText.trim();
-                const customer = cols[2].innerText.replace(/\n/g, ' - ').trim();
-                const method = cols[3].innerText.trim();
-                const amount = cols[4].innerText.replace(/[₫.\s]/g, '').trim();
-                const status = cols[5].innerText.trim();
-                const payment = cols[6].innerText.trim();
-                csvContent += `"${code}","${date}","${customer}","${method}","${amount}","${status}","${payment}"\n`;
-            }
-        });
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.setAttribute('href', url);
-        link.setAttribute('download', 'Bao_Cao_Doanh_Thu_Sach_Hay_' + new Date().toISOString().slice(0, 10) + '.csv');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
-
-    window.filterOrdersByStatus = function (st) {
-        let matched = 0;
-        document.querySelectorAll('.order-item-card').forEach((it) => {
-            const ok = st === 'all' || it.dataset.orderState === st;
-            it.style.display = ok ? '' : 'none';
-            if (ok) matched++;
-        });
-        const emptyEl = document.getElementById('emptyOrdersFilterNotice');
-        if (emptyEl) emptyEl.style.display = matched === 0 ? 'flex' : 'none';
-    };
-
-    window.resetOrderStatusFilter = function () {
-        const sel = document.getElementById('orderStatusSelect');
-        if (sel) sel.value = 'all';
-        window.filterOrdersByStatus('all');
     };
 
     window.openBookModalDialog = function () {
@@ -560,17 +519,12 @@
         closeAdminModal(document.getElementById('bookModalDialog'));
     };
 
-    window.checkModalBackdrop = function (e) {
-        if (e.target === document.getElementById('bookModalDialog')) {
-            window.closeBookModalDialog();
-        }
-    };
-
     window.renderLocalCoverPreview = function (inp) {
-        if (inp.files && inp.files[0]) {
+        if (inp && inp.files && inp.files[0]) {
             const reader = new FileReader();
             reader.onload = function (e) {
-                document.getElementById('imgPreviewCover').src = e.target.result;
+                const img = document.getElementById('imgPreviewCover');
+                if (img && e.target?.result) img.src = String(e.target.result);
             };
             reader.readAsDataURL(inp.files[0]);
         }
@@ -604,6 +558,7 @@
     }
 
     window.copySingleVoucher = function (code) {
+        if (!code) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(code)
                 .then(() => showVoucherToast(`Đã sao chép mã "${code}" vào bộ nhớ tạm!`))
@@ -633,9 +588,9 @@
 
     let currentVoucherKind = 'all';
     window.setVoucherKindFilter = function (kind) {
-        currentVoucherKind = kind;
+        currentVoucherKind = kind || 'all';
         document.querySelectorAll('.voucher-filter-pill').forEach((b) => {
-            const active = b.dataset.vkind === kind;
+            const active = b.dataset.vkind === currentVoucherKind;
             b.classList.toggle('active', active);
             b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
@@ -752,21 +707,133 @@
         closeAdminModal(document.getElementById('voucherModalDialog'));
     };
 
-    window.checkVoucherModalBackdrop = function (e) {
-        if (e.target === document.getElementById('voucherModalDialog')) {
-            window.closeVoucherModalDialog();
-        }
-    };
-
     window.confirmDeleteVoucher = function (code) {
-        if (confirm(`Bạn có chắc chắn muốn xóa mã giảm giá "${code}" không?`)) {
+        if (code && confirm(`Bạn có chắc chắn muốn xóa mã giảm giá "${code}" không?`)) {
             document.getElementById('deleteVoucherCodeInput').value = code;
             document.getElementById('deleteVoucherForm').submit();
         }
     };
 
     /* ----------------------------------------------------------------------
-       6. INITIALIZE ON DOM READY, KEYBOARD ESCAPE & MODAL FOCUS TRAP
+       6. DELEGATED EVENT LISTENERS (ZERO INLINE HANDLERS)
+       ---------------------------------------------------------------------- */
+    document.addEventListener('click', async (e) => {
+        const target = e.target instanceof Element ? e.target : null;
+        if (!target) return;
+
+        // Modal backdrop clicks
+        const bookModal = document.getElementById('bookModalDialog');
+        if (target === bookModal) {
+            window.closeBookModalDialog();
+            return;
+        }
+        const voucherModal = document.getElementById('voucherModalDialog');
+        if (target === voucherModal) {
+            window.closeVoucherModalDialog();
+            return;
+        }
+
+        // Admin logout button
+        const logoutBtn = target.closest('[data-admin-logout]');
+        if (logoutBtn) {
+            logoutBtn.disabled = true;
+            try {
+                await fetch('/api/admin-session.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-SachHay-Request': '1' },
+                    body: JSON.stringify({ action: 'logout' })
+                });
+            } catch {}
+            window.location.replace('/admin');
+            return;
+        }
+
+        const actionBtn = target.closest('[data-admin-action]');
+        if (!actionBtn) return;
+        const action = actionBtn.getAttribute('data-admin-action');
+
+        switch (action) {
+            case 'toggle-sidebar':
+                window.toggleAdminSidebar();
+                break;
+            case 'close-sidebar':
+                window.toggleAdminSidebar(false);
+                break;
+            case 'select-section':
+                window.selectAdminSection(actionBtn.getAttribute('data-section') || actionBtn.getAttribute('data-nav') || 'dashboard');
+                break;
+            case 'jump-pending-orders':
+                window.jumpToPendingOrders();
+                break;
+            case 'open-book-modal':
+                window.openBookModalDialog();
+                break;
+            case 'close-book-modal':
+                window.closeBookModalDialog();
+                break;
+            case 'chart-range':
+                window.switchDashboardChartRange(Number(actionBtn.getAttribute('data-chart-range') || 7));
+                break;
+            case 'restock-book': {
+                const raw = actionBtn.getAttribute('data-book-json');
+                if (raw) {
+                    try {
+                        window.restockBook(JSON.parse(raw));
+                    } catch {}
+                }
+                break;
+            }
+            case 'print-window':
+                window.print();
+                break;
+            case 'reset-revenue-filter':
+                window.resetRevenueFilter();
+                break;
+            case 'copy-all-vouchers':
+                window.copyAllVoucherCodes();
+                break;
+            case 'open-voucher-modal':
+                window.openVoucherModal();
+                break;
+            case 'close-voucher-modal':
+                window.closeVoucherModalDialog();
+                break;
+            case 'voucher-kind-filter':
+                window.setVoucherKindFilter(actionBtn.getAttribute('data-vkind') || 'all');
+                break;
+            case 'copy-voucher':
+                window.copySingleVoucher(actionBtn.getAttribute('data-voucher-code') || '');
+                break;
+            case 'edit-voucher': {
+                const rawV = actionBtn.getAttribute('data-voucher-json');
+                if (rawV) {
+                    try {
+                        window.openEditVoucherModal(JSON.parse(rawV));
+                    } catch {}
+                }
+                break;
+            }
+            case 'delete-voucher':
+                window.confirmDeleteVoucher(actionBtn.getAttribute('data-voucher-code') || '');
+                break;
+            case 'reset-voucher-filters':
+                window.resetVoucherFilters();
+                break;
+        }
+    });
+
+    document.getElementById('searchRevenueOrder')?.addEventListener('input', () => window.filterRevenueTable());
+    document.getElementById('liveSearchVoucher')?.addEventListener('input', () => window.filterVouchersTable());
+    document.getElementById('voucherMinSpendFilter')?.addEventListener('change', () => window.filterVouchersTable());
+    document.getElementById('fileCoverInput')?.addEventListener('change', (e) => window.renderLocalCoverPreview(e.currentTarget));
+    document.getElementById('selectVoucherKind')?.addEventListener('change', () => window.handleVoucherKindChange());
+    document.getElementById('inputVoucherCode')?.addEventListener('input', (e) => {
+        const inp = e.currentTarget;
+        if (inp instanceof HTMLInputElement) inp.value = inp.value.toUpperCase();
+    });
+
+    /* ----------------------------------------------------------------------
+       7. KEYBOARD ESCAPE, MODAL FOCUS TRAP & INITIAL BOOT
        ---------------------------------------------------------------------- */
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -804,12 +871,24 @@
         }, 120);
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function initAdminApp() {
         const hash = location.hash.replace('#', '');
+        const ordersPane = document.getElementById('pane-orders');
+        const hasOrderQueryParams = ordersPane?.getAttribute('data-has-server-filter') === '1'
+            || new URLSearchParams(window.location.search).has('page');
+
         if (hash && SECTION_TITLES[hash]) {
             window.selectAdminSection(hash);
+        } else if (hasOrderQueryParams) {
+            window.selectAdminSection('orders');
         }
         runMetricsCountUpOnce();
         renderDashboardChart(currentChartDays);
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initAdminApp);
+    } else {
+        initAdminApp();
+    }
 })();

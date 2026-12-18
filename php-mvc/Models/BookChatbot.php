@@ -131,213 +131,35 @@ final class BookChatbot
         return trim($collapsed);
     }
 
-    /**
-     * Bước 1: Lớp lấy dữ liệu sách duy nhất getBooks() chuẩn hóa cấu trúc từ kho thật.
-     *
-     * @return list<array<string, mixed>>
-     */
     public function getBooks(): array
     {
-        $rows = $this->db->run(
-            'SELECT id, title, price, stock, sold_count, cover_path, catalog FROM books WHERE active=1 ORDER BY sold_count DESC, id ASC'
-        )->fetchAll();
-
-        $books = [];
-        foreach ($rows as $row) {
-            $details = [];
-            if (!empty($row['catalog']) && is_string($row['catalog'])) {
-                try {
-                    $decoded = json_decode($row['catalog'], true, 16, JSON_THROW_ON_ERROR);
-                    if (is_array($decoded)) {
-                        $details = $decoded;
-                    }
-                } catch (Throwable) {
-                    $details = [];
-                }
-            }
-            $id = (string) $row['id'];
-            $price = (int) $row['price'];
-            $originalPrice = (int) ($details['originalPrice'] ?? $price);
-            $effectiveOrig = $originalPrice > $price ? $originalPrice : $price;
-            $discountPercent = $effectiveOrig > $price
-                ? (int) round(100 * (1 - $price / $effectiveOrig))
-                : 0;
-            $author = trim((string) ($details['author'] ?? ''));
-            $publisher = trim((string) ($details['publisher'] ?? ''));
-            $isbn = trim((string) ($details['isbn'] ?? ''));
-            $category = trim((string) ($details['categoryName'] ?? ''));
-            $description = trim((string) ($details['description'] ?? ''));
-            $stock = (int) ($row['stock'] ?? 0);
-
-            $books[] = [
-                'id' => $id,
-                'title' => (string) $row['title'],
-                'author' => $author !== '' ? $author : 'Nhiều tác giả',
-                'publisher' => $publisher,
-                'isbn' => $isbn,
-                'url' => '/books/' . rawurlencode($id),
-                'price' => $price,
-                'priceFormatted' => number_format($price, 0, ',', '.') . ' ₫',
-                'originalPrice' => $effectiveOrig,
-                'originalPriceFormatted' => number_format($effectiveOrig, 0, ',', '.') . ' ₫',
-                'discountPercent' => $discountPercent,
-                'image' => (string) $row['cover_path'],
-                'category' => $category,
-                'description' => $description,
-                'stock' => $stock,
-                'inStock' => $stock > 0,
-                'soldCount' => (int) ($row['sold_count'] ?? 0),
-            ];
-        }
-        return $books;
+        return (new BookSearchIndex($this->db))->getBooks();
     }
 
     /**
-     * Bước 2: Tạo sẵn chỉ mục tìm kiếm không dấu cho toàn bộ sách và cache 10 phút.
-     *
      * @param list<array<string, mixed>> $books
      * @return list<array<string, mixed>>
      */
     public static function indexBooks(array $books): array
     {
-        $indexed = [];
-        foreach ($books as $b) {
-            $t = self::normalize((string) $b['title']);
-            $a = self::normalize((string) $b['author']);
-            $p = self::normalize((string) ($b['publisher'] ?? ''));
-            $c = self::normalize((string) ($b['category'] ?? ''));
-            $d = self::normalize(mb_substr((string) ($b['description'] ?? ''), 0, 400, 'UTF-8'));
-            $b['_t'] = $t;
-            $b['_tw'] = $t !== '' ? explode(' ', $t) : [];
-            $b['_a'] = $a;
-            $b['_aw'] = $a !== '' ? explode(' ', $a) : [];
-            $b['_p'] = $p;
-            $b['_c'] = $c;
-            $b['_s'] = trim($t . ' ' . $a . ' ' . $p . ' ' . $c);
-            $b['_d'] = $d;
-            $indexed[] = $b;
-        }
-        return $indexed;
+        return BookSearchIndex::indexBooks($books);
     }
 
     /**
-     * Lấy chỉ mục sách đã cache (5-10 phút + tự làm mới ngay khi DB thay đổi).
-     *
      * @return list<array<string, mixed>>
      */
     public function getIndexedBooks(): array
     {
-        $now = time();
-        $dbFile = Env::get('SACHHAY_DB_FILE') ?: dirname(__DIR__) . '/storage/sachhay.sqlite';
-        $dbMtime = max(
-            is_file($dbFile) ? (int) @filemtime($dbFile) : 0,
-            is_file($dbFile . '-wal') ? (int) @filemtime($dbFile . '-wal') : 0
-        );
-
-        if (self::$memoryIndex !== null && $now < self::$memoryExpiresAt && self::$memoryDbMtime === $dbMtime) {
-            return self::$memoryIndex;
-        }
-
-        $cacheFile = dirname(__DIR__) . '/storage/books-suggest-cache.json';
-        if (is_file($cacheFile) && is_readable($cacheFile)) {
-            $raw = @file_get_contents($cacheFile);
-            if (is_string($raw) && $raw !== '') {
-                $cached = json_decode($raw, true);
-                if (
-                    is_array($cached)
-                    && (int) ($cached['v'] ?? 0) === self::CACHE_VERSION
-                    && (int) ($cached['expiresAt'] ?? 0) > $now
-                    && (int) ($cached['dbMtime'] ?? -1) === $dbMtime
-                    && isset($cached['items']) && is_array($cached['items'])
-                ) {
-                    self::$memoryIndex = $cached['items'];
-                    self::$memoryExpiresAt = (int) $cached['expiresAt'];
-                    self::$memoryDbMtime = $dbMtime;
-                    return self::$memoryIndex;
-                }
-            }
-        }
-
-        $indexed = self::indexBooks($this->getBooks());
-        $expiresAt = $now + self::CACHE_TTL_SECONDS;
-        self::$memoryIndex = $indexed;
-        self::$memoryExpiresAt = $expiresAt;
-        self::$memoryDbMtime = $dbMtime;
-
-        @file_put_contents(
-            $cacheFile,
-            json_encode([
-                'v' => self::CACHE_VERSION,
-                'expiresAt' => $expiresAt,
-                'dbMtime' => $dbMtime,
-                'items' => $indexed,
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            LOCK_EX
-        );
-
-        return $indexed;
+        return (new BookSearchIndex($this->db))->getIndexedBooks();
     }
 
     /**
-     * Bước 2: Thuật toán gợi ý tức thì (không dấu, một phần từ khóa, sai chính tả nhẹ 1-2 ký tự).
-     *
      * @param list<array<string, mixed>> $index
      * @return list<array<string, mixed>>
      */
     public static function suggest(array $index, string $query, int $limit = 8): array
     {
-        $trimmed = mb_substr(trim($query), 0, 100, 'UTF-8');
-        $q = self::normalize($trimmed);
-        if ($q === '') {
-            return [];
-        }
-        $limit = max(1, min(12, $limit));
-        $words = explode(' ', $q);
-        $scored = [];
-
-        foreach ($index as $b) {
-            $t = (string) $b['_t'];
-            $a = (string) $b['_a'];
-            $s = (string) $b['_s'];
-            /** @var list<string> $tw */
-            $tw = $b['_tw'];
-            /** @var list<string> $aw */
-            $aw = $b['_aw'];
-
-            $score = 0.0;
-            if ($t !== '' && str_starts_with($t, $q)) {
-                $score = 100.0;
-            } elseif ($t !== '' && (str_contains(' ' . $t, ' ' . $q) || self::anyWordStartsWith($tw, $q))) {
-                $score = 80.0;
-            } elseif (self::allWordsContained($words, $t)) {
-                $score = 60.0;
-            } elseif ($a !== '' && (str_contains($a, $q) || (count($words) > 1 && self::allWordsContained($words, $a)))) {
-                $score = 40.0;
-            } elseif ($s !== '' && (str_contains($s, $q) || (count($words) > 1 && self::allWordsContained($words, $s)))) {
-                $score = 20.0;
-            } elseif (self::isFuzzyTypoMatch($q, $words, $t, $tw, $aw)) {
-                $score = 10.0;
-            }
-
-            if ($score > 0.0) {
-                if (!empty($b['inStock'])) {
-                    $score += 5.0;
-                }
-                $sold = (int) ($b['soldCount'] ?? 0);
-                if ($sold > 0) {
-                    $score += min(4.0, log10($sold + 1));
-                }
-                $scored[] = ['score' => $score, 'book' => $b];
-            }
-        }
-
-        usort($scored, static fn(array $x, array $y): int => $y['score'] <=> $x['score']);
-
-        $result = [];
-        foreach (array_slice($scored, 0, $limit) as $entry) {
-            $result[] = self::publicBook($entry['book']);
-        }
-        return $result;
+        return BookSearchIndex::suggest($index, $query, $limit);
     }
 
     /**
@@ -346,19 +168,7 @@ final class BookChatbot
      */
     public static function publicBook(array $b): array
     {
-        return [
-            'id' => $b['id'],
-            'title' => $b['title'],
-            'author' => $b['author'],
-            'price' => $b['price'],
-            'priceFormatted' => $b['priceFormatted'],
-            'originalPrice' => $b['originalPrice'],
-            'discountPercent' => (int) ($b['discountPercent'] ?? 0),
-            'image' => $b['image'],
-            'url' => $b['url'],
-            'category' => $b['category'],
-            'inStock' => $b['inStock'],
-        ];
+        return BookSearchIndex::publicBook($b);
     }
 
     /**

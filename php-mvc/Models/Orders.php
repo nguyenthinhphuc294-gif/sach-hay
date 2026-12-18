@@ -5,15 +5,55 @@ final class Orders
 {
     public function __construct(private Database $db) {}
 
+    private const NAPAS_BANKS = [
+        '970436' => ['name' => 'Vietcombank', 'pattern' => '/^(?:vietcombank|vcb)$/iD'],
+        '970415' => ['name' => 'VietinBank',  'pattern' => '/^(?:vietinbank|ctg|icb)$/iD'],
+        '970418' => ['name' => 'BIDV',        'pattern' => '/^bidv$/iD'],
+        '970405' => ['name' => 'Agribank',    'pattern' => '/^(?:agribank|vbard)$/iD'],
+        '970422' => ['name' => 'MB Bank',     'pattern' => '/^(?:mb(?:\s*bank)?|mbbank)$/iD'],
+        '970407' => ['name' => 'Techcombank', 'pattern' => '/^(?:techcombank|tcb)$/iD'],
+        '970416' => ['name' => 'ACB',         'pattern' => '/^acb$/iD'],
+        '970432' => ['name' => 'VPBank',      'pattern' => '/^vpbank$/iD'],
+        '970423' => ['name' => 'TPBank',      'pattern' => '/^tpbank$/iD'],
+        '970403' => ['name' => 'Sacombank',   'pattern' => '/^(?:sacombank|stb)$/iD'],
+        '970448' => ['name' => 'OCB',         'pattern' => '/^ocb$/iD'],
+        '970437' => ['name' => 'HDBank',      'pattern' => '/^hdbank$/iD'],
+        '970441' => ['name' => 'VIB',         'pattern' => '/^vib$/iD'],
+        '970426' => ['name' => 'MSB',         'pattern' => '/^msb$/iD'],
+        '970454' => ['name' => 'BVBank',      'pattern' => '/^(?:bvbank|vietcapital(?:\s*bank)?)$/iD'],
+        '970457' => ['name' => 'Woori Bank',  'pattern' => '/^woori(?:\s+bank)?$/iD'],
+    ];
+
+    public static function supportedBanks(): array
+    {
+        return self::NAPAS_BANKS;
+    }
+
     public static function bank(): ?array
     {
-        $number = Env::get('VIETQR_ACCOUNT_NUMBER');
-        $name = Env::get('VIETQR_ACCOUNT_NAME');
+        $bin = trim(Env::get('VIETQR_BANK_BIN'));
+        $number = trim(Env::get('VIETQR_ACCOUNT_NUMBER'));
+        $name = trim(Env::get('VIETQR_ACCOUNT_NAME'));
         $template = Env::get('VIETQR_TEMPLATE', 'compact2');
-        if (Env::get('VIETQR_BANK_BIN') !== '970457' || !preg_match('/^\d{6,19}$/D', $number)
+        $customBankName = trim(Env::get('VIETQR_BANK_NAME'));
+
+        if (!preg_match('/^9704\d{2}$/D', $bin)) {
+            return null;
+        }
+        $meta = self::NAPAS_BANKS[$bin] ?? null;
+        $bankName = $customBankName !== '' ? $customBankName : ($meta['name'] ?? '');
+        if ($bankName === '' || !preg_match('/^\d{6,19}$/D', $number)
             || $name === '' || mb_strlen($name) > 100 || !preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $template)
-            || strlen(self::sepaySecret()) < 24) return null;
-        return ['bankBin'=>'970457','bankName'=>'Woori Bank','accountNumber'=>$number,'accountName'=>$name,'template'=>$template];
+            || strlen(self::sepaySecret()) < 24) {
+            return null;
+        }
+        return [
+            'bankBin' => $bin,
+            'bankName' => $bankName,
+            'accountNumber' => $number,
+            'accountName' => $name,
+            'template' => $template,
+        ];
     }
 
     public static function sepaySecret(): string
@@ -158,9 +198,130 @@ final class Orders
 
     public function adminOrders(int $page): array
     {
-        $rows = $this->db->run('SELECT * FROM orders ORDER BY created_at DESC, id DESC LIMIT 21 OFFSET ?', [($page - 1) * 20])->fetchAll();
-        $orders = array_map(fn(array $row): array => $this->response($row)['order'], array_slice($rows, 0, 20));
-        return ['orders'=>$orders, 'hasNext'=>count($rows) > 20];
+        return $this->adminOrdersFiltered([], $page, 20);
+    }
+
+    /**
+     * Lọc, tìm kiếm & phân trang đơn hàng trên toàn bộ bảng orders phía máy chủ.
+     *
+     * @param array{q?:string,status?:string,paymentMethod?:string,dateFrom?:string,dateTo?:string} $filters
+     */
+    public function adminOrdersFiltered(array $filters = [], int $page = 1, int $perPage = 20): array
+    {
+        [$where, $args] = $this->buildAdminOrderWhere($filters);
+        $perPage = max(1, min(100, $perPage));
+        $total = (int) ($this->db->one("SELECT COUNT(*) AS c FROM orders WHERE $where", $args)['c'] ?? 0);
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $pages);
+        $offset = ($page - 1) * $perPage;
+
+        $rows = $this->db->run(
+            "SELECT * FROM orders WHERE $where ORDER BY created_at DESC, id DESC LIMIT $perPage OFFSET ?",
+            [...$args, $offset]
+        )->fetchAll();
+
+        $orders = array_map(fn(array $row): array => $this->response($row)['order'], $rows);
+        return [
+            'orders' => $orders,
+            'totalOrdersFiltered' => $total,
+            'orderPage' => $page,
+            'orderPages' => $pages,
+            'hasNext' => $page < $pages,
+            'hasPrev' => $page > 1,
+        ];
+    }
+
+    /**
+     * @param array{q?:string,status?:string,paymentMethod?:string,dateFrom?:string,dateTo?:string} $filters
+     * @return list<array<string,mixed>>
+     */
+    public function exportOrdersRows(array $filters = []): array
+    {
+        [$where, $args] = $this->buildAdminOrderWhere($filters);
+        $rows = $this->db->run(
+            "SELECT * FROM orders WHERE $where ORDER BY created_at DESC, id DESC LIMIT 5000",
+            $args
+        )->fetchAll();
+        return array_map(fn(array $row): array => $this->response($row)['order'], $rows);
+    }
+
+    /**
+     * @param array{q?:string,status?:string,paymentMethod?:string,dateFrom?:string,dateTo?:string} $filters
+     * @return array{0:string,1:list<mixed>}
+     */
+    private function buildAdminOrderWhere(array $filters): array
+    {
+        $clauses = ['1=1'];
+        $args = [];
+
+        $status = trim((string) ($filters['status'] ?? ''));
+        if (in_array($status, ['pending', 'confirmed', 'processing', 'shipping', 'completed', 'cancelled'], true)) {
+            $clauses[] = "json_extract(payload, '$.order.status') = ?";
+            $args[] = $status;
+        }
+
+        $pm = trim((string) ($filters['paymentMethod'] ?? ''));
+        if (in_array($pm, ['COD', 'BANK_TRANSFER', 'STORE_PICKUP'], true)) {
+            $clauses[] = 'payment_method = ?';
+            $args[] = $pm;
+        }
+
+        $dateFrom = trim((string) ($filters['dateFrom'] ?? ''));
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $dateFrom)) {
+            $clauses[] = 'substr(created_at, 1, 10) >= ?';
+            $args[] = $dateFrom;
+        }
+
+        $dateTo = trim((string) ($filters['dateTo'] ?? ''));
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $dateTo)) {
+            $clauses[] = 'substr(created_at, 1, 10) <= ?';
+            $args[] = $dateTo;
+        }
+
+        $q = trim((string) ($filters['q'] ?? ''));
+        if ($q !== '') {
+            $clauses[] = "instr(sachhay_search(order_code || ' ' || coalesce(json_extract(payload,'$.order.customerName'),'') || ' ' || coalesce(json_extract(payload,'$.order.phone'),'') || ' ' || coalesce(json_extract(payload,'$.order.email'),'')), sachhay_search(?)) > 0";
+            $args[] = $q;
+        }
+
+        return [implode(' AND ', $clauses), $args];
+    }
+
+    public function findByCodeForViewer(string $orderCode, ?string $customerId, string $ownerKey): ?array
+    {
+        $clean = strtoupper(trim($orderCode));
+        if ($clean === '' || !preg_match('/^[A-Z0-9-]{5,40}$/D', $clean)) {
+            return null;
+        }
+        $row = $this->db->one('SELECT * FROM orders WHERE upper(order_code)=?', [$clean]);
+        if (!$row) {
+            return null;
+        }
+        $authorized = ($customerId !== null && $row['customer_id'] === $customerId)
+            || ($ownerKey !== '' && hash_equals((string) $row['owner_key'], $ownerKey));
+        if (!$authorized) {
+            return null;
+        }
+        return $this->response($row);
+    }
+
+    public function findForAdmin(string $idOrCode): ?array
+    {
+        $needle = trim($idOrCode);
+        if ($needle === '') {
+            return null;
+        }
+        $row = $this->db->one('SELECT * FROM orders WHERE id=? OR upper(order_code)=upper(?)', [$needle, $needle]);
+        return $row ? $this->response($row) : null;
+    }
+
+    public static function sanitizeCsvCell(mixed $value): string
+    {
+        $str = trim((string) ($value ?? ''));
+        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str) === 1) {
+            return "'" . $str;
+        }
+        return $str;
     }
 
     public function updateStatus(string $id, string $status, bool $customer = false, ?string $customerId = null, string $owner = ''): void
@@ -237,11 +398,16 @@ final class Orders
             if ($this->db->one('SELECT id FROM sepay_events WHERE id=?', [(string) $event['id']])) return;
             $row = $code === null ? null : $this->db->one('SELECT * FROM orders WHERE order_code=?', [$code]);
             $bank = isset($row['bank']) ? json_decode($row['bank'], true, 32, JSON_THROW_ON_ERROR) : null;
+            $bankBin = (string) ($bank['bankBin'] ?? '');
+            $bankPattern = self::NAPAS_BANKS[$bankBin]['pattern'] ?? null;
+            $gatewayMatched = $bankPattern !== null
+                ? preg_match($bankPattern, trim((string) $event['gateway'])) === 1
+                : (strcasecmp(trim((string) $event['gateway']), trim((string) ($bank['bankName'] ?? ''))) === 0);
             $result = match (true) {
                 $event['transferType'] !== 'in' => 'money_out',
                 $code === null => 'missing_or_ambiguous_code',
                 $bank === null => 'unknown_order',
-                !preg_match('/^woori(?:\s+bank)?$/iD', $event['gateway']) || $event['accountNumber'] !== $bank['accountNumber'] => 'wrong_destination',
+                !$gatewayMatched || $event['accountNumber'] !== $bank['accountNumber'] => 'wrong_destination',
                 $event['transferAmount'] !== $row['total'] => 'wrong_amount',
                 $date->getTimestamp() < strtotime($row['created_at']) => 'transfer_before_order',
                 $row['payment_status'] === 'cancelled' => 'cancelled_order',

@@ -146,47 +146,7 @@
         if (nextBtn) nextBtn.addEventListener('click', () => slide(1));
     });
 
-    // 6. Phát/tạm dừng cặp 2 Video MP4
-    const videoCards = root.querySelectorAll('[data-gs-video-card]');
-    const fmt = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`;
-    videoCards.forEach((card) => {
-        const video = card.querySelector('video');
-        const playBtn = card.querySelector('[data-gs-play]');
-        const sym = card.querySelector('.sh-gs__play-sym');
-        const prog = card.querySelector('[data-gs-vprog]');
-        const time = card.querySelector('[data-gs-vtime]');
-        if (!(video instanceof HTMLVideoElement) || !(playBtn instanceof HTMLElement)) return;
-
-        const sync = () => {
-            const on = !video.paused && !video.ended;
-            card.classList.toggle('is-playing', on);
-            if (sym) sym.textContent = on ? '❚❚' : '▶';
-        };
-        const toggle = () => {
-            if (video.paused) {
-                videoCards.forEach((other) => {
-                    const ov = other.querySelector('video');
-                    if (ov && ov !== video && !ov.paused) ov.pause();
-                });
-                const p = video.play();
-                if (p && typeof p.catch === 'function') p.catch(() => {});
-            } else {
-                video.pause();
-            }
-        };
-        playBtn.addEventListener('click', toggle);
-        video.addEventListener('click', toggle);
-        video.addEventListener('play', sync);
-        video.addEventListener('pause', sync);
-        video.addEventListener('ended', sync);
-        video.addEventListener('timeupdate', () => {
-            const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 5;
-            if (prog instanceof HTMLElement) prog.style.width = `${Math.min(100, (video.currentTime / dur) * 100).toFixed(1)}%`;
-            if (time) time.textContent = `${fmt(video.currentTime)} / ${fmt(dur)}`;
-        });
-    });
-
-    // 7. Reveal mượt + nút Santa Back to top
+    // 6. Reveal mượt + nút Santa Back to top
     const revealEls = root.querySelectorAll('[data-gs-reveal]');
     if ('IntersectionObserver' in window && !prefersReducedMotion) {
         const io = new IntersectionObserver((entries) => {

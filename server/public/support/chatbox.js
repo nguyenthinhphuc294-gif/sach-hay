@@ -672,54 +672,6 @@
     }
   });
 
-  // Cũng gắn gợi ý tức thì cho ô tìm kiếm chính trên thanh Header của website để khách gõ ở đâu cũng ra ngay
-  const headerSearchForm = document.querySelector('.site-header form.search');
-  const headerSearchInput = headerSearchForm ? headerSearchForm.querySelector('input[name="q"]') : null;
-  if (headerSearchForm && headerSearchInput) {
-    headerSearchInput.setAttribute('autocomplete', 'off');
-    const portal = document.createElement('div');
-    portal.className = 'sh-header-suggest-portal';
-    portal.hidden = true;
-    const portalList = document.createElement('div');
-    portalList.className = 'sh-suggest-list';
-    portalList.setAttribute('role', 'listbox');
-    portal.append(portalList);
-    document.body.append(portal);
-
-    function positionPortal() {
-      if (portal.hidden) return;
-      const r = headerSearchForm.getBoundingClientRect();
-      const left = Math.max(8, Math.min(r.left, window.innerWidth - Math.min(r.width, window.innerWidth - 16) - 8));
-      portal.style.left = left + 'px';
-      portal.style.top = Math.round(r.bottom + 6) + 'px';
-      portal.style.width = Math.min(Math.max(r.width, 310), window.innerWidth - 16) + 'px';
-    }
-
-    const headerSuggest = createAutocompleteController({
-      inputEl: headerSearchInput,
-      dropdownEl: portal,
-      listEl: portalList,
-      clearBtnEl: null,
-      onAskAi(queryText) {
-        openClosePanel(true);
-        const prompt = queryText
-          ? `Cửa hàng Sách Hay có sách "${queryText}" không? Nếu chưa có thì gợi ý giúp mình cuốn tương tự nhé.`
-          : 'Tư vấn chọn sách phù hợp giúp mình với!';
-        sendChatMessage(prompt);
-      },
-    });
-
-    headerSearchInput.addEventListener('input', () => requestAnimationFrame(positionPortal));
-    headerSearchInput.addEventListener('focus', () => requestAnimationFrame(positionPortal));
-    window.addEventListener('scroll', positionPortal, { passive: true });
-    window.addEventListener('resize', positionPortal, { passive: true });
-    document.addEventListener('click', e => {
-      if (!portal.hidden && !headerSearchForm.contains(e.target) && !portal.contains(e.target)) {
-        headerSuggest.closeDropdown();
-      }
-    });
-  }
-
   // =========================================================================
   // BƯỚC 4 & 5: Gửi câu hỏi tư vấn qua proxy /api/chat
   // =========================================================================

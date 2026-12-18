@@ -8,7 +8,10 @@
     const pages = document.querySelector('.inventory-pages');
     const query = get('Query'), category = get('Category'), stock = get('Stock'), sort = get('Sort');
     const rows = get('Rows'), selectAll = get('All'), dialog = get('Dialog');
-    const books = JSON.parse(get('Data').textContent);
+    const dataNode = get('Data');
+    if (!dataNode || !rows || !dialog) return;
+
+    const books = JSON.parse(dataNode.textContent);
     const money = n => Number(n).toLocaleString('vi-VN') + ' ₫';
     const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
     const stockLevel = n => n <= 0 ? 'danger' : n <= 10 ? 'warn' : 'good';
@@ -19,13 +22,12 @@
     let page = 1;
     let visible = [];
 
-    // Chỉ nhớ bộ lọc qua lần gửi biểu mẫu này. Không lưu lựa chọn hàng loạt.
     function remember() {
         try {
             sessionStorage.setItem(stateKey, JSON.stringify({
                 state, page, query: query.value, category: category.value, stock: stock.value, sort: sort.value
             }));
-        } catch { /* Vẫn cho gửi biểu mẫu nếu trình duyệt chặn lưu trữ. */ }
+        } catch {}
     }
 
     function restoreFilters() {
@@ -40,7 +42,7 @@
             if (!category.value) category.value = '';
             stock.value = saved.stock;
             sort.value = saved.sort;
-        } catch { /* Dùng bộ lọc mặc định. */ }
+        } catch {}
     }
 
     function matches() {
@@ -165,8 +167,17 @@
         purge: 'Thao tác này không thể hoàn tác. Sản phẩm, đánh giá và lượt yêu thích sẽ bị xóa. Lịch sử đơn hàng vẫn được giữ lại.'
     };
 
+    function clearBulkInputWrap() {
+        const wrap = get('BulkInputWrap');
+        if (wrap) {
+            wrap.hidden = true;
+            wrap.replaceChildren();
+        }
+    }
+
     function ask(action, items, bulk = false) {
         if (!items.length) return;
+        clearBulkInputWrap();
         const fields = get('Fields');
         fields.replaceChildren();
         function field(name, value) {
@@ -184,6 +195,75 @@
         get('Target').textContent = items.map(b => b.title).join(' · ');
         get('Note').textContent = notes[action];
         get('Submit').textContent = labels[action];
+        get('Submit').disabled = false;
+        dialog.showModal();
+    }
+
+    function askBulkInventory(operation, items) {
+        if (!items.length) return;
+        clearBulkInputWrap();
+        const fields = get('Fields');
+        fields.replaceChildren();
+        function field(name, value) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = value;
+            fields.append(input);
+        }
+        field('action', 'bulk_inventory');
+        field('operation', operation);
+        items.forEach(book => field('ids[]', book.id));
+
+        const wrap = get('BulkInputWrap');
+        if (wrap) {
+            const lbl = document.createElement('label');
+            lbl.style.display = 'block';
+            lbl.style.fontSize = '0.84rem';
+            lbl.style.fontWeight = '600';
+            lbl.style.marginBottom = '0.35rem';
+
+            const inp = document.createElement('input');
+            inp.name = 'bulk_value';
+            inp.required = true;
+            inp.className = 'filter-input-search';
+            inp.style.width = '100%';
+
+            if (operation === 'set_stock') {
+                get('Heading').textContent = `Đặt tồn kho đồng loạt (${items.length} sản phẩm)`;
+                lbl.textContent = 'Số lượng tồn kho mới (0 – 100.000):';
+                inp.type = 'number';
+                inp.min = '0';
+                inp.max = '100000';
+                inp.value = '50';
+                get('Note').textContent = 'Mọi sản phẩm đã chọn sẽ được cập nhật tồn kho về đúng con số này trong một giao dịch an toàn.';
+                get('Submit').textContent = 'Cập nhật tồn kho';
+            } else if (operation === 'adjust_stock') {
+                get('Heading').textContent = `Cộng / trừ tồn kho (${items.length} sản phẩm)`;
+                lbl.textContent = 'Số lượng cộng thêm (dùng số âm để trừ, ví dụ +20 hoặc -5):';
+                inp.type = 'number';
+                inp.min = '-100000';
+                inp.max = '100000';
+                inp.value = '10';
+                get('Note').textContent = 'Tồn kho sẽ được cộng/trừ tương ứng và tự động chặn ở mức tối thiểu 0 cuốn.';
+                get('Submit').textContent = 'Điều chỉnh tồn kho';
+            } else {
+                get('Heading').textContent = `Đổi danh mục (${items.length} sản phẩm)`;
+                lbl.textContent = 'Tên danh mục mới:';
+                inp.type = 'text';
+                inp.maxLength = 160;
+                inp.setAttribute('list', 'catDatalistOptions');
+                inp.placeholder = 'Ví dụ: Văn Học, Sách Kinh Tế...';
+                get('Note').textContent = 'Danh mục hiển thị trên cửa hàng của các sản phẩm đã chọn sẽ được cập nhật đồng loạt.';
+                get('Submit').textContent = 'Cập nhật danh mục';
+            }
+
+            wrap.append(lbl, inp);
+            wrap.hidden = false;
+            setTimeout(() => inp.focus(), 30);
+        }
+
+        get('Target').textContent = items.map(b => b.title).join(' · ');
         get('Submit').disabled = false;
         dialog.showModal();
     }
@@ -220,14 +300,17 @@
     get('Clear').addEventListener('click', () => selectPage(false));
     get('Hide').addEventListener('click', () => ask('remove', [...selected].filter(b => b.active), true));
     get('Restore').addEventListener('click', () => ask('restore', [...selected].filter(b => !b.active), true));
+    get('BulkSetStock')?.addEventListener('click', () => askBulkInventory('set_stock', [...selected]));
+    get('BulkAdjustStock')?.addEventListener('click', () => askBulkInventory('adjust_stock', [...selected]));
+    get('BulkCategory')?.addEventListener('click', () => askBulkInventory('set_category', [...selected]));
     get('Cancel').addEventListener('click', () => dialog.close());
     dialog.querySelector('form').addEventListener('submit', () => {
         get('Submit').disabled = true;
         get('Submit').textContent = 'Đang xử lý…';
         remember();
     });
-    document.getElementById('mainBookForm').addEventListener('submit', () => {
-        if (document.getElementById('fieldBookId').value) remember();
+    document.getElementById('mainBookForm')?.addEventListener('submit', () => {
+        if (document.getElementById('fieldBookId')?.value) remember();
     });
     window.addEventListener('pageshow', event => {
         if (event.persisted) {

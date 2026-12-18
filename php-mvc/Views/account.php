@@ -17,30 +17,29 @@
 <?php endif; ?>
 
 <?php if (!$email): ?>
-    <!-- GIAO DIỆN KHI CHƯA ĐĂNG NHẬP -->
     <div class="auth-wrapper">
         <div class="auth-card">
             <div class="auth-header">
                 <span class="auth-badge-icon"><?php $icon = 'user'; require __DIR__ . '/store-icon.php'; ?></span>
                 <h1>Tài Khoản Sách Hay</h1>
-                <p class="auth-subhead">Đăng nhập hoặc đăng ký để trải nghiệm mua sách tốt nhất</p>
+                <p class="auth-subhead">Đăng nhập để áp mã voucher thành viên, tích Sách Xu và lưu sẵn địa chỉ nhận sách</p>
             </div>
 
             <div class="auth-tabs" role="tablist">
-                <button type="button" class="auth-tab active" id="tab-btn-login" onclick="switchAuthTab('login')" role="tab" aria-selected="true" aria-controls="auth-panel-login">
+                <button type="button" class="auth-tab active" id="tab-btn-login" data-auth-tab="login" role="tab" aria-selected="true" aria-controls="auth-panel-login">
                     Đăng Nhập
                 </button>
-                <button type="button" class="auth-tab" id="tab-btn-register" onclick="switchAuthTab('register')" role="tab" aria-selected="false" aria-controls="auth-panel-register">
+                <button type="button" class="auth-tab" id="tab-btn-register" data-auth-tab="register" role="tab" aria-selected="false" aria-controls="auth-panel-register">
                     Đăng Ký
                 </button>
             </div>
 
             <div class="auth-body">
-                <!-- FORM ĐĂNG NHẬP KHÁCH HÀNG -->
                 <div id="auth-panel-login" class="auth-panel" role="tabpanel" aria-labelledby="tab-btn-login">
                     <form action="/account" method="post" class="auth-form">
                         <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                         <input type="hidden" name="action" value="login">
+                        <input type="hidden" name="redirect" value="<?= $e($redirectTarget ?? '') ?>">
 
                         <div class="form-group">
                             <label for="login-email">Địa chỉ Email</label>
@@ -50,24 +49,22 @@
                         <div class="form-group">
                             <div class="label-row">
                                 <label for="login-password">Mật khẩu</label>
-                                <button type="button" class="link-inline-btn sub-link" onclick="toggleForgotHint('login-forgot-hint')">Quên mật khẩu?</button>
+                                <button type="button" class="link-inline-btn sub-link" data-action="toggle-hint" data-target="login-forgot-hint">Quên mật khẩu?</button>
                             </div>
                             <p id="login-forgot-hint" class="inline-alert is-info" hidden>Quý khách vui lòng gửi tin nhắn tại trang <a href="/about#support-contact" style="text-decoration: underline; font-weight: 700;">Liên hệ</a> để được hỗ trợ khôi phục mật khẩu.</p>
                             <div class="password-wrapper">
                                 <input type="password" id="login-password" name="password" required minlength="6" maxlength="128" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn">
-                                <button type="button" class="toggle-password" onclick="togglePass('login-password', this)" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
+                                <button type="button" class="toggle-password" data-action="toggle-password" data-target="login-password" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
                                     <span class="eye-icon" aria-hidden="true">👁️</span>
                                 </button>
                             </div>
                         </div>
 
-                        <button type="submit" class="auth-btn-primary">
-                            Đăng Nhập
-                        </button>
+                        <button type="submit" class="auth-btn-primary">Đăng Nhập</button>
 
                         <div class="auth-footer-links">
                             <p class="auth-switch-text">
-                                Chưa có tài khoản? <button type="button" class="link-inline-btn" onclick="switchAuthTab('register')">Đăng ký tài khoản mới</button>
+                                Chưa có tài khoản? <button type="button" class="link-inline-btn" data-auth-tab="register">Đăng ký tài khoản mới</button>
                             </p>
                             <div class="admin-quick-link">
                                 <span>Bạn là Quản trị viên?</span>
@@ -77,11 +74,11 @@
                     </form>
                 </div>
 
-                <!-- FORM ĐĂNG KÝ KHÁCH HÀNG -->
                 <div id="auth-panel-register" class="auth-panel" role="tabpanel" aria-labelledby="tab-btn-register" hidden style="display: none;">
-                    <form action="/account" method="post" class="auth-form" onsubmit="return validateRegister(this)">
+                    <form action="/account" method="post" class="auth-form" id="authRegisterForm">
                         <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                         <input type="hidden" name="action" value="register">
+                        <input type="hidden" name="redirect" value="<?= $e($redirectTarget ?? '') ?>">
 
                         <div class="form-group">
                             <label for="reg-email">Địa chỉ Email</label>
@@ -93,7 +90,7 @@
                             <label for="reg-password">Tạo Mật khẩu</label>
                             <div class="password-wrapper">
                                 <input type="password" id="reg-password" name="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
-                                <button type="button" class="toggle-password" onclick="togglePass('reg-password', this)" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
+                                <button type="button" class="toggle-password" data-action="toggle-password" data-target="reg-password" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
                                     <span class="eye-icon" aria-hidden="true">👁️</span>
                                 </button>
                             </div>
@@ -103,7 +100,7 @@
                             <label for="reg-password-confirm">Xác nhận lại Mật khẩu</label>
                             <div class="password-wrapper">
                                 <input type="password" id="reg-password-confirm" name="password_confirm" required minlength="6" maxlength="128" autocomplete="new-password" aria-describedby="reg-match-error" placeholder="Nhập lại mật khẩu vừa tạo">
-                                <button type="button" class="toggle-password" onclick="togglePass('reg-password-confirm', this)" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
+                                <button type="button" class="toggle-password" data-action="toggle-password" data-target="reg-password-confirm" aria-label="Xem mật khẩu" aria-pressed="false" title="Xem/Ẩn mật khẩu">
                                     <span class="eye-icon" aria-hidden="true">👁️</span>
                                 </button>
                             </div>
@@ -114,12 +111,10 @@
                             Bằng việc nhấn Đăng ký, bạn đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của Nhà sách Sách Hay.
                         </p>
 
-                        <button type="submit" class="auth-btn-primary">
-                            Tạo Tài Khoản
-                        </button>
+                        <button type="submit" class="auth-btn-primary">Tạo Tài Khoản</button>
 
                         <p class="auth-switch-text">
-                            Đã có tài khoản? <button type="button" class="link-inline-btn" onclick="switchAuthTab('login')">Đăng nhập ngay</button>
+                            Đã có tài khoản? <button type="button" class="link-inline-btn" data-auth-tab="login">Đăng nhập ngay</button>
                         </p>
                     </form>
                 </div>
@@ -127,23 +122,45 @@
         </div>
     </div>
 
-    <script>
-    function toggleForgotHint(id) {
-        var el = document.getElementById(id);
-        if (el) el.hidden = !el.hidden;
-    }
-    </script>
+    <!-- TRA CỨU ĐƠN HÀNG CHO KHÁCH KHÔNG CẦN ĐĂNG NHẬP -->
+    <section class="auth-wrapper" id="order-lookup" aria-labelledby="lookup-heading" style="margin-top: 1.25rem;">
+        <div class="auth-card">
+            <div class="auth-body">
+                <h2 id="lookup-heading" style="margin:0 0 .3rem;font-size:1.15rem;">📦 Tra Cứu Nhanh Đơn Hàng Đã Đặt</h2>
+                <p class="muted" style="font-size:.86rem;margin:0 0 1rem;">Nhập mã đơn hàng (ví dụ <code>SH-...</code>) cùng Số điện thoại hoặc Email khi đặt hàng.</p>
+                <p id="guestLookupAlert" class="inline-alert" role="alert" hidden></p>
+                <form id="guestOrderLookupForm" class="auth-form">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="lookup-code">Mã đơn hàng</label>
+                            <input type="text" id="lookup-code" name="orderCode" required maxlength="40" placeholder="Ví dụ: SH-8F3A21C0">
+                        </div>
+                        <div class="form-group">
+                            <label for="lookup-contact">SĐT hoặc Email đặt hàng</label>
+                            <input type="text" id="lookup-contact" name="contact" required maxlength="160" placeholder="0912345678 hoặc email@...">
+                        </div>
+                    </div>
+                    <button type="submit" class="secondary" style="width:100%;min-height:44px;">Tra cứu trạng thái đơn</button>
+                </form>
+                <div id="guestLookupResult" class="lookup-result-box" hidden></div>
+            </div>
+        </div>
+    </section>
 
 <?php else: ?>
-    <!-- GIAO DIỆN TÀI KHOẢN CHI TIẾT (KHI ĐÃ ĐĂNG NHẬP) -->
-    <div class="account-dashboard">
-        <!-- 1. PROFILE HERO CARD -->
+    <?php
+    $fullSavedAddr = implode(', ', array_filter([
+        $customerAddress ?: '',
+        $customerWard ?? '',
+        $customerDistrict ?? '',
+        $customerProvince ?? '',
+    ]));
+    ?>
+    <div class="account-dashboard" data-cart-count="<?= (int) array_sum($_SESSION['cart'] ?? []) ?>">
         <section class="profile-hero-card">
             <div class="profile-main-meta">
                 <div class="profile-avatar-wrap">
-                    <div class="profile-avatar">
-                        <?= strtoupper(substr($email, 0, 1)) ?>
-                    </div>
+                    <div class="profile-avatar"><?= strtoupper(substr($email, 0, 1)) ?></div>
                     <span class="vip-crown-badge" title="Hội viên thân thiết">⭐</span>
                 </div>
                 <div class="profile-info">
@@ -153,29 +170,22 @@
                     </div>
                     <p class="profile-email">
                         <span>✉️ <?= $e($email) ?></span>
-                        <?php if ($customerPhone): ?>
-                            <span>📞 <?= $e($customerPhone) ?></span>
-                        <?php endif; ?>
+                        <?php if ($customerPhone): ?><span>📞 <?= $e($customerPhone) ?></span><?php endif; ?>
                     </p>
                     <p class="profile-joined-text">Thành viên từ: 2026 · Sách Hay Online Club</p>
                 </div>
             </div>
             <div class="profile-hero-actions">
-                <button type="button" class="btn-edit-profile" onclick="switchPortalTab('profile')">
-                    Chỉnh sửa hồ sơ
-                </button>
+                <button type="button" class="btn-edit-profile" data-portal-tab="profile">Chỉnh sửa hồ sơ</button>
                 <form class="profile-logout-form" action="/account" method="post" style="display:inline;">
                     <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
-                    <button class="secondary btn-logout" name="action" value="logout" title="Đăng xuất">
-                        Đăng xuất
-                    </button>
+                    <button type="submit" class="secondary btn-logout" name="action" value="logout" title="Đăng xuất">Đăng xuất</button>
                 </form>
             </div>
         </section>
 
-        <!-- 2. THẺ 4 CHỈ SỐ THỐNG KÊ (STATS GRID) -->
         <div class="account-stats-grid">
-            <button type="button" class="stat-card stat-card--btn" onclick="switchPortalTab('orders')">
+            <button type="button" class="stat-card stat-card--btn" data-portal-tab="orders">
                 <div class="stat-icon-box blue">📦</div>
                 <div class="stat-content">
                     <span class="stat-label">Đơn Hàng Của Tôi</span>
@@ -191,7 +201,7 @@
                     <small class="stat-sub">Tích lũy từ đơn đã mua</small>
                 </div>
             </div>
-            <button type="button" class="stat-card stat-card--btn" onclick="switchPortalTab('membership')">
+            <button type="button" class="stat-card stat-card--btn" data-portal-tab="membership">
                 <div class="stat-icon-box amber">🪙</div>
                 <div class="stat-content">
                     <span class="stat-label">Sách Xu Thưởng</span>
@@ -199,7 +209,7 @@
                     <small class="stat-sub">Quy đổi ~<?= $money($points * 100) ?></small>
                 </div>
             </button>
-            <button type="button" class="stat-card stat-card--btn" onclick="switchPortalTab('vouchers')">
+            <button type="button" class="stat-card stat-card--btn" data-portal-tab="vouchers">
                 <div class="stat-icon-box red">🎟️</div>
                 <div class="stat-content">
                     <span class="stat-label">Mã Giảm Giá</span>
@@ -209,79 +219,74 @@
             </button>
         </div>
 
-        <!-- 3. GIAO DIỆN TABS ĐIỀU HƯỚNG CHI TIẾT -->
         <div class="account-portal-layout">
-            <!-- THANH ĐIỀU HƯỚNG BÊN TRÁI -->
             <aside class="account-sidebar-nav">
                 <div class="sidebar-title">Menu Tài Khoản</div>
                 <nav class="portal-nav-links" aria-label="Menu tài khoản">
-                    <button type="button" class="portal-nav-item active" id="pnav-orders" aria-current="page" onclick="switchPortalTab('orders')">
+                    <button type="button" class="portal-nav-item active" id="pnav-orders" aria-current="page" data-portal-tab="orders">
                         <span class="nav-icon">📦</span>
                         <span class="nav-label">Đơn Hàng Của Tôi</span>
                         <span class="nav-badge"><?= count($orders) ?></span>
                     </button>
-                    <button type="button" class="portal-nav-item" id="pnav-vouchers" onclick="switchPortalTab('vouchers')">
+                    <button type="button" class="portal-nav-item" id="pnav-vouchers" data-portal-tab="vouchers">
                         <span class="nav-icon">🎟️</span>
                         <span class="nav-label">Kho Voucher &amp; Ưu Đãi</span>
                         <span class="nav-badge highlight"><?= count($vouchers) ?></span>
                     </button>
-                    <button type="button" class="portal-nav-item" id="pnav-address" onclick="switchPortalTab('address')">
+                    <button type="button" class="portal-nav-item" id="pnav-address" data-portal-tab="address">
                         <span class="nav-icon">📍</span>
                         <span class="nav-label">Sổ Địa Chỉ Nhận Hàng</span>
                     </button>
-                    <button type="button" class="portal-nav-item" id="pnav-profile" onclick="switchPortalTab('profile')">
+                    <button type="button" class="portal-nav-item" id="pnav-profile" data-portal-tab="profile">
                         <span class="nav-icon">👤</span>
                         <span class="nav-label">Thông Tin Cá Nhân</span>
                     </button>
-                    <button type="button" class="portal-nav-item" id="pnav-security" onclick="switchPortalTab('security')">
+                    <button type="button" class="portal-nav-item" id="pnav-security" data-portal-tab="security">
                         <span class="nav-icon">🔒</span>
                         <span class="nav-label">Đổi Mật Khẩu &amp; Bảo Mật</span>
                     </button>
-                    <button type="button" class="portal-nav-item" id="pnav-membership" onclick="switchPortalTab('membership')">
+                    <button type="button" class="portal-nav-item" id="pnav-membership" data-portal-tab="membership">
                         <span class="nav-icon">⭐</span>
                         <span class="nav-label">Đặc Quyền Hội Viên</span>
                     </button>
                 </nav>
             </aside>
 
-            <!-- NỘI DUNG TỪNG TAB -->
             <div class="account-main-content">
-                <!-- TAB 1: ĐƠN HÀNG CỦA TÔI -->
                 <div id="ptab-orders" class="portal-tab-pane active">
                     <div class="tab-pane-header">
                         <h2>Đơn Hàng Của Bạn</h2>
                         <span class="muted">Hiển thị lịch sử mua sách</span>
                     </div>
 
-                    <!-- BỘ LỌC ĐƠN HÀNG -->
                     <div class="order-filter-bar" role="group" aria-label="Lọc theo trạng thái đơn hàng">
-                        <button type="button" class="filter-chip active" aria-pressed="true" onclick="filterOrderList('all', this)">Tất cả (<?= count($orders) ?>)</button>
-                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('pending', this)">Chờ xử lý</button>
-                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('confirmed', this)">Đã xác nhận</button>
-                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('shipping', this)">Đang giao</button>
-                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('completed', this)">Hoàn thành</button>
-                        <button type="button" class="filter-chip" aria-pressed="false" onclick="filterOrderList('cancelled', this)">Đã hủy</button>
+                        <button type="button" class="filter-chip active" aria-pressed="true" data-order-filter="all">Tất cả (<?= count($orders) ?>)</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" data-order-filter="pending">Chờ xử lý</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" data-order-filter="confirmed">Đã xác nhận</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" data-order-filter="shipping">Đang giao</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" data-order-filter="completed">Hoàn thành</button>
+                        <button type="button" class="filter-chip" aria-pressed="false" data-order-filter="cancelled">Đã hủy</button>
                     </div>
 
                     <?php if (!$orders): ?>
                         <div class="empty-orders-card">
                             <div class="empty-orders-illustration">📦</div>
                             <h3>Bạn chưa có đơn hàng nào</h3>
-                            <p class="muted">Hàng ngàn tựa sách hay đang chờ đón bạn khám phá với nhiều ưu đãi hấp dẫn!</p>
+                            <p class="muted">Hàng trăm tựa sách hay đang chờ đón bạn khám phá với nhiều ưu đãi hấp dẫn!</p>
                             <a href="/books" class="button btn-browse-books">Khám phá sách ngay &rarr;</a>
                         </div>
                     <?php else: ?>
                         <div class="order-cards-list">
-                            <?php foreach ($orders as $record): 
-                                $order = $record['order']; 
-                                $payment = $record['payment'] ?? null; 
+                            <?php foreach ($orders as $record):
+                                $order = $record['order'];
+                                $payment = $record['payment'] ?? null;
                                 $status = $order['status'] ?? 'pending';
                             ?>
                                 <article class="order-ticket-card" data-order-status="<?= $e($status) ?>">
                                     <div class="order-card-header">
                                         <div class="order-meta-info">
                                             <span class="order-id-tag">#<?= $e($order['orderCode']) ?></span>
-                                            <span class="order-date-text">📅 <?= date('d/m/Y H:i', strtotime($order['created_at'] ?? 'now')) ?></span>
+                                            <span class="order-date-text">📅 <?= date('d/m/Y H:i', strtotime($order['createdAt'] ?? ($order['created_at'] ?? 'now'))) ?></span>
                                             <span class="order-payment-method">Thanh toán: <?= $e($order['paymentMethod']) ?></span>
                                         </div>
                                         <span class="order-status-pill status-<?= $e($status) ?>">
@@ -294,7 +299,7 @@
                                             <?php foreach ($order['items'] as $item): ?>
                                                 <li class="order-item-row">
                                                     <span class="item-name">📚 <?= $e($item['title']) ?></span>
-                                                    <span class="item-qty">x<?= $item['quantity'] ?></span>
+                                                    <span class="item-qty">x<?= (int) $item['quantity'] ?></span>
                                                     <span class="item-price"><?= $money($item['price']) ?></span>
                                                 </li>
                                             <?php endforeach; ?>
@@ -302,7 +307,9 @@
                                     </div>
 
                                     <?php if ($payment && $payment['status'] === 'pending' && !empty($payment['qrUrl'])): ?>
-                                        <div class="order-vietqr-box">
+                                        <div class="order-vietqr-box"
+                                             data-payment-url="/api/checkout/orders/<?= $e($order['orderCode']) ?>/payment"
+                                             data-payment-token="<?= $e($payment['token'] ?? '') ?>">
                                             <img src="<?= $e($payment['qrUrl']) ?>" alt="Mã VietQR" class="vietqr-img">
                                             <div class="vietqr-info">
                                                 <strong>Chuyển khoản VietQR tự động xác nhận</strong>
@@ -320,13 +327,13 @@
                                         </div>
                                         <div class="order-card-actions">
                                             <?php if ($status === 'pending' && ($payment['status'] ?? '') !== 'paid'): ?>
-                                                <form action="/account" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này?');">
+                                                <form action="/account" method="post" style="display:inline;" data-confirm-cancel>
                                                     <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                                                     <input type="hidden" name="id" value="<?= $e($order['id']) ?>">
-                                                    <button class="secondary btn-cancel-order" name="action" value="cancel">Hủy đơn</button>
+                                                    <button type="submit" class="secondary btn-cancel-order" name="action" value="cancel">Hủy đơn</button>
                                                 </form>
                                             <?php endif; ?>
-                                            <a href="/books" class="button secondary btn-reorder">Mua thêm sách</a>
+                                            <a href="/checkout/success?code=<?= $e(rawurlencode($order['orderCode'])) ?>" class="button secondary btn-reorder">Xem chi tiết</a>
                                         </div>
                                     </div>
                                 </article>
@@ -334,12 +341,11 @@
                         </div>
                         <div id="orders-filter-empty" class="tab-empty-state" hidden>
                             <p style="margin:0 0 .65rem;">Không có đơn hàng nào ở trạng thái này.</p>
-                            <button type="button" class="secondary" onclick="filterOrderList('all', document.querySelector('.order-filter-bar .filter-chip'))">Xem tất cả đơn hàng</button>
+                            <button type="button" class="secondary" data-order-filter="all">Xem tất cả đơn hàng</button>
                         </div>
                     <?php endif; ?>
                 </div>
 
-                <!-- TAB 2: KHO VOUCHER & ƯU ĐÃI -->
                 <div id="ptab-vouchers" class="portal-tab-pane" style="display: none;">
                     <div class="tab-pane-header">
                         <div>
@@ -348,29 +354,28 @@
                         </div>
                     </div>
 
-                    <!-- BỘ LỌC VOUCHER -->
                     <div class="voucher-filter-bar" role="group" aria-label="Lọc loại mã giảm giá">
-                        <button type="button" class="vfilter-chip active" aria-pressed="true" onclick="filterVoucherList('all', this)">
+                        <button type="button" class="vfilter-chip active" aria-pressed="true" data-voucher-filter="all">
                             Tất cả (<?= count($vouchers) ?>)
                         </button>
-                        <button type="button" class="vfilter-chip vfilter-freeship" aria-pressed="false" onclick="filterVoucherList('shipping', this)">
+                        <button type="button" class="vfilter-chip vfilter-freeship" aria-pressed="false" data-voucher-filter="shipping">
                             🚚 Miễn phí vận chuyển (<?= count(array_filter($vouchers, fn($x) => $x['kind'] === 'shipping' || stripos($x['code'], 'SHIP') !== false)) ?>)
                         </button>
-                        <button type="button" class="vfilter-chip" aria-pressed="false" onclick="filterVoucherList('percentage', this)">
+                        <button type="button" class="vfilter-chip" aria-pressed="false" data-voucher-filter="percentage">
                             🏷️ Giảm phần trăm (<?= count(array_filter($vouchers, fn($x) => $x['kind'] === 'percentage' && stripos($x['code'], 'SHIP') === false)) ?>)
                         </button>
-                        <button type="button" class="vfilter-chip" aria-pressed="false" onclick="filterVoucherList('fixed', this)">
+                        <button type="button" class="vfilter-chip" aria-pressed="false" data-voucher-filter="fixed">
                             💰 Giảm tiền mặt (<?= count(array_filter($vouchers, fn($x) => $x['kind'] === 'fixed' && stripos($x['code'], 'SHIP') === false)) ?>)
                         </button>
                     </div>
 
                     <div class="vouchers-grid">
-                        <?php foreach ($vouchers as $v): 
+                        <?php foreach ($vouchers as $v):
                             $isShipping = $v['kind'] === 'shipping' || stripos($v['code'], 'SHIP') !== false;
                             $valText = $v['kind'] === 'percentage' ? ($v['value'] . '%') : $money($v['value']);
                             $kindLabel = $isShipping ? 'Miễn phí vận chuyển' : ($v['kind'] === 'percentage' ? 'Giảm phần trăm' : 'Giảm tiền mặt');
                         ?>
-                            <div class="voucher-ticket-card <?= $isShipping ? 'voucher-freeship' : '' ?>" data-kind="<?= $isShipping ? 'shipping' : $v['kind'] ?>">
+                            <div class="voucher-ticket-card <?= $isShipping ? 'voucher-freeship' : '' ?>" data-kind="<?= $isShipping ? 'shipping' : $e($v['kind']) ?>">
                                 <div class="voucher-ticket-left">
                                     <span class="voucher-icon"><?= $isShipping ? '🚚' : ($v['kind'] === 'percentage' ? '🏷️' : '💰') ?></span>
                                     <strong class="voucher-amount"><?= $valText ?></strong>
@@ -382,23 +387,22 @@
                                         <?= $v['minimum'] > 0 ? ('Đơn tối thiểu ' . $money($v['minimum'])) : 'Áp dụng cho mọi giá trị đơn' ?>
                                         <?= $v['cap'] ? (' · Tối đa ' . $money($v['cap'])) : '' ?>
                                     </p>
-                                    <p class="voucher-date">HSD: <?= date('d/m/Y', $v['valid_until']) ?></p>
-                                    <button type="button" class="btn-copy-code btn-apply-voucher" onclick="applyVoucher('<?= $e($v['code']) ?>', this)">Áp dụng ngay</button>
+                                    <p class="voucher-date">HSD: <?= date('d/m/Y', (int) $v['valid_until']) ?></p>
+                                    <button type="button" class="btn-copy-code btn-apply-voucher" data-apply-voucher="<?= $e($v['code']) ?>">Áp dụng ngay</button>
                                 </div>
                             </div>
                         <?php endforeach; ?>
                     </div>
                     <div id="vouchers-filter-empty" class="tab-empty-state" hidden>
                         <p style="margin:0 0 .65rem;">Không có mã giảm giá nào trong nhóm này.</p>
-                        <button type="button" class="secondary" onclick="filterVoucherList('all', document.querySelector('.voucher-filter-bar .vfilter-chip'))">Xem tất cả voucher</button>
+                        <button type="button" class="secondary" data-voucher-filter="all">Xem tất cả voucher</button>
                     </div>
                 </div>
 
-                <!-- TAB 3: SỔ ĐỊA CHỈ NHẬN HÀNG -->
                 <div id="ptab-address" class="portal-tab-pane" style="display: none;">
                     <div class="tab-pane-header">
                         <h2>Sổ Địa Chỉ Giao Hàng</h2>
-                        <span class="muted">Quản lý địa chỉ giao sách tận nơi</span>
+                        <span class="muted">Lưu trữ bền vững cho các lần đặt sách tiếp theo</span>
                     </div>
 
                     <div class="address-cards-wrapper">
@@ -408,36 +412,51 @@
                                 <span class="address-icon">🏠</span>
                             </div>
                             <div class="address-card-body">
-                                <h3 class="recipient-name"><?= $e($customerName ?: 'Nguyễn Văn Khách') ?></h3>
-                                <p class="recipient-phone">📞 <?= $e($customerPhone ?: '0912 345 678') ?></p>
-                                <p class="recipient-location">📍 <?= $e($customerAddress ?: 'Phước Tân, Thành phố Biên Hòa, Tỉnh Đồng Nai') ?></p>
+                                <h3 class="recipient-name"><?= $e($customerName ?: 'Chưa cập nhật họ tên') ?></h3>
+                                <p class="recipient-phone">📞 <?= $e($customerPhone ?: 'Chưa cập nhật SĐT') ?></p>
+                                <p class="recipient-location">📍 <?= $e($fullSavedAddr ?: 'Chưa lưu địa chỉ giao sách mặc định') ?></p>
                             </div>
                             <div class="address-card-footer">
-                                <button type="button" class="btn-text-action" onclick="document.getElementById('edit-address-form-box').scrollIntoView({behavior:'smooth'});">Chỉnh sửa</button>
+                                <button type="button" class="btn-text-action" data-action="scroll-address-form">Chỉnh sửa</button>
                             </div>
                         </div>
 
-                        <!-- FORM CẬP NHẬT ĐỊA CHỈ -->
                         <div id="edit-address-form-box" class="portal-form-card">
-                            <h3>Cập Nhật Địa Chỉ Mới</h3>
+                            <h3>Cập Nhật Địa Chỉ Giao Sách</h3>
                             <form action="/account" method="post" class="standard-portal-form">
                                 <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                                 <input type="hidden" name="action" value="update_profile">
+                                <input type="hidden" name="from_address_tab" value="1">
 
                                 <div class="form-row-2">
                                     <div class="form-group">
                                         <label for="addr-name">Họ và tên người nhận</label>
-                                        <input type="text" id="addr-name" name="name" required value="<?= $e($customerName ?: '') ?>" placeholder="Ví dụ: Nguyễn Văn Khách">
+                                        <input type="text" id="addr-name" name="name" required maxlength="100" value="<?= $e($customerName ?: '') ?>" placeholder="Ví dụ: Nguyễn Văn A">
                                     </div>
                                     <div class="form-group">
                                         <label for="addr-phone">Số điện thoại liên hệ</label>
-                                        <input type="tel" id="addr-phone" name="phone" required value="<?= $e($customerPhone ?: '') ?>" placeholder="Ví dụ: 0912345678">
+                                        <input type="tel" id="addr-phone" name="phone" required pattern="0[0-9]{9}" value="<?= $e($customerPhone ?: '') ?>" placeholder="Ví dụ: 0912345678">
+                                    </div>
+                                </div>
+
+                                <div class="profile-address-grid">
+                                    <div class="form-group">
+                                        <label for="addr-province">Tỉnh / Thành phố</label>
+                                        <input type="text" id="addr-province" name="province" required maxlength="150" value="<?= $e($customerProvince ?: 'Đồng Nai') ?>" placeholder="Tỉnh / Thành phố">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="addr-district">Quận / Huyện</label>
+                                        <input type="text" id="addr-district" name="district" required maxlength="150" value="<?= $e($customerDistrict ?: 'Biên Hòa') ?>" placeholder="Quận / Huyện">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="addr-ward">Phường / Xã</label>
+                                        <input type="text" id="addr-ward" name="ward" required maxlength="150" value="<?= $e($customerWard ?: 'Phước Tân') ?>" placeholder="Phường / Xã">
                                     </div>
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="addr-address">Địa chỉ chi tiết (Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/TP)</label>
-                                    <textarea id="addr-address" name="address" rows="3" required placeholder="Ví dụ: Số 123 Đường Nguyễn Ái Quốc, Phước Tân, Biên Hòa, Đồng Nai"><?= $e($customerAddress ?: '') ?></textarea>
+                                    <label for="addr-address">Số nhà, tên đường</label>
+                                    <input type="text" id="addr-address" name="address" required maxlength="255" value="<?= $e($customerAddress ?: '') ?>" placeholder="Ví dụ: Số 123 Đường Nguyễn Ái Quốc, KP 3">
                                 </div>
 
                                 <button type="submit" class="button btn-save-profile">Lưu địa chỉ giao hàng</button>
@@ -446,11 +465,10 @@
                     </div>
                 </div>
 
-                <!-- TAB 4: THÔNG TIN CÁ NHÂN -->
                 <div id="ptab-profile" class="portal-tab-pane" style="display: none;">
                     <div class="tab-pane-header">
                         <h2>Hồ Sơ Cá Nhân</h2>
-                        <span class="muted">Cập nhật thông tin để nhận hỗ trợ tốt nhất</span>
+                        <span class="muted">Thông tin tự động điền sẵn khi thanh toán</span>
                     </div>
 
                     <div class="portal-form-card">
@@ -461,23 +479,37 @@
                             <div class="form-group">
                                 <label for="prof-email">Địa chỉ Email (Cố định theo tài khoản)</label>
                                 <input type="email" id="prof-email" value="<?= $e($email) ?>" readonly disabled class="input-disabled">
-                                <small class="form-hint">Email đăng nhập không thể thay đổi để bảo vệ tài khoản.</small>
                             </div>
 
                             <div class="form-row-2">
                                 <div class="form-group">
                                     <label for="prof-name">Họ và tên</label>
-                                    <input type="text" id="prof-name" name="name" value="<?= $e($customerName ?: '') ?>" placeholder="Nhập họ và tên của bạn">
+                                    <input type="text" id="prof-name" name="name" maxlength="100" value="<?= $e($customerName ?: '') ?>" placeholder="Nhập họ và tên của bạn">
                                 </div>
                                 <div class="form-group">
-                                    <label for="prof-phone">Số điện thoại</label>
-                                    <input type="tel" id="prof-phone" name="phone" value="<?= $e($customerPhone ?: '') ?>" placeholder="09xxxxxxxx">
+                                    <label for="prof-phone">Số điện thoại (10 số)</label>
+                                    <input type="tel" id="prof-phone" name="phone" pattern="0[0-9]{9}" value="<?= $e($customerPhone ?: '') ?>" placeholder="09xxxxxxxx">
+                                </div>
+                            </div>
+
+                            <div class="profile-address-grid">
+                                <div class="form-group">
+                                    <label for="prof-prov">Tỉnh / Thành phố</label>
+                                    <input type="text" id="prof-prov" name="province" maxlength="150" value="<?= $e($customerProvince ?: '') ?>" placeholder="Đồng Nai">
+                                </div>
+                                <div class="form-group">
+                                    <label for="prof-dist">Quận / Huyện</label>
+                                    <input type="text" id="prof-dist" name="district" maxlength="150" value="<?= $e($customerDistrict ?: '') ?>" placeholder="Biên Hòa">
+                                </div>
+                                <div class="form-group">
+                                    <label for="prof-ward">Phường / Xã</label>
+                                    <input type="text" id="prof-ward" name="ward" maxlength="150" value="<?= $e($customerWard ?: '') ?>" placeholder="Phước Tân">
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="prof-address">Địa chỉ thường trú</label>
-                                <input type="text" id="prof-address" name="address" value="<?= $e($customerAddress ?: '') ?>" placeholder="Địa chỉ giao sách mặc định">
+                                <label for="prof-address">Số nhà, tên đường</label>
+                                <input type="text" id="prof-address" name="address" maxlength="255" value="<?= $e($customerAddress ?: '') ?>" placeholder="Địa chỉ giao sách mặc định">
                             </div>
 
                             <button type="submit" class="button btn-save-profile">Lưu thay đổi hồ sơ</button>
@@ -485,7 +517,6 @@
                     </div>
                 </div>
 
-                <!-- TAB 5: ĐỔI MẬT KHẨU & BẢO MẬT -->
                 <div id="ptab-security" class="portal-tab-pane" style="display: none;">
                     <div class="tab-pane-header">
                         <h2>Đổi Mật Khẩu &amp; Bảo Mật</h2>
@@ -493,7 +524,7 @@
                     </div>
 
                     <div class="portal-form-card">
-                        <form action="/account" method="post" class="standard-portal-form" onsubmit="return validateChangePass(this);">
+                        <form action="/account" method="post" class="standard-portal-form" id="changePasswordForm">
                             <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                             <input type="hidden" name="action" value="change_password">
 
@@ -501,7 +532,7 @@
                                 <label for="cp-old">Mật khẩu hiện tại</label>
                                 <div class="password-wrapper">
                                     <input type="password" id="cp-old" name="old_password" required autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại">
-                                    <button type="button" class="toggle-password" onclick="togglePass('cp-old', this)" aria-label="Xem mật khẩu" aria-pressed="false">
+                                    <button type="button" class="toggle-password" data-action="toggle-password" data-target="cp-old" aria-label="Xem mật khẩu" aria-pressed="false">
                                         <span class="eye-icon" aria-hidden="true">👁️</span>
                                     </button>
                                 </div>
@@ -511,7 +542,7 @@
                                 <label for="cp-new">Mật khẩu mới</label>
                                 <div class="password-wrapper">
                                     <input type="password" id="cp-new" name="new_password" required minlength="6" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
-                                    <button type="button" class="toggle-password" onclick="togglePass('cp-new', this)" aria-label="Xem mật khẩu" aria-pressed="false">
+                                    <button type="button" class="toggle-password" data-action="toggle-password" data-target="cp-new" aria-label="Xem mật khẩu" aria-pressed="false">
                                         <span class="eye-icon" aria-hidden="true">👁️</span>
                                     </button>
                                 </div>
@@ -521,7 +552,7 @@
                                 <label for="cp-confirm">Xác nhận mật khẩu mới</label>
                                 <div class="password-wrapper">
                                     <input type="password" id="cp-confirm" name="confirm_password" required minlength="6" autocomplete="new-password" aria-describedby="cp-match-error" placeholder="Nhập lại mật khẩu mới">
-                                    <button type="button" class="toggle-password" onclick="togglePass('cp-confirm', this)" aria-label="Xem mật khẩu" aria-pressed="false">
+                                    <button type="button" class="toggle-password" data-action="toggle-password" data-target="cp-confirm" aria-label="Xem mật khẩu" aria-pressed="false">
                                         <span class="eye-icon" aria-hidden="true">👁️</span>
                                     </button>
                                 </div>
@@ -533,7 +564,6 @@
                     </div>
                 </div>
 
-                <!-- TAB 6: ĐẶC QUYỀN HỘI VIÊN -->
                 <div id="ptab-membership" class="portal-tab-pane" style="display: none;">
                     <div class="tab-pane-header">
                         <h2>Đặc Quyền Hội Viên Sách Hay Club</h2>
@@ -560,146 +590,13 @@
                     </div>
 
                     <div class="membership-perks-grid">
-                        <div class="perk-card">
-                            <span class="perk-icon">🪙</span>
-                            <strong>Tích Điểm Mua Sắm</strong>
-                            <p>Tích lũy 2% giá trị trên mỗi đơn hàng thành Sách Xu để trừ tiền cho đơn kế tiếp.</p>
-                        </div>
-                        <div class="perk-card">
-                            <span class="perk-icon">🚚</span>
-                            <strong>Ưu Đãi Vận Chuyển</strong>
-                            <p>Freeship đơn từ 250k và giảm 25.000đ phí giao nhanh cho thành viên.</p>
-                        </div>
-                        <div class="perk-card">
-                            <span class="perk-icon">🎁</span>
-                            <strong>Quà Tặng Sinh Nhật</strong>
-                            <p>Voucher giảm 25% tối đa 100.000đ dành tặng riêng trong tháng sinh nhật của bạn.</p>
-                        </div>
-                        <div class="perk-card">
-                            <span class="perk-icon">⚡</span>
-                            <strong>Quyền Truy Cập Sớm</strong>
-                            <p>Được đặt mua trước các bộ truyện Hot, sách bản giới hạn có chữ ký tác giả.</p>
-                        </div>
+                        <div class="perk-card"><span class="perk-icon">🪙</span><strong>Tích Điểm Mua Sắm</strong><p>Tích lũy 2% giá trị trên mỗi đơn hàng thành Sách Xu để trừ tiền cho đơn kế tiếp.</p></div>
+                        <div class="perk-card"><span class="perk-icon">🚚</span><strong>Ưu Đãi Vận Chuyển</strong><p>Freeship đơn từ 250k và mã giảm phí giao nhanh cho thành viên.</p></div>
+                        <div class="perk-card"><span class="perk-icon">🎁</span><strong>Quà Tặng Sinh Nhật</strong><p>Voucher giảm 25% tối đa 100.000đ dành tặng riêng trong tháng sinh nhật của bạn.</p></div>
+                        <div class="perk-card"><span class="perk-icon">⚡</span><strong>Quyền Truy Cập Sớm</strong><p>Đặt mua trước các bộ truyện Hot và ấn phẩm giới hạn.</p></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- SCRIPT CHUYỂN TABS PORTAL VÀ TIỆN ÍCH -->
-    <script>
-    function switchPortalTab(tabName) {
-        const navItems = document.querySelectorAll('.portal-nav-item');
-        const tabPanes = document.querySelectorAll('.portal-tab-pane');
-
-        navItems.forEach(item => {
-            item.classList.remove('active');
-            item.removeAttribute('aria-current');
-        });
-        tabPanes.forEach(pane => pane.style.display = 'none');
-
-        const activeNav = document.getElementById('pnav-' + tabName);
-        const activePane = document.getElementById('ptab-' + tabName);
-
-        if (activeNav) {
-            activeNav.classList.add('active');
-            activeNav.setAttribute('aria-current', 'page');
-        }
-        if (activePane) activePane.style.display = 'block';
-
-        history.replaceState(null, '', '#' + tabName);
-    }
-
-    function filterOrderList(status, btn) {
-        const chips = document.querySelectorAll('.order-filter-bar .filter-chip');
-        chips.forEach(c => {
-            const isMatch = c === btn;
-            c.classList.toggle('active', isMatch);
-            c.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-        });
-
-        const orderCards = document.querySelectorAll('.order-ticket-card');
-        let visible = 0;
-        orderCards.forEach(card => {
-            if (status === 'all' || card.getAttribute('data-order-status') === status) {
-                card.style.display = 'block';
-                visible++;
-            } else {
-                card.style.display = 'none';
-            }
-        });
-        const emptyBox = document.getElementById('orders-filter-empty');
-        if (emptyBox) emptyBox.hidden = visible > 0;
-    }
-
-    function filterVoucherList(kind, btn) {
-        const chips = document.querySelectorAll('.voucher-filter-bar .vfilter-chip');
-        chips.forEach(c => {
-            const isMatch = c === btn;
-            c.classList.toggle('active', isMatch);
-            c.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-        });
-
-        const cards = document.querySelectorAll('.voucher-ticket-card');
-        let visible = 0;
-        cards.forEach(card => {
-            if (kind === 'all' || card.getAttribute('data-kind') === kind) {
-                card.style.display = 'flex';
-                visible++;
-            } else {
-                card.style.display = 'none';
-            }
-        });
-        const emptyBox = document.getElementById('vouchers-filter-empty');
-        if (emptyBox) emptyBox.hidden = visible > 0;
-    }
-
-    const userCartCount = <?= array_sum($_SESSION['cart'] ?? []) ?>;
-
-    function applyVoucher(code, btn) {
-        try {
-            navigator.clipboard.writeText(code);
-            localStorage.setItem('sachhay_voucher', code);
-            sessionStorage.setItem('sachhay_voucher', code);
-        } catch (e) {}
-
-        btn.textContent = 'Đã áp dụng! ✓';
-        btn.style.background = '#15803d';
-        btn.style.color = '#fff';
-        btn.style.borderColor = '#15803d';
-
-        setTimeout(() => {
-            if (userCartCount > 0) {
-                window.location.href = '/checkout?voucher=' + encodeURIComponent(code);
-            } else {
-                window.location.href = '/books?voucher=' + encodeURIComponent(code);
-            }
-        }, 500);
-    }
-
-    function copyVoucher(code, btn) {
-        applyVoucher(code, btn);
-    }
-
-    function validateChangePass(form) {
-        const newP = form.querySelector('#cp-new').value;
-        const confirmP = form.querySelector('#cp-confirm').value;
-        const err = document.getElementById('cp-match-error');
-        if (newP !== confirmP) {
-            err.style.display = 'block';
-            form.querySelector('#cp-confirm').focus();
-            return false;
-        }
-        err.style.display = 'none';
-        return true;
-    }
-
-    // Tự động mở tab theo hash URL
-    (function () {
-        const hash = window.location.hash.replace('#', '');
-        if (hash && document.getElementById('ptab-' + hash)) {
-            switchPortalTab(hash);
-        }
-    })();
-    </script>
 <?php endif; ?>

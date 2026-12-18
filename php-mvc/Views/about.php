@@ -22,7 +22,6 @@ $marqueeBooks = [
     ['id' => 'book-77', 'title' => 'Chú Thuật Hồi Chiến - Tập 1'],
 ];
 ?>
-<link rel="stylesheet" href="/about.css?v=5">
 
 <div class="about-page">
     <nav class="about-crumb" aria-label="Đường dẫn">
@@ -296,5 +295,3 @@ $marqueeBooks = [
         </div>
     </div>
 </div>
-
-<script src="/about.js?v=3" defer></script>

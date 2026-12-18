@@ -187,8 +187,60 @@ final class ChristmasCampaign
             $xmasTarget = new DateTimeImmutable(($year + 1) . '-12-25 23:59:59', $saleTz);
         }
 
+        $noelDecorItems = $db->run(
+            "SELECT id, title, price, stock, sold_count, cover_path, catalog, created_at
+             FROM books
+             WHERE active = 1 AND id LIKE 'noel-%'
+             ORDER BY id ASC LIMIT 14"
+        )->fetchAll();
+
+        $realNoelDecorOnly = [];
+        $realNoelBooksOnly = [];
+        foreach ($noelDecorItems as $ndi) {
+            $ndDet = Catalog::details($ndi);
+            if (($ndDet['categoryName'] ?? '') === 'Sách Thiếu Nhi') {
+                $realNoelBooksOnly[] = $ndi;
+            } else {
+                $realNoelDecorOnly[] = $ndi;
+            }
+        }
+        if ($realNoelDecorOnly !== []) {
+            $toyDecor = array_slice($realNoelDecorOnly, 0, 10);
+        }
+        if ($realNoelBooksOnly !== []) {
+            $mergedChild = $realNoelBooksOnly;
+            $seenChild = array_fill_keys(array_column($realNoelBooksOnly, 'id'), true);
+            foreach ($childBooks as $cb) {
+                if (!isset($seenChild[$cb['id']])) {
+                    $mergedChild[] = $cb;
+                }
+            }
+            $childBooks = array_slice($mergedChild, 0, 10);
+        }
+
+        $wheelCodes = ['SACH100K', 'FREESHIP0D', 'GIAM30', 'SACH50K', 'SINHNHAT20', 'SACHHAY20K', 'FREESHIPXTRA', 'BANMOI10'];
+        $wheelRows = $db->run(
+            "SELECT code, kind, value, minimum, cap, valid_until
+             FROM vouchers
+             WHERE active = 1 AND valid_until > ?
+               AND code IN ('SACH100K','FREESHIP0D','GIAM30','SACH50K','SINHNHAT20','SACHHAY20K','FREESHIPXTRA','BANMOI10')",
+            [$now]
+        )->fetchAll();
+        $wheelByCode = [];
+        foreach ($wheelRows as $wr) {
+            $wheelByCode[(string) $wr['code']] = $wr;
+        }
+        $wheelVouchers = [];
+        foreach ($wheelCodes as $wc) {
+            if (isset($wheelByCode[$wc])) {
+                $wheelVouchers[] = $wheelByCode[$wc];
+            }
+        }
+
         return [
             'vouchers' => $vouchers,
+            'noelDecorItems' => $noelDecorItems,
+            'wheelVouchers' => $wheelVouchers,
             'saleBooks' => $saleBooks,
             'bestsellerBooks' => $bestsellerBooks,
             'toyBuild' => $toyBuild,

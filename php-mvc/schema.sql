@@ -5,8 +5,15 @@ CREATE TABLE books (
     cover_base64 TEXT, catalog TEXT, created_at TEXT
 );
 CREATE INDEX books_catalog ON books(active, created_at);
+CREATE INDEX books_active_cat ON books(active, json_extract(catalog, '$.categoryName'), sold_count DESC);
+CREATE INDEX books_active_price ON books(active, price);
+CREATE INDEX books_active_sold ON books(active, sold_count DESC);
 CREATE TABLE customers (
     id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL
+);
+CREATE TABLE customer_profiles (
+    customer_id TEXT PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
+    full_name TEXT, phone TEXT, province TEXT, district TEXT, ward TEXT, address TEXT, updated_at TEXT NOT NULL
 );
 CREATE TABLE vouchers (
     code TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('fixed','percentage','shipping')),
@@ -26,6 +33,8 @@ CREATE TABLE orders (
     bank TEXT, payment_token_hash TEXT, payment_status TEXT, paid_at TEXT, created_at TEXT NOT NULL
 );
 CREATE INDEX orders_customer ON orders(customer_id, created_at);
+CREATE INDEX orders_created ON orders(created_at DESC, id DESC);
+CREATE INDEX orders_status_created ON orders(json_extract(payload, '$.order.status'), created_at DESC);
 CREATE TABLE sepay_events (
     id TEXT PRIMARY KEY, order_code TEXT, amount INTEGER NOT NULL, result TEXT NOT NULL, transferred_at TEXT NOT NULL
 );

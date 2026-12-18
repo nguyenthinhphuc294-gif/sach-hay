@@ -88,8 +88,8 @@ final class StoreController
         $limit = isset($_GET['limit']) && is_numeric($_GET['limit'])
             ? max(1, min(12, (int) $_GET['limit']))
             : 8;
-        $bot = new BookChatbot($this->db);
-        Http::json(BookChatbot::suggest($bot->getIndexedBooks(), $q, $limit));
+        $searchIndex = new BookSearchIndex($this->db);
+        Http::json(BookSearchIndex::suggest($searchIndex->getIndexedBooks(), $q, $limit));
     }
 
     public function aiChat(): never

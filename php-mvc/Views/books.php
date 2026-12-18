@@ -25,8 +25,9 @@ $browseUrl = static function (array $params = []): string {
         'publisher' => $publisher ?? '',
         'author' => $authorFilter ?? '',
         'subtag' => $subtag ?? '',
+        'franchise' => $franchise ?? '',
         'collection' => $collection ?? '',
-        'per_page' => ($perPage ?? 16) !== 16 ? (string) $perPage : '',
+        'per_page' => ($perPage ?? 12) !== 12 ? (string) $perPage : '',
     ], static fn($v) => $v !== '' && $v !== null);
 
     $filterUrl = static function (array $merge = [], array $drop = []) use ($currentFilters, $isModelView, $catalogBasePath): string {
@@ -42,26 +43,15 @@ $browseUrl = static function (array $params = []): string {
             return '/mo-hinh' . ($params ? '?' . http_build_query($params) : '');
         }
         $params = array_filter($params, static fn($v) => $v !== '' && $v !== null);
-        if (!$isModelView && count($params) === 1 && !empty($params['category'])) {
+        if (!$isModelView && !empty($params['category'])) {
             $slug = Catalog::categoryToSlug((string) $params['category']);
             if ($slug !== null) {
-                return '/danh-muc/' . $slug;
+                unset($params['category']);
+                return '/danh-muc/' . $slug . ($params ? '?' . http_build_query($params) : '');
             }
         }
         return $catalogBasePath . ($params ? '?' . http_build_query($params) : '');
     };
-
-    $catIcons = [
-        'Manga - Comic' => '🎌',
-        'Mô Hình - Đồ Chơi' => '🤖',
-        'Sách Giáo Khoa' => '🏫',
-        'Sách Kinh Tế' => '💼',
-        'Sách Ngoại Văn' => '🌍',
-        'Sách Thiếu Nhi' => '🧸',
-        'Tâm Lý - Kỹ Năng' => '🧠',
-        'Văn Học' => '📖',
-        'Văn Phòng Phẩm' => '✏️',
-    ];
 
     $catDescriptions = [
         'Manga - Comic' => 'Truyện tranh Nhật Bản bản quyền, Light Novel & Comic tuyển chọn từ NXB Kim Đồng, NXB Trẻ.',
@@ -75,15 +65,12 @@ $browseUrl = static function (array $params = []): string {
         'Văn Phòng Phẩm' => 'Bút viết, sổ tay, máy tính khoa học & dụng cụ học tập chính hãng Deli, Casio.',
     ];
 
-    $isFlashSaleCatalog = ($sort === 'sale');
+    $isFlashSaleCatalog = (($sort ?? '') === 'sale');
     $saleTimezone = new DateTimeZone('Asia/Ho_Chi_Minh');
     $saleWindow = new DateTimeImmutable('tomorrow', $saleTimezone);
     $saleLeft = max(0, $saleWindow->getTimestamp() - time());
     $saleClockParts = [intdiv($saleLeft, 3600), intdiv($saleLeft % 3600, 60), $saleLeft % 60];
 
-    $heroTitle = $q
-        ? 'Kết quả cho "' . $q . '"'
-        : ($isModelView ? 'Khu Vực MÔ HÌNH' : ($category ?: 'Tất Cả Sách'));
     $heroDesc = $isModelView
         ? $catDescriptions[Catalog::TOY_CATEGORY]
         : ($category && isset($catDescriptions[$category])
@@ -92,116 +79,49 @@ $browseUrl = static function (array $params = []): string {
 
     $collectionPresets = Catalog::collectionPresets();
     $subtagsList = Catalog::categorySubtags((string) ($isModelView ? Catalog::TOY_CATEGORY : ($category ?? '')));
-    $hasActiveFilters = !empty($q) || (!$isModelView && !empty($category)) || !empty($priceRange) || $minPrice !== null || $maxPrice !== null || !empty($discountOnly) || !empty($inStockOnly) || !empty($publisher) || !empty($authorFilter) || !empty($subtag) || !empty($collection);
+    $hasActiveFilters = !empty($q) || (!$isModelView && !empty($category)) || !empty($priceRange) || $minPrice !== null || $maxPrice !== null || !empty($discountOnly) || !empty($inStockOnly) || !empty($publisher) || !empty($authorFilter) || !empty($subtag) || !empty($franchise) || !empty($collection);
+    $activeFilterCount = count(array_filter([$q ?? '', !$isModelView ? ($category ?? '') : '', $priceRange ?? '', $minPrice !== null ? '1' : '', $discountOnly ? '1' : '', $inStockOnly ? '1' : '', $publisher ?? '', $authorFilter ?? '', $subtag ?? '', $franchise ?? '', $collection ?? '']));
     $totalProducts = (int) ($total ?? count($books));
     $fromIdx = (int) ($from ?? ($books ? 1 : 0));
     $toIdx = (int) ($to ?? count($books));
+    $isAnimeHubScope = ($isModelView || ($category ?? '') === 'Manga - Comic');
     ?>
 
-    <!-- Unified Crimson Textured Banner (Flash Sale Giờ Vàng Style) -->
-    <header class="catalog-banner-compact catalog-banner-flash<?= $isModelView ? ' catalog-banner-models' : '' ?>">
-        <div class="catalog-banner-left">
-            <nav class="catalog-crumb-inline" aria-label="Đường dẫn">
-                <a href="/">Trang chủ</a>
-                <span>/</span>
-                <?php if ($isModelView): ?>
-                    <a href="/mo-hinh">MÔ HÌNH</a>
-                <?php else: ?>
-                    <a href="/books">Tất cả sách</a>
-                <?php endif; ?>
-                <?php if ($isFlashSaleCatalog): ?>
-                    <span>/</span>
-                    <span>Flash Sale Giờ Vàng</span>
-                <?php endif; ?>
-                <?php if (!$isModelView && $category): ?>
-                    <span>/</span>
-                    <span><?= $e($category) ?></span>
-                <?php elseif ($q): ?>
-                    <span>/</span>
-                    <span>Tìm kiếm</span>
-                <?php endif; ?>
-            </nav>
-            <div class="flash-banner-title-row">
-                <span class="flash-bolt"><?php $icon = 'bolt'; require __DIR__ . '/store-icon.php'; ?></span>
-                <?php if ($isFlashSaleCatalog): ?>
-                    <h1>Flash Sale <span><?= $isModelView ? 'MÔ HÌNH' : 'Giờ Vàng' ?></span></h1>
-                    <span class="flash-live-pill">🔥 ĐANG DIỄN RA</span>
-                <?php elseif ($q): ?>
-                    <h1><?= $isModelView ? 'Tìm MÔ HÌNH: ' : 'Kết Quả ' ?><span>"<?= $e($q) ?>"</span></h1>
-                    <span class="flash-live-pill"><?= $isModelView ? '🤖 MÔ HÌNH CHÍNH HÃNG' : '⚡ GIỜ VÀNG GIÁ SỐC' ?></span>
-                <?php elseif (!empty($authorFilter)): ?>
-                    <h1>Tác giả: <span><?= $e($authorFilter) ?></span></h1>
-                    <span class="flash-live-pill">✍️ TUYỂN TẬP TÁC GIẢ</span>
-                <?php elseif (!empty($collection) && isset($collectionPresets[$collection])): ?>
-                    <h1><?= $isModelView ? 'MÔ HÌNH · ' : '' ?><span><?= $e($collectionPresets[$collection]) ?></span></h1>
-                    <span class="flash-live-pill">✨ BỘ SƯU TẬP CHỌN LỌC</span>
-                <?php elseif ($isModelView): ?>
-                    <h1>Khu Vực <span>MÔ HÌNH</span></h1>
-                    <span class="flash-live-pill">🤖 MÔ HÌNH CHÍNH HÃNG</span>
-                <?php elseif ($category): ?>
-                    <h1><span><?= $e($category) ?></span></h1>
-                    <span class="flash-live-pill">⚡ GIỜ VÀNG GIÁ SỐC</span>
-                <?php else: ?>
-                    <h1>Tất Cả <span>Sách</span></h1>
-                    <span class="flash-live-pill">⚡ GIỜ VÀNG GIÁ SỐC</span>
-                <?php endif; ?>
-            </div>
-            <?php if ($isFlashSaleCatalog): ?>
-                <p><?= $isModelView
-                    ? 'Săn ngay ' . number_format($totalProducts, 0, ',', '.') . ' mẫu MÔ HÌNH chính hãng giảm giá sốc mỗi ngày — freeship toàn quốc đơn từ 250.000 ₫.'
-                    : 'Săn ngay ' . number_format($totalProducts, 0, ',', '.') . ' tựa sách &amp; văn phòng phẩm giảm giá sốc mỗi ngày — freeship toàn quốc đơn từ 250.000 ₫.' ?></p>
-            <?php else: ?>
-                <p><?= $e($heroDesc) ?></p>
-            <?php endif; ?>
-        </div>
-        <div class="catalog-banner-flash-right">
-            <div class="flash-clock flash-clock-banner" data-flash-end="<?= $saleWindow->getTimestamp() ?>">
-                <span class="flash-clock-label"><?php $icon = 'clock'; require __DIR__ . '/store-icon.php'; ?> Kết thúc sau:</span>
-                <?php foreach ($saleClockParts as $index => $part): ?>
-                    <?php if ($index): ?><span class="flash-separator" aria-hidden="true">:</span><?php endif; ?>
-                    <span class="flash-digit" data-flash-digit><?= sprintf('%02d', $part) ?></span>
-                <?php endforeach; ?>
-            </div>
-            <div class="catalog-banner-metrics">
-                <?php if ($isFlashSaleCatalog): ?>
-                    <div class="banner-metric-card highlight">
-                        <strong><?= number_format($totalProducts, 0, ',', '.') ?></strong>
-                        <span>Deal giờ vàng</span>
-                    </div>
-                    <div class="banner-metric-card">
-                        <strong>-35%</strong>
-                        <span>Giảm tối đa</span>
-                    </div>
-                <?php else: ?>
-                    <div class="banner-metric-card">
-                        <strong><?= number_format($totalProducts, 0, ',', '.') ?></strong>
-                        <span>Sản phẩm</span>
-                    </div>
-                    <a href="<?= $e($filterUrl(['sort' => 'sale'], ['page'])) ?>" class="banner-metric-card highlight banner-metric-link" title="Mở trang Flash Sale Giờ Vàng">
-                        <strong><?= number_format($catalogSummary['saleCount'] ?? 0, 0, ',', '.') ?></strong>
-                        <span>Deal giờ vàng →</span>
-                    </a>
-                <?php endif; ?>
-                <div class="banner-metric-card">
-                    <strong>250k+</strong>
-                    <span>Freeship</span>
-                </div>
-            </div>
-        </div>
-    </header>
+    <?php require __DIR__ . '/partials/catalog-header.php'; ?>
+
+    <?php if (($category ?? '') === 'Manga - Comic'):
+        $franchisePills = Catalog::animeFranchisePills(false);
+        $activeFranchise = (string) ($franchise ?? '');
+    ?>
+        <nav class="anime-franchise-hub" aria-label="Chọn nhanh bộ truyện Manga">
+            <span class="anime-hub-label">🎌 Bộ truyện nổi bật:</span>
+            <a href="<?= $e($filterUrl([], ['franchise', 'page'])) ?>" class="franchise-pill<?= $activeFranchise === '' ? ' is-active' : '' ?>">✨ Tất cả</a>
+            <?php foreach ($franchisePills as $fp):
+                $isFpActive = ($activeFranchise === $fp['key']);
+                $fpHref = $isFpActive ? $filterUrl([], ['franchise', 'page']) : $filterUrl(['franchise' => $fp['key']], ['page']);
+            ?>
+                <a href="<?= $e($fpHref) ?>" class="franchise-pill<?= $isFpActive ? ' is-active' : '' ?>"><?= $e($fp['label']) ?></a>
+            <?php endforeach; ?>
+        </nav>
+    <?php endif; ?>
 
     <div class="catalog-layout-pro">
-        <button type="button" class="mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="catalogSidebar" onclick="toggleCatalogSidebar(this)">
-            🎛️ Bộ lọc &amp; Danh mục <?= $hasActiveFilters ? '<span class="filter-dot"></span>' : '' ?>
+        <button type="button" class="mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="catalogSidebar">
+            🎛️ Bộ lọc &amp; Danh mục<?= $activeFilterCount > 0 ? ' (' . $activeFilterCount . ')' : '' ?> <?= $hasActiveFilters ? '<span class="filter-dot"></span>' : '' ?>
         </button>
 
-        <!-- Sticky Scrollable Filter Sidebar -->
-        <aside class="catalog-sidebar-pro" id="catalogSidebar">
+        <div class="catalog-filter-backdrop" id="catalogFilterBackdrop" aria-hidden="true"></div>
+
+        <!-- Sticky Scrollable Filter Sidebar / Mobile Bottom-Sheet -->
+        <aside class="catalog-sidebar-pro" id="catalogSidebar" aria-label="Bộ lọc sản phẩm">
             <div class="sidebar-head-row">
                 <h2><?= $isModelView ? 'Bộ Lọc Mô Hình' : 'Bộ Lọc Sản Phẩm' ?></h2>
-                <?php if ($hasActiveFilters): ?>
-                    <a href="<?= $e($catalogBasePath) ?>" class="btn-reset-filters">Đặt lại</a>
-                <?php endif; ?>
+                <div style="display:flex;align-items:center;gap:.45rem;">
+                    <?php if ($hasActiveFilters): ?>
+                        <a href="<?= $e($catalogBasePath) ?>" class="btn-reset-filters">Đặt lại</a>
+                    <?php endif; ?>
+                    <button type="button" class="sidebar-close-mobile" data-action="close-catalog-filter" aria-label="Đóng bộ lọc">Đóng ×</button>
+                </div>
             </div>
 
             <?php if ($isModelView): ?>
@@ -223,7 +143,6 @@ $browseUrl = static function (array $params = []): string {
                     </ul>
                 </details>
             <?php else: ?>
-                <!-- Category Tree -->
                 <details class="filter-accordion" open>
                     <summary>Danh mục sách</summary>
                     <ul class="cat-filter-list">
@@ -246,15 +165,32 @@ $browseUrl = static function (array $params = []): string {
                         <?php endforeach; ?>
                     </ul>
                 </details>
-                <?php if (($catalogSummary['toyCount'] ?? 0) > 0): ?>
-                    <div class="sidebar-model-box">
-                        <a href="/mo-hinh" class="sidebar-model-link">
-                            <span class="cat-label">🤖 Khu vực riêng: <strong>MÔ HÌNH</strong></span>
-                            <span class="cat-count"><?= number_format($catalogSummary['toyCount'] ?? 0, 0, ',', '.') ?></span>
-                        </a>
-                    </div>
-                <?php endif; ?>
+                <div class="sidebar-model-box">
+                    <a href="/hoi-sach-online?fhs_campaign=homepageicon" class="sidebar-model-link">
+                        <span class="cat-label">🎪 <strong>Hội Sách Online &amp; Vòng Quay</strong></span>
+                        <span class="cat-count">🎁 100K</span>
+                    </a>
+                </div>
             <?php endif; ?>
+
+            <!-- Tình trạng kho & Khuyến mãi -->
+            <details class="filter-accordion" open>
+                <summary>Tình trạng &amp; Ưu đãi</summary>
+                <div class="price-presets">
+                    <?php
+                    $stockHref = !empty($inStockOnly) ? $filterUrl([], ['in_stock', 'page']) : $filterUrl(['in_stock' => '1'], ['page']);
+                    $discHref = !empty($discountOnly) ? $filterUrl([], ['discount', 'page']) : $filterUrl(['discount' => '1'], ['page']);
+                    ?>
+                    <a href="<?= $e($stockHref) ?>" class="price-preset-item<?= !empty($inStockOnly) ? ' active' : '' ?>">
+                        <span class="radio-dot"></span>
+                        <span>✓ Còn hàng sẵn kho (<?= number_format($catalogSummary['inStockCount'] ?? 0, 0, ',', '.') ?>)</span>
+                    </a>
+                    <a href="<?= $e($discHref) ?>" class="price-preset-item<?= !empty($discountOnly) ? ' active' : '' ?>">
+                        <span class="radio-dot"></span>
+                        <span>⚡ Đang giảm giá (<?= number_format($catalogSummary['saleCount'] ?? 0, 0, ',', '.') ?>)</span>
+                    </a>
+                </div>
+            </details>
 
             <!-- Curated Collections -->
             <details class="filter-accordion" open>
@@ -335,11 +271,14 @@ $browseUrl = static function (array $params = []): string {
                     </ul>
                 </details>
             <?php endif; ?>
+
+            <button type="button" class="sidebar-apply-mobile" data-action="close-catalog-filter">
+                Xem <?= number_format($totalProducts, 0, ',', '.') ?> sản phẩm
+            </button>
         </aside>
 
         <!-- Main Results Area -->
         <section class="catalog-main-panel">
-            <!-- Toolbar -->
             <div class="catalog-toolbar">
                 <div class="toolbar-top-row">
                     <form action="<?= $e($catalogBasePath) ?>" method="get" class="catalog-inline-search">
@@ -363,16 +302,16 @@ $browseUrl = static function (array $params = []): string {
                             ?>
                                 <input type="hidden" name="<?= $e($fk) ?>" value="<?= $e($fv) ?>">
                             <?php endforeach; ?>
-                            <select id="perPageSelect" name="per_page" onchange="this.form.submit()" aria-label="Số sản phẩm mỗi trang">
-                                <?php foreach ([16, 24, 36] as $sz): ?>
-                                    <option value="<?= $sz ?>"<?= ($perPage ?? 16) === $sz ? ' selected' : '' ?>><?= $sz ?> sp/trang</option>
+                            <select id="perPageSelect" name="per_page" aria-label="Số sản phẩm mỗi trang">
+                                <?php foreach ([12, 16, 24, 36] as $sz): ?>
+                                    <option value="<?= $sz ?>"<?= ($perPage ?? 12) === $sz ? ' selected' : '' ?>><?= $sz ?> sp/trang</option>
                                 <?php endforeach; ?>
                             </select>
                         </form>
 
                         <div class="view-mode-switch" role="group" aria-label="Chế độ hiển thị">
-                            <button type="button" class="view-btn active" data-view-mode="grid" aria-pressed="true" onclick="setCatalogView('grid')" title="Xem dạng lưới">⊞ Lưới</button>
-                            <button type="button" class="view-btn" data-view-mode="list" aria-pressed="false" onclick="setCatalogView('list')" title="Xem dạng danh sách chi tiết">☰ Chi tiết</button>
+                            <button type="button" class="view-btn active" data-view-mode="grid" aria-pressed="true" title="Xem dạng lưới">⊞ Lưới</button>
+                            <button type="button" class="view-btn" data-view-mode="list" aria-pressed="false" title="Xem dạng danh sách chi tiết">☰ Chi tiết</button>
                         </div>
                     </div>
                 </div>
@@ -442,6 +381,9 @@ $browseUrl = static function (array $params = []): string {
                         <?php if (!empty($subtag)): ?>
                             <a href="<?= $e($filterUrl([], ['subtag', 'page'])) ?>" class="filter-chip">Chủ đề: <?= $e($subtag) ?> <span>×</span></a>
                         <?php endif; ?>
+                        <?php if (!empty($franchise)): ?>
+                            <a href="<?= $e($filterUrl([], ['franchise', 'page'])) ?>" class="filter-chip">Vũ trụ: <?= $e($franchise) ?> <span>×</span></a>
+                        <?php endif; ?>
                         <?php if (!empty($collection) && isset($collectionPresets[$collection])): ?>
                             <a href="<?= $e($filterUrl([], ['collection', 'page'])) ?>" class="filter-chip"><?= $e($collectionPresets[$collection]) ?> <span>×</span></a>
                         <?php endif; ?>
@@ -456,10 +398,12 @@ $browseUrl = static function (array $params = []): string {
                     <h3>Không tìm thấy sản phẩm phù hợp</h3>
                     <p>Hãy thử đổi từ khóa tìm kiếm, mở rộng khoảng giá hoặc xóa bớt bộ lọc đang chọn.</p>
                     <a href="<?= $e($catalogBasePath) ?>" class="button">Xem tất cả <?= number_format($isModelView ? ($catalogSummary['toyCount'] ?? 0) : ($catalogSummary['totalAll'] ?? 0), 0, ',', '.') ?> <?= $isModelView ? 'mẫu MÔ HÌNH' : 'đầu sách' ?></a>
-                    <h3>Gợi ý bán chạy</h3>
-                    <?php foreach (array_slice($this->catalog->browse('', $isModelView ? Catalog::TOY_CATEGORY : '', 'popular')['books'], 0, 4) as $pick): ?>
-                        <a class="popular-pick" href="/books/<?= $e($pick['id']) ?>"><?= $e($pick['title']) ?></a>
-                    <?php endforeach; ?>
+                    <?php if (!empty($emptyPicks)): ?>
+                        <h3>Gợi ý bán chạy</h3>
+                        <?php foreach ($emptyPicks as $pick): ?>
+                            <a class="popular-pick" href="/books/<?= $e($pick['id']) ?>"><?= $e($pick['title']) ?></a>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
                 <div class="book-grid catalog-grid" id="catalogBookGrid">
@@ -496,13 +440,13 @@ $browseUrl = static function (array $params = []): string {
     </div>
 
     <!-- Quick View Modal -->
-    <div class="qv-overlay" id="bookQuickViewModal" onclick="if (event.target === this) closeBookQuickView()" aria-hidden="true">
+    <div class="qv-overlay" id="bookQuickViewModal" aria-hidden="true">
         <div class="qv-dialog" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
-            <button type="button" class="qv-close" onclick="closeBookQuickView()" aria-label="Đóng xem nhanh">&times;</button>
+            <button type="button" class="qv-close" data-action="close-quick-view" aria-label="Đóng xem nhanh">&times;</button>
             <div class="qv-grid">
                 <div class="qv-cover-col">
                     <span class="discount qv-discount" id="qvDiscount" hidden></span>
-                    <img id="qvCoverImg" src="" alt="" width="240" height="336" decoding="async">
+                    <img id="qvCoverImg" src="/cover-placeholder.svg" alt="" width="240" height="336" decoding="async">
                 </div>
                 <div class="qv-info-col">
                     <div class="qv-badges">
@@ -534,139 +478,10 @@ $browseUrl = static function (array $params = []): string {
                             </div>
                             <button type="submit" id="qvAddBtn" class="qv-submit-btn">Thêm vào giỏ hàng</button>
                         </form>
-                        <a href="#" id="qvFullLink" class="qv-full-link">Xem chi tiết đầy đủ →</a>
+                        <a href="/books" id="qvFullLink" class="qv-full-link">Xem chi tiết đầy đủ →</a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <script>
-    function toggleCatalogSidebar(btn) {
-        const sidebar = document.getElementById('catalogSidebar');
-        if (!sidebar) return;
-        const isOpen = sidebar.classList.toggle('open');
-        if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    }
-
-    function setCatalogView(mode) {
-        const grid = document.getElementById('catalogBookGrid');
-        if (!grid) return;
-        const isList = mode === 'list';
-        grid.classList.toggle('is-list-view', isList);
-        document.querySelectorAll('.view-btn').forEach(btn => {
-            const active = btn.dataset.viewMode === mode;
-            btn.classList.toggle('active', active);
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-        try {
-            localStorage.setItem('sachhay_catalog_view', mode);
-        } catch (e) {}
-    }
-    (function () {
-        try {
-            const saved = localStorage.getItem('sachhay_catalog_view');
-            if (saved === 'list') setCatalogView('list');
-        } catch (e) {}
-    })();
-
-    let lastQuickViewTrigger = null;
-
-    function openBookQuickView(btn) {
-        const raw = btn.getAttribute('data-quick-view');
-        if (!raw) return;
-        lastQuickViewTrigger = btn;
-        const d = JSON.parse(raw);
-        document.getElementById('qvTitle').textContent = d.title || '';
-        const img = document.getElementById('qvCoverImg');
-        img.src = d.cover || '';
-        img.alt = d.title || '';
-        document.getElementById('qvCategory').textContent = d.category || 'Sách Hay';
-        document.getElementById('qvAuthor').textContent = d.author || 'Đang cập nhật';
-        document.getElementById('qvPublisher').textContent = d.publisher || 'Đang cập nhật';
-        document.getElementById('qvIsbn').textContent = d.isbn || '—';
-        document.getElementById('qvSold').textContent = (d.soldCount || 0).toLocaleString('vi-VN') + ' lượt';
-        document.getElementById('qvDesc').textContent = d.description || '';
-        document.getElementById('qvPrice').textContent = d.priceFormatted || '';
-        document.getElementById('qvBookId').value = d.id || '';
-        document.getElementById('qvFullLink').href = '/books/' + encodeURIComponent(d.id || '');
-
-        const discEl = document.getElementById('qvDiscount');
-        const origEl = document.getElementById('qvOrigPrice');
-        const saveEl = document.getElementById('qvSavings');
-        if (d.discount > 0) {
-            discEl.textContent = '-' + d.discount + '%';
-            discEl.hidden = false;
-            origEl.textContent = d.originalFormatted;
-            origEl.hidden = false;
-            saveEl.textContent = 'Tiết kiệm ' + d.savingsFormatted;
-            saveEl.hidden = false;
-        } else {
-            discEl.hidden = true;
-            origEl.hidden = true;
-            saveEl.hidden = true;
-        }
-
-        const stockEl = document.getElementById('qvStockBadge');
-        const addBtn = document.getElementById('qvAddBtn');
-        const qtyInput = document.getElementById('qvQtyInput');
-        if (d.stock > 0) {
-            stockEl.textContent = 'Còn ' + d.stock + ' sản phẩm';
-            stockEl.className = 'tag-status in';
-            addBtn.disabled = false;
-            addBtn.textContent = 'Thêm vào giỏ hàng';
-            qtyInput.max = Math.min(99, d.stock);
-            qtyInput.value = 1;
-        } else {
-            stockEl.textContent = 'Tạm hết hàng';
-            stockEl.className = 'tag-status out';
-            addBtn.disabled = true;
-            addBtn.textContent = 'Tạm hết hàng';
-        }
-
-        const modal = document.getElementById('bookQuickViewModal');
-        modal.classList.add('open');
-        modal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        const dialog = modal.querySelector('.qv-dialog');
-        if (dialog) dialog.scrollTop = 0;
-        const closeBtn = modal.querySelector('.qv-close');
-        if (closeBtn) setTimeout(() => closeBtn.focus(), 30);
-    }
-
-    function closeBookQuickView() {
-        const modal = document.getElementById('bookQuickViewModal');
-        if (!modal || !modal.classList.contains('open')) return;
-        modal.classList.remove('open');
-        modal.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-        if (lastQuickViewTrigger && typeof lastQuickViewTrigger.focus === 'function') {
-            lastQuickViewTrigger.focus({ preventScroll: true });
-        }
-        lastQuickViewTrigger = null;
-    }
-
-    document.addEventListener('keydown', (e) => {
-        const modal = document.getElementById('bookQuickViewModal');
-        if (!modal || !modal.classList.contains('open')) return;
-        if (e.key === 'Escape') {
-            e.preventDefault();
-            closeBookQuickView();
-            return;
-        }
-        if (e.key === 'Tab') {
-            const focusables = Array.from(modal.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled)'));
-            if (!focusables.length) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
-        }
-    });
-    </script>
 <?php endif; ?>

@@ -11,6 +11,13 @@ final class ApiError extends RuntimeException
 
 final class Http
 {
+    private static ?string $cspNonce = null;
+
+    public static function cspNonce(): string
+    {
+        return self::$cspNonce ??= base64_encode(random_bytes(16));
+    }
+
     public static function json(mixed $data, int $status = 200): never
     {
         http_response_code($status);
@@ -203,12 +210,13 @@ final class Http
 
     public static function sendSecurityHeaders(): void
     {
+        $nonce = self::cspNonce();
         header_remove('X-Powered-By');
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: SAMEORIGIN');
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-        header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self' blob:; frame-src 'self' https://maps.google.com https://www.google.com");
+        header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'nonce-{$nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self' blob:; frame-src 'self' https://maps.google.com https://www.google.com");
         if (self::secure()) {
             header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
         }

@@ -77,9 +77,10 @@ final class Accounts
         $user = $this->db->one('SELECT * FROM customers WHERE email=?', [$email]);
         if ($action === 'register') {
             $id = bin2hex(random_bytes(16));
-            $saved = $this->db->run('INSERT INTO customers VALUES(?,?,?) ON CONFLICT(email) DO NOTHING',
+            $saved = $this->db->run('INSERT INTO customers(id,email,password_hash) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING',
                 [$id, $email, password_hash($material, PASSWORD_DEFAULT)]);
             if (!$saved->rowCount()) throw new ApiError(409, 'EMAIL_EXISTS', 'Email đã được đăng ký.');
+            $user = ['id' => $id, 'email' => $email];
         } else {
             $fallback = '$2y$10$7EqJtq98hPqEX7fNZaFWoO5u5jrsVdUq14ZdtyZB.w8pAR/OoKNtC';
             if (!password_verify($material, $user['password_hash'] ?? $fallback) || !$user) {
@@ -91,6 +92,101 @@ final class Accounts
         $_SESSION['customer_id'] = $id;
         $_SESSION['customer_email'] = $email;
         $_SESSION['expires'] = time() + 7200;
+        $profile = $this->getProfile($id);
+        self::hydrateProfileToSession([
+            'full_name' => $profile['name'],
+            'phone' => $profile['phone'],
+            'province' => $profile['province'],
+            'district' => $profile['district'],
+            'ward' => $profile['ward'],
+            'address' => $profile['address'],
+        ]);
         return ['email'=>$email];
+    }
+
+    public function getProfile(string $customerId): array
+    {
+        $row = $this->db->one(
+            'SELECT c.email, p.full_name, p.phone, p.province, p.district, p.ward, p.address
+             FROM customers c LEFT JOIN customer_profiles p ON p.customer_id = c.id
+             WHERE c.id = ?',
+            [$customerId]
+        );
+        if (!$row) {
+            return ['email' => '', 'name' => '', 'phone' => '', 'province' => '', 'district' => '', 'ward' => '', 'address' => ''];
+        }
+        return [
+            'email' => (string) ($row['email'] ?? ''),
+            'name' => (string) ($row['full_name'] ?? ''),
+            'phone' => (string) ($row['phone'] ?? ''),
+            'province' => (string) ($row['province'] ?? ''),
+            'district' => (string) ($row['district'] ?? ''),
+            'ward' => (string) ($row['ward'] ?? ''),
+            'address' => (string) ($row['address'] ?? ''),
+        ];
+    }
+
+    public function updateProfile(string $customerId, array $data): array
+    {
+        $name = Http::text($data['name'] ?? ($data['customerName'] ?? ''), 100, 0);
+        $rawPhone = trim((string) ($data['phone'] ?? ''));
+        if ($rawPhone !== '' && !preg_match('/^0\d{9}$/D', $rawPhone)) {
+            Http::invalid('Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.');
+        }
+        $province = Http::text($data['province'] ?? '', 150, 0);
+        $district = Http::text($data['district'] ?? '', 150, 0);
+        $ward = Http::text($data['ward'] ?? '', 150, 0);
+        $address = Http::text($data['address'] ?? '', 255, 0);
+        $now = gmdate(DATE_ATOM);
+
+        $this->db->run(
+            'INSERT INTO customer_profiles(customer_id, full_name, phone, province, district, ward, address, updated_at)
+             VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(customer_id) DO UPDATE SET
+                 full_name = COALESCE(excluded.full_name, customer_profiles.full_name),
+                 phone = COALESCE(excluded.phone, customer_profiles.phone),
+                 province = COALESCE(excluded.province, customer_profiles.province),
+                 district = COALESCE(excluded.district, customer_profiles.district),
+                 ward = COALESCE(excluded.ward, customer_profiles.ward),
+                 address = COALESCE(excluded.address, customer_profiles.address),
+                 updated_at = excluded.updated_at',
+            [
+                $customerId,
+                $name !== '' ? $name : null,
+                $rawPhone !== '' ? $rawPhone : null,
+                $province !== '' ? $province : null,
+                $district !== '' ? $district : null,
+                $ward !== '' ? $ward : null,
+                $address !== '' ? $address : null,
+                $now,
+            ]
+        );
+        $profile = $this->getProfile($customerId);
+        self::hydrateProfileToSession([
+            'full_name' => $profile['name'],
+            'phone' => $profile['phone'],
+            'province' => $profile['province'],
+            'district' => $profile['district'],
+            'ward' => $profile['ward'],
+            'address' => $profile['address'],
+        ]);
+        return $profile;
+    }
+
+    public static function hydrateProfileToSession(array $row): void
+    {
+        foreach ([
+            'customer_name' => 'full_name',
+            'customer_phone' => 'phone',
+            'customer_province' => 'province',
+            'customer_district' => 'district',
+            'customer_ward' => 'ward',
+            'customer_address' => 'address',
+        ] as $sessKey => $dbCol) {
+            $val = trim((string) ($row[$dbCol] ?? ''));
+            if ($val !== '') {
+                $_SESSION[$sessKey] = $val;
+            }
+        }
     }
 }
