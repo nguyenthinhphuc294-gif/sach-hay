@@ -124,7 +124,10 @@ $docTitle = ($isStandaloneView && $view !== 'admin') ? $title : ($title . ' | S�
                     <?php foreach ($navCategories as $label):
                         $catUrl = Catalog::categoryUrl($label);
                     ?><a href="<?= $e($catUrl) ?>"><?= $e($label) ?></a><?php endforeach; ?>
-                    <a href="/manga" class="cat-menu-model">⚡ Vũ Trụ Anime Lab (6 Thế Giới)</a>
+                    <a href="/manga" class="cat-menu-model">⚡ Vũ Trụ Anime Lab (9 Thế Giới)</a>
+                    <a href="/manga/conan" class="cat-menu-model">🔍 Thám Tử Lừng Danh Conan</a>
+                    <a href="/manga/doraemon" class="cat-menu-model">🔔 Doraemon &amp; Cánh Cửa Thần Kỳ</a>
+                    <a href="/manga/dragon-ball" class="cat-menu-model">🐉 7 Viên Ngọc Rồng · Shenron</a>
                     <a href="/manga/one-piece#grand%20line" class="cat-menu-model">🏴‍☠️ One Piece · Grand Line</a>
                     <a href="/manga/naruto" class="cat-menu-model">🍥 Naruto · Tiên Nhân Thuật</a>
                     <a href="/manga/shingeki" class="cat-menu-model">⚔️ Đại Chiến Titan · Shingeki</a>

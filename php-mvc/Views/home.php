@@ -13,7 +13,7 @@ $campaignQuickIcons = [
     ['#vong-quay-may-man', '🎡', 'Vòng Quay 100K', 'FREE', 'gold'],
     ['/books?sort=sale', '⚡', 'Flash Sale', 'LIVE', 'orange'],
     ['/hoi-sach-online#buffet-coupon', '🎟️', 'Buffet Coupon', '43 MÃ', 'rose'],
-    ['/manga', '🎌', 'Vũ Trụ Manga', '9 THẾ GIỚI', 'crimson'],
+    ['/manga', '🎌', 'Vũ Trụ Manga', '9 CỔNG', 'crimson'],
     ['/danh-muc/van-hoc', '📖', 'Văn Học Hay', '', 'amber'],
     ['/danh-muc/sach-kinh-te', '💼', 'Kinh Tế Đầu Tư', '', 'teal'],
     ['/danh-muc/sach-thieu-nhi', '🧸', 'Thiếu Nhi', '', 'purple'],

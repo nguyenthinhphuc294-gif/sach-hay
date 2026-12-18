@@ -15,7 +15,10 @@ $isAccountCur = ($curPath === '/account' || $curPath === '/orders');
             <p class="mdrawer-group-title">Khám phá nhanh</p>
             <a class="mdrawer-link" href="/"<?= $isHomeCur ? ' aria-current="page"' : '' ?>><span>🏠 Trang chủ</span></a>
             <a class="mdrawer-link" href="/hoi-sach-online?fhs_campaign=homepageicon"<?= $curPath === '/hoi-sach-online' ? ' aria-current="page"' : '' ?>><span>🎪 Hội Sách Online &amp; Vòng Quay</span></a>
-            <a class="mdrawer-link" href="/manga"<?= str_starts_with($curPath, '/manga') || $curPath === '/anime-lab' ? ' aria-current="page"' : '' ?>><span>⚡ Vũ Trụ Manga · Anime Lab (6 Thế Giới)</span></a>
+            <a class="mdrawer-link" href="/manga"<?= str_starts_with($curPath, '/manga') || $curPath === '/anime-lab' ? ' aria-current="page"' : '' ?>><span>⚡ Vũ Trụ Manga · Anime Lab (9 Thế Giới)</span></a>
+            <a class="mdrawer-link" href="/manga/conan"><span>🔍 Thám Tử Lừng Danh Conan</span></a>
+            <a class="mdrawer-link" href="/manga/doraemon"><span>🔔 Doraemon &amp; Cánh Cửa Thần Kỳ</span></a>
+            <a class="mdrawer-link" href="/manga/dragon-ball"><span>🐉 7 Viên Ngọc Rồng · Shenron</span></a>
             <a class="mdrawer-link" href="/manga/one-piece#grand%20line"><span>🏴‍☠️ One Piece · Grand Line</span></a>
             <a class="mdrawer-link" href="/manga/naruto"><span>🍥 Naruto · Tiên Nhân Thuật</span></a>
             <a class="mdrawer-link" href="/manga/shingeki"><span>⚔️ Đại Chiến Titan · Shingeki</span></a>
