@@ -440,8 +440,11 @@ $serverUrl = Http::configuredAppUrl();
                 </div>
 
                 <div class="form-group-field span-2">
-                    <label for="inputDescription">Mô tả tóm tắt nội dung</label>
-                    <textarea id="inputDescription" name="description" rows="4" maxlength="6000" placeholder="Tóm tắt nội dung cuốn sách..."></textarea>
+                    <div class="adm-desc-label-row">
+                        <label for="inputDescription">Mô tả tóm tắt nội dung</label>
+                        <button type="button" class="adm-ai-write-btn" id="btnAiWriteDesc" data-admin-action="ai-write-desc">✨ AI Tự Viết Mô Tả Chuẩn SEO</button>
+                    </div>
+                    <textarea id="inputDescription" name="description" rows="4" maxlength="6000" placeholder="Tóm tắt nội dung cuốn sách (hoặc bấm nút AI bên trên để tự động soạn từ Tên sách &amp; Tác giả)..."></textarea>
                 </div>
             </div>
 

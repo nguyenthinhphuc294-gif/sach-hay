@@ -716,14 +716,40 @@ final class BookChatbot
             $allShownBookIds
         );
 
+        [$cleanReply, $matchedBooks] = $this->finalizeAiReplyWithBooks($rawReply, $byId, 4);
+
+        if ($cleanReply === '') {
+            $cleanReply = $matchedBooks !== []
+                ? 'Mình gợi ý cho bạn các đầu sách phù hợp đang có tại Sách Hay bên dưới nhé:'
+                : 'Mình chưa hiểu rõ ý bạn lắm, bạn có thể nói chi tiết hơn điều bạn đang cần tìm hoặc hỏi bất kỳ chủ đề nào nhé!';
+        }
+
+        return [
+            'reply' => $cleanReply,
+            'books' => $matchedBooks,
+            'provider' => $provider,
+        ];
+    }
+
+    /**
+     * Trích xuất thẻ sách [[id]] thật từ phản hồi AI và làm sạch văn bản đầu ra an toàn.
+     *
+     * @param array<string, array<string, mixed>> $byId
+     * @return array{0: string, 1: list<array<string, mixed>>}
+     */
+    private function finalizeAiReplyWithBooks(string $rawReply, array $byId, int $maxBooks = 4, ?string $excludeBookId = null): array
+    {
         $matchedBooks = [];
         $seenIds = [];
+        if ($excludeBookId !== null && $excludeBookId !== '') {
+            $seenIds[$excludeBookId] = true;
+        }
         if (preg_match_all('/\[\[\s*([a-zA-Z0-9_-]{1,64})\s*\]\]/u', $rawReply, $matches)) {
             foreach ($matches[1] as $bookId) {
                 if (isset($byId[$bookId]) && !isset($seenIds[$bookId])) {
                     $seenIds[$bookId] = true;
                     $matchedBooks[] = self::publicBook($byId[$bookId]);
-                    if (count($matchedBooks) >= 4) {
+                    if (count($matchedBooks) >= $maxBooks) {
                         break;
                     }
                 }
@@ -762,10 +788,208 @@ final class BookChatbot
         $cleanReply = preg_replace('/[ \t]{2,}/u', ' ', $cleanReply) ?? $cleanReply;
         $cleanReply = preg_replace("/\n{3,}/u", "\n\n", trim($cleanReply)) ?? trim($cleanReply);
 
-        if ($cleanReply === '') {
-            $cleanReply = $matchedBooks !== []
-                ? 'Mình gợi ý cho bạn các đầu sách phù hợp đang có tại Sách Hay bên dưới nhé:'
-                : 'Mình chưa hiểu rõ ý bạn lắm, bạn có thể nói chi tiết hơn điều bạn đang cần tìm hoặc hỏi bất kỳ chủ đề nào nhé!';
+        return [$cleanReply, $matchedBooks];
+    }
+
+    /**
+     * Phân tích chuyên sâu & hỏi đáp AI cho một cuốn sách cụ thể trên trang chi tiết (/books/{id}).
+     *
+     * @return array{reply: string, books: list<array<string, mixed>>, provider: string, mode: string}
+     */
+    public function bookInsight(string $bookId, string $mode, string $question = ''): array
+    {
+        $mode = in_array($mode, ['summary', 'audience', 'pairings', 'ask'], true) ? $mode : 'summary';
+        $question = trim(self::scrubPii(mb_substr($question, 0, 500, 'UTF-8')));
+        if ($mode === 'ask' && $question === '') {
+            Http::invalid('Vui lòng nhập câu hỏi về cuốn sách này.');
+        }
+
+        $index = $this->getIndexedBooks();
+        $byId = [];
+        foreach ($index as $b) {
+            $byId[(string) $b['id']] = $b;
+        }
+        $target = $byId[$bookId] ?? null;
+        if ($target === null) {
+            throw new ApiError(404, 'PRODUCT_NOT_FOUND', 'Không tìm thấy thông tin sản phẩm cần phân tích.');
+        }
+
+        $cat = (string) ($target['category'] ?? '');
+        $relatedPool = [];
+        foreach ($index as $cand) {
+            if ((string) $cand['id'] === $bookId || empty($cand['inStock'])) {
+                continue;
+            }
+            if ($cat !== '' && (string) ($cand['category'] ?? '') === $cat) {
+                $relatedPool[] = $cand;
+            }
+        }
+        usort($relatedPool, static fn(array $a, array $b): int => (int) ($b['soldCount'] ?? 0) <=> (int) ($a['soldCount'] ?? 0));
+        $relatedSlice = array_slice($relatedPool, 0, 6);
+        if (count($relatedSlice) < 4) {
+            $more = $this->retrieveRelevantBooks($index, (string) $target['title'] . ' ' . (string) $target['author'], [], 6, [], [$bookId]);
+            foreach ($more as $mBook) {
+                if ((string) $mBook['id'] !== $bookId) {
+                    $relatedSlice[] = $mBook;
+                }
+            }
+            $relatedSlice = array_slice($relatedSlice, 0, 6);
+        }
+
+        $relatedLines = [];
+        foreach ($relatedSlice as $rb) {
+            $relatedLines[] = sprintf(
+                '[[%s]] %s — Tác giả: %s | Giá: %s | Đã bán: %d | Mô tả: %s',
+                $rb['id'],
+                $rb['title'],
+                $rb['author'],
+                $rb['priceFormatted'],
+                (int) ($rb['soldCount'] ?? 0),
+                mb_substr((string) ($rb['description'] ?? ''), 0, 140, 'UTF-8')
+            );
+        }
+
+        $disc = (int) ($target['discountPercent'] ?? 0);
+        $priceInfo = $disc > 0
+            ? sprintf('%s (đang giảm %d%% từ %s)', $target['priceFormatted'], $disc, $target['originalPriceFormatted'])
+            : (string) $target['priceFormatted'];
+        $stockInfo = !empty($target['inStock'])
+            ? ('Còn ' . (int) ($target['stock'] ?? 1) . ' sản phẩm')
+            : 'Tạm hết hàng';
+
+        $bookSheet = implode("\n", [
+            '- Mã: ' . $target['id'],
+            '- Tên sản phẩm: ' . $target['title'],
+            '- Tác giả / Thương hiệu: ' . $target['author'],
+            '- Nhà xuất bản: ' . ($target['publisher'] ?: 'Chính hãng NXB'),
+            '- Danh mục: ' . ($cat ?: 'Sách'),
+            '- Giá bán tại Sách Hay: ' . $priceInfo,
+            '- Tình trạng kho: ' . $stockInfo . ' | Lượt mua: ' . (int) ($target['soldCount'] ?? 0),
+            '- Mô tả hiện có: ' . ((string) ($target['description'] ?? '')),
+        ]);
+
+        $taskPrompt = match ($mode) {
+            'summary' => 'Tóm tắt giá trị cốt lõi của cuốn sách/sản phẩm này trong 30 giây: nêu 3–4 điểm đắt giá nhất (nội dung chính, phong cách/điểm đặc biệt, cảm nhận độc giả), ngắn gọn, lôi cuốn, tuyệt đối KHÔNG tiết lộ kết cục (spoiler) nếu là tiểu thuyết hay manga.',
+            'audience' => 'Phân tích rõ sản phẩm này phù hợp nhất với nhóm độc giả nào (độ tuổi, gu đọc, mục tiêu học tập/giải trí), có hợp làm quà tặng (sinh nhật, Giáng Sinh, tự thưởng) không, kèm mẹo mua tiết kiệm tại Sách Hay (freeship đơn từ 250.000 ₫ hoặc săn voucher tại /hoi-sach-online và /account#vouchers).',
+            'pairings' => 'Từ danh sách SACH_CUNG_GU_CO_SAN bên dưới, chọn 2–3 cuốn kết hợp ăn ý nhất để đọc kèm hoặc mua chung với sản phẩm này. Giải thích ngắn gọn vì sao nên đọc/mua kèm và BẮT BUỘC gắn mã [[id]] ngay sau tên từng cuốn được gợi ý.',
+            'ask' => 'Giải đáp trực tiếp, sâu sắc và trung thực câu hỏi của khách về cuốn sách/sản phẩm này: "' . $question . '". Nếu gợi ý thêm sách liên quan từ SACH_CUNG_GU_CO_SAN thì gắn mã [[id]].',
+        };
+
+        $system = <<<PROMPT
+Bạn là **Chuyên gia điểm sách & tư vấn xuất bản của nhà sách Sách Hay**. Trả lời bằng tiếng Việt tinh tế, giàu chiều sâu, súc tích (khoảng 90–170 từ), dùng `**chữ đậm**` và gạch đầu dòng `•` dễ đọc.
+Quy tắc:
+- Bám sát 100% thông tin thật trong THONG_TIN_SAN_PHAM (giá, tác giả, NXB, tồn kho) kết hợp kiến thức văn học/xuất bản chính xác về tác phẩm (nếu bạn biết rõ tác phẩm này; nếu là vật phẩm trang trí/văn phòng phẩm thì phân tích công năng, thẩm mỹ & dịp sử dụng).
+- Không dùng tiêu đề `###`, không chèn link `https://...`.
+- Chỉ gắn mã `[[id]]` cho các sản phẩm khác nằm trong SACH_CUNG_GU_CO_SAN khi cần gợi ý đọc kèm.
+
+THONG_TIN_SAN_PHAM:
+{$bookSheet}
+
+SACH_CUNG_GU_CO_SAN:
+PROMPT . "\n" . ($relatedLines !== [] ? implode("\n", $relatedLines) : '(không có)');
+
+        [$rawReply, $provider] = $this->dispatchSimplePrompt($system, $taskPrompt, false, 700);
+        if (trim($rawReply) === '') {
+            $provider = 'local-catalog';
+            $rawReply = $this->describeSingleBookDetail($target, $mode === 'ask' ? self::normalize($question) : 'noi dung tom tat');
+            if ($mode === 'pairings' && $relatedSlice !== []) {
+                $rawReply = "Các tựa sách cùng gu đang sẵn hàng để bạn đọc kèm với **“{$target['title']}”**:\n"
+                    . $this->formatBookBullets(array_slice($relatedSlice, 0, 3));
+            }
+        }
+
+        [$cleanReply, $matchedBooks] = $this->finalizeAiReplyWithBooks($rawReply, $byId, 3, $bookId);
+        if ($mode === 'pairings' && $matchedBooks === [] && $relatedSlice !== []) {
+            foreach (array_slice($relatedSlice, 0, 3) as $rb) {
+                $matchedBooks[] = self::publicBook($rb);
+            }
+        }
+
+        return [
+            'reply' => $cleanReply,
+            'books' => $matchedBooks,
+            'provider' => $provider,
+            'mode' => $mode,
+        ];
+    }
+
+    /**
+     * Trợ lý AI chọn sách thông minh theo tâm trạng, nhu cầu & ngân sách trên trang Danh mục (/books).
+     *
+     * @return array{reply: string, books: list<array<string, mixed>>, provider: string}
+     */
+    public function smartFinder(string $query, string $category = ''): array
+    {
+        $query = trim(self::scrubPii(mb_substr($query, 0, 360, 'UTF-8')));
+        if (mb_strlen($query, 'UTF-8') < 2) {
+            Http::invalid('Vui lòng mô tả nhu cầu hoặc tâm trạng đọc sách của bạn.');
+        }
+
+        $index = $this->getIndexedBooks();
+        $byId = [];
+        foreach ($index as $b) {
+            $byId[(string) $b['id']] = $b;
+        }
+
+        $searchQuery = $category !== '' ? ($query . ' ' . $category) : $query;
+        $candidates = $this->retrieveRelevantBooks($index, $searchQuery, [], 12);
+        if ($category !== '') {
+            $catPreferred = array_values(array_filter(
+                $candidates,
+                static fn(array $b): bool => strcasecmp((string) ($b['category'] ?? ''), $category) === 0
+            ));
+            if (count($catPreferred) >= 3) {
+                $others = array_values(array_filter(
+                    $candidates,
+                    static fn(array $b): bool => strcasecmp((string) ($b['category'] ?? ''), $category) !== 0
+                ));
+                $candidates = array_merge($catPreferred, $others);
+            }
+        }
+
+        $candLines = [];
+        foreach (array_slice($candidates, 0, 10) as $b) {
+            $saleTxt = ((int) ($b['discountPercent'] ?? 0)) > 0 ? " (-{$b['discountPercent']}%)" : '';
+            $stockTxt = !empty($b['inStock']) ? ('còn ' . (int) ($b['stock'] ?? 1)) : 'tạm hết';
+            $candLines[] = sprintf(
+                '[[%s]] %s | %s | Giá: %s%s | Mục: %s | %s | Đã bán: %d | %s',
+                $b['id'],
+                $b['title'],
+                $b['author'],
+                $b['priceFormatted'],
+                $saleTxt,
+                $b['category'] ?: 'Sách',
+                $stockTxt,
+                (int) ($b['soldCount'] ?? 0),
+                mb_substr((string) ($b['description'] ?? ''), 0, 160, 'UTF-8')
+            );
+        }
+
+        $catHint = $category !== '' ? " (Ưu tiên danh mục đang xem: {$category})" : '';
+        $system = <<<PROMPT
+Bạn là **Giám tuyển sách AI (Book Curator) của nhà sách Sách Hay**. Dựa trên yêu cầu tự nhiên của độc giả{$catHint}, hãy chọn ra **3 đến 4 sản phẩm phù hợp nhất** từ KHO_UNG_VIEN_THAT bên dưới.
+Quy tắc bắt buộc:
+- CHỈ chọn sản phẩm có thật trong KHO_UNG_VIEN_THAT, ưu tiên sản phẩm còn hàng và khớp đúng ngân sách/tâm trạng khách nêu.
+- LUÔN gắn mã `[[id]]` ngay sau tên từng cuốn được chọn (ví dụ: **“Nhà Giả Kim”** [[book-02]]).
+- Trình bày ngắn gọn trong 3–4 gạch đầu dòng `•`, nêu rõ vì sao cuốn đó hợp với yêu cầu + mức giá thật. Không dùng tiêu đề `###`, không chèn URL `https://...`.
+
+KHO_UNG_VIEN_THAT:
+PROMPT . "\n" . ($candLines !== [] ? implode("\n", $candLines) : '(trống)');
+
+        [$rawReply, $provider] = $this->dispatchSimplePrompt($system, 'Yêu cầu tìm sách của độc giả: ' . $query, false, 650);
+        if (trim($rawReply) === '') {
+            $provider = 'local-catalog';
+            $picks = array_slice($candidates, 0, 4);
+            $rawReply = $picks !== []
+                ? "Gợi ý chọn lọc từ kho Sách Hay khớp nhất với yêu cầu của bạn:\n" . $this->formatBookBullets($picks)
+                : 'Hiện chưa tìm thấy sản phẩm khớp chính xác, bạn thử mô tả thêm thể loại hoặc mức giá mong muốn nhé!';
+        }
+
+        [$cleanReply, $matchedBooks] = $this->finalizeAiReplyWithBooks($rawReply, $byId, 4);
+        if ($matchedBooks === [] && $candidates !== []) {
+            foreach (array_slice($candidates, 0, 4) as $fallbackBook) {
+                $matchedBooks[] = self::publicBook($fallbackBook);
+            }
         }
 
         return [
@@ -773,6 +997,141 @@ final class BookChatbot
             'books' => $matchedBooks,
             'provider' => $provider,
         ];
+    }
+
+    /**
+     * Trợ lý AI dành riêng cho Quản trị viên (/admin): phân tích kinh doanh-tồn kho & tự viết mô tả sách chuẩn SEO.
+     *
+     * @param array<string, mixed> $input
+     * @return array{reply: string, provider: string, task: string}
+     */
+    public function adminAssist(string $task, array $input): array
+    {
+        if ($task === 'write_description') {
+            $title = trim(mb_substr((string) ($input['title'] ?? ''), 0, 200, 'UTF-8'));
+            if ($title === '') {
+                Http::invalid('Vui lòng nhập Tên sách trước khi nhờ AI viết mô tả.');
+            }
+            $author = trim(mb_substr((string) ($input['author'] ?? ''), 0, 140, 'UTF-8'));
+            $publisher = trim(mb_substr((string) ($input['publisher'] ?? ''), 0, 140, 'UTF-8'));
+            $category = trim(mb_substr((string) ($input['category'] ?? ''), 0, 100, 'UTF-8'));
+            $notes = trim(mb_substr((string) ($input['notes'] ?? ''), 0, 300, 'UTF-8'));
+
+            $system = 'Bạn là biên tập viên xuất bản cao cấp của nhà sách Sách Hay. Hãy viết phần giới thiệu nội dung sản phẩm bằng tiếng Việt chuẩn mực, cuốn hút, giàu thông tin và tối ưu chuyển đổi mua hàng (khoảng 110–170 từ, chia 2 đoạn văn ngắn tự nhiên). QUY TẮC: Trả về THUẦN văn bản mô tả (không dùng ký hiệu markdown **, ###, hay lời dẫn như "Dưới đây là mô tả..."). Không bịa giải thưởng hay thông số kỹ thuật không chắc chắn.';
+            $userPrompt = implode("\n", array_filter([
+                'Tên ấn phẩm / sản phẩm: ' . $title,
+                $author !== '' ? ('Tác giả / Thương hiệu: ' . $author) : '',
+                $publisher !== '' ? ('Nhà xuất bản: ' . $publisher) : '',
+                $category !== '' ? ('Danh mục: ' . $category) : '',
+                $notes !== '' ? ('Ghi chú thêm: ' . $notes) : '',
+            ]));
+
+            [$raw, $provider] = $this->dispatchSimplePrompt($system, $userPrompt, false, 550);
+            $clean = trim(preg_replace('/[*#`]+/u', '', $raw) ?? $raw);
+            if ($clean === '') {
+                $provider = 'local-catalog';
+                $authorPart = $author !== '' ? " của {$author}" : '';
+                $catPart = $category !== '' ? " thuộc nhóm {$category}" : '';
+                $pubPart = $publisher !== '' ? " Ấn bản chính hãng từ {$publisher}," : ' Ấn bản chính hãng,';
+                $clean = "{$title}{$authorPart} là lựa chọn nổi bật{$catPart} được đông đảo độc giả tại Sách Hay yêu thích nhờ nội dung sâu sắc, trình bày mạch lạc và giá trị ứng dụng bền vững.\n\n{$pubPart} chất lượng in ấn sắc nét, phù hợp để đọc nghiền ngẫm, bổ sung vào tủ sách gia đình hoặc làm quà tặng ý nghĩa cho bạn bè, người thân.";
+            }
+
+            return [
+                'reply' => $clean,
+                'provider' => $provider,
+                'task' => 'write_description',
+            ];
+        }
+
+        if ($task === 'business_brief') {
+            $statsRow = $this->db->one(
+                "SELECT
+                    COUNT(*) AS total_books,
+                    SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) AS active_books,
+                    SUM(CASE WHEN active=1 AND stock <= 0 THEN 1 ELSE 0 END) AS out_of_stock,
+                    SUM(CASE WHEN active=1 AND stock > 0 AND stock <= 5 THEN 1 ELSE 0 END) AS low_stock,
+                    SUM(CASE WHEN active=1 AND discount_percent > 0 THEN 1 ELSE 0 END) AS on_sale
+                 FROM books"
+            ) ?: [];
+
+            $orderStats = $this->db->one(
+                "SELECT
+                    COUNT(*) AS total_orders,
+                    COALESCE(SUM(CASE WHEN status != 'cancelled' THEN total ELSE 0 END), 0) AS gross_revenue,
+                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_orders,
+                    SUM(CASE WHEN status = 'confirmed' OR status = 'shipping' THEN 1 ELSE 0 END) AS active_fulfillment,
+                    SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_orders,
+                    SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_orders
+                 FROM orders"
+            ) ?: [];
+
+            $lowStockRows = $this->db->run(
+                "SELECT title, stock, sold_count, category FROM books WHERE active=1 AND stock <= 5 ORDER BY stock ASC, sold_count DESC LIMIT 6"
+            )->fetchAll();
+            $topSellers = $this->db->run(
+                "SELECT title, price, stock, sold_count, discount_percent, category FROM books WHERE active=1 ORDER BY sold_count DESC LIMIT 6"
+            )->fetchAll();
+            $catBreakdown = $this->db->run(
+                "SELECT COALESCE(NULLIF(TRIM(category),''), 'Khác') AS cat, COUNT(*) AS cnt, SUM(stock) AS sum_stock, SUM(sold_count) AS sum_sold
+                 FROM books WHERE active=1 GROUP BY cat ORDER BY sum_sold DESC LIMIT 8"
+            )->fetchAll();
+
+            $lowLines = array_map(
+                static fn(array $r): string => sprintf('%s (tồn: %d, đã bán: %d, mục: %s)', $r['title'], (int) $r['stock'], (int) $r['sold_count'], $r['category'] ?: 'Sách'),
+                $lowStockRows
+            );
+            $topLines = array_map(
+                static fn(array $r): string => sprintf('%s (đã bán: %d, tồn: %d, giá: %s₫, giảm: %d%%)', $r['title'], (int) $r['sold_count'], (int) $r['stock'], number_format((int) $r['price'], 0, ',', '.'), (int) $r['discount_percent']),
+                $topSellers
+            );
+            $catLines = array_map(
+                static fn(array $r): string => sprintf('%s: %d mã, tổng tồn %d, tổng bán %d', $r['cat'], (int) $r['cnt'], (int) $r['sum_stock'], (int) $r['sum_sold']),
+                $catBreakdown
+            );
+
+            $metricsText = implode("\n", [
+                sprintf('- Kho hàng: %d sản phẩm đang bán (%d đang giảm giá, %d sắp hết hàng <=5 cuốn, %d hết hàng = 0).', (int) ($statsRow['active_books'] ?? 0), (int) ($statsRow['on_sale'] ?? 0), (int) ($statsRow['low_stock'] ?? 0), (int) ($statsRow['out_of_stock'] ?? 0)),
+                sprintf('- Đơn hàng: tổng %d đơn | Doanh thu hợp lệ: %s ₫ | Chờ xác nhận: %d | Đang giao/xử lý: %d | Hoàn thành: %d | Đã hủy: %d.', (int) ($orderStats['total_orders'] ?? 0), number_format((int) ($orderStats['gross_revenue'] ?? 0), 0, ',', '.'), (int) ($orderStats['pending_orders'] ?? 0), (int) ($orderStats['active_fulfillment'] ?? 0), (int) ($orderStats['completed_orders'] ?? 0), (int) ($orderStats['cancelled_orders'] ?? 0)),
+                '- Top bán chạy nhất: ' . ($topLines !== [] ? implode(' | ', $topLines) : 'Chưa có'),
+                '- Mã cảnh báo tồn kho thấp/hết hàng: ' . ($lowLines !== [] ? implode(' | ', $lowLines) : 'Không có mã nào dưới ngưỡng cảnh báo (tất cả đều dồi dào)'),
+                '- Cơ cấu danh mục theo sức bán: ' . implode(' | ', $catLines),
+                '- Các chiến dịch đang chạy trên storefront: Hội Sách Online & Vòng Quay May Mắn (/hoi-sach-online), Không gian trang trí Giáng Sinh (/giang-sinh), Vũ trụ Anime Lab 6 thế giới tương tác (/manga), Flash Sale Giờ Vàng.',
+            ]);
+
+            $system = <<<PROMPT
+Bạn là **Giám đốc Vận hành & Phân tích Thương mại điện tử AI (AI Retail Advisor)** của nhà sách Sách Hay. Dựa CHÍNH XÁC 100% trên số liệu SQLite thời gian thực bên dưới, hãy lập bản báo cáo điều hành ngắn gọn, sắc bén bằng tiếng Việt cho Admin.
+Cấu trúc 4 mục dùng `**Tiêu đề mục**` và gạch đầu dòng `•`:
+1. **Chẩn đoán doanh thu & xử lý đơn hàng**
+2. **Cảnh báo tồn kho & kế hoạch nhập hàng**
+3. **Đề xuất đẩy doanh số theo chiến dịch** (tận dụng các mã bán chạy, Hội Sách Online, Giáng Sinh, Anime Lab)
+4. **3 việc Admin nên làm ngay hôm nay**
+Không dùng `###`, không bịa con số khác với dữ liệu thực tế.
+
+SO_LIEU_THUC_TE:
+{$metricsText}
+PROMPT;
+
+            [$raw, $provider] = $this->dispatchSimplePrompt($system, 'Hãy phân tích tình hình vận hành nhà sách Sách Hay ngay lúc này và đề xuất hành động cụ thể.', true, 850);
+            if (trim($raw) === '') {
+                $provider = 'local-catalog';
+                $raw = "**1. Chẩn đoán doanh thu & đơn hàng**\n"
+                    . sprintf("• Tổng doanh thu hợp lệ đạt **%s ₫** trên **%d đơn hàng** (đang có **%d đơn chờ xác nhận** cần xử lý sớm).\n\n", number_format((int) ($orderStats['gross_revenue'] ?? 0), 0, ',', '.'), (int) ($orderStats['total_orders'] ?? 0), (int) ($orderStats['pending_orders'] ?? 0))
+                    . "**2. Cảnh báo tồn kho**\n"
+                    . sprintf("• Hiện có **%d sản phẩm đang bán**, trong đó **%d mã sắp chạm đáy (<= 5)** và **%d mã hết hàng**.\n", (int) ($statsRow['active_books'] ?? 0), (int) ($statsRow['low_stock'] ?? 0), (int) ($statsRow['out_of_stock'] ?? 0))
+                    . ($lowLines !== [] ? '• Cần ưu tiên bổ sung: ' . implode('; ', array_slice($lowLines, 0, 4)) . ".\n\n" : "• Toàn bộ mã chủ lực đều đang đủ tồn kho an toàn.\n\n")
+                    . "**3. Hành động ưu tiên hôm nay**\n"
+                    . "• Duyệt ngay các đơn chờ xác nhận và ghim các đầu sách bán chạy lên Flash Sale / Hội Sách Online.";
+            }
+
+            $clean = preg_replace('~https?://\S+~iu', '', trim($raw)) ?? trim($raw);
+            return [
+                'reply' => $clean,
+                'provider' => $provider,
+                'task' => 'business_brief',
+            ];
+        }
+
+        Http::invalid('Tác vụ AI quản trị không hợp lệ.');
     }
 
     /**
@@ -890,7 +1249,8 @@ final class BookChatbot
             '- Chính sách vận chuyển & đổi trả: Miễn phí giao hàng toàn quốc đơn từ 250.000 ₫; đổi trả miễn phí trong 7 ngày nếu lỗi in ấn/vận chuyển; cam kết 100% sách chính hãng.',
             '- Thanh toán: ' . implode('; ', $payMethods) . '.',
             '- Hội viên: Đăng ký tại /account được tặng 150 Sách Xu và tích điểm 2% giá trị mọi đơn hàng hoàn thành.',
-            '- Đường dẫn nội bộ trên web (có thể gợi ý dạng /ten-trang): /books (tất cả sách), /mo-hinh (khu vực MÔ HÌNH: Gundam, Figure, Keeppley, xe mô hình, Blind Box), /books?sort=sale (Flash Sale Giờ Vàng), /cart (giỏ hàng), /checkout (thanh toán), /orders (tra cứu & hủy đơn), /account#vouchers (kho voucher), /about (giới thiệu & form liên hệ).',
+            '- Trải nghiệm & Chiến dịch nổi bật trên web: /hoi-sach-online (Hội Sách Online & Vòng Quay May Mắn 100% trúng voucher đến 100.000 ₫), /giang-sinh (Không gian trang trí Giáng Sinh ấm áp: cây thông phủ tuyết, thú bông Noel, quả cầu tuyết, đèn LED, sách tranh Giáng Sinh NXB Kim Đồng), /manga (Vũ trụ Anime Lab tương tác 6 thế giới tiếng Việt: One Piece /manga/one-piece, Naruto Tiên Nhân Thuật /manga/naruto, Đại Chiến Titan /manga/shingeki, Đấu Trường Chọn Nhân Vật /manga/chon-nhan-vat, Vô Lượng Không Xứ /manga/vo-luong-khong-xu, Hắc Nguyệt Trảm Kích /manga/kiem-khi-cuc-y).',
+            '- Đường dẫn mua sắm nội bộ (có thể gợi ý dạng /ten-trang): /books (tất cả sách), /danh-muc/manga-comic (truyện tranh Manga NXB Kim Đồng & NXB Trẻ), /danh-muc/van-phong-pham (văn phòng phẩm & học cụ), /books?sort=sale (Flash Sale Giờ Vàng), /cart (giỏ hàng), /checkout (thanh toán), /orders (tra cứu & hủy đơn), /account#vouchers (kho voucher), /about (giới thiệu & form liên hệ).',
             sprintf('- Quy mô kho hiện tại: %d sản phẩm (%d còn hàng, %d đang giảm giá). Danh mục: %s.', $snap['totalItems'], $snap['totalInStock'], $snap['onSaleCount'], implode(', ', $catTextParts)),
             sprintf('- Kho Voucher đang hoạt động (%d mã): Freeship [%s]; Giảm %% [%s]; Giảm tiền [%s]. Xem đủ tại /account#vouchers.', count($snap['vouchers']), implode('; ', $shipVouchers), implode('; ', $pctVouchers), implode('; ', $fixVouchers)),
         ];
@@ -915,7 +1275,7 @@ Nguyên tắc trò chuyện:
    - Nếu khách hỏi đích danh một tựa sách/tác giả KHÔNG có trong DANH_MỤC, hãy nói rõ hiện kho Sách Hay chưa có cuốn đó (vẫn có thể chia sẻ đôi nét kiến thức về tác phẩm/chủ đề đó nếu bạn biết, rồi gợi ý các tựa sách gần nhất đang có trong DANH_MỤC).
    - Khi nhắc tới sách có trong DANH_MỤC, LUÔN gắn kèm mã `[[id]]` ngay cạnh tên sách (ví dụ: “Đắc Nhân Tâm” [[book-03]]) để hệ thống tự gắn thẻ bấm vào xem/mua. Gợi ý tối đa 3-4 cuốn tiêu biểu mỗi lần.
 3. **Trình bày rõ ràng, dễ đọc**:
-   - Chỉ dùng `**chữ đậm**`, gạch đầu dòng `•`, xuống dòng thoáng, và đường dẫn nội bộ ngắn gọn như `/account#vouchers`, `/books?sort=sale`, `/mo-hinh`, `/orders`, `/about` (không dùng tiêu đề `###`, đường kẻ `---`, hay URL dạng `https://...`).
+   - Chỉ dùng `**chữ đậm**`, gạch đầu dòng `•`, xuống dòng thoáng, và đường dẫn nội bộ ngắn gọn như `/hoi-sach-online`, `/giang-sinh`, `/manga`, `/account#vouchers`, `/books?sort=sale`, `/orders`, `/about` (không dùng tiêu đề `###`, đường kẻ `---`, hay URL dạng `https://...`).
    - Không hỏi hay thu thập thông tin cá nhân nhạy cảm (SĐT, địa chỉ nhà riêng khách hàng, số thẻ).
 
 THONG_TIN_CUA_HANG:
@@ -958,6 +1318,23 @@ PROMPT;
             && (($_SERVER['HTTP_X_SACHHAY_SIMULATE_PRIMARY_DOWN'] ?? '') === '1' || !empty($payload['_simulatePrimaryDown']))
         ) {
             $simulatePrimaryDown = true;
+        }
+
+        $deepSeekKey = $simulatePrimaryDown ? 'INVALID_TEST_KEY' : Env::get('DEEPSEEK_API_KEY');
+        if ($deepSeekKey !== '') {
+            $dsPrimary = Env::get('DEEPSEEK_MODEL', 'deepseek-flash');
+            $dsPro = Env::get('DEEPSEEK_PRO_MODEL', 'deepseek-v4-pro');
+            $dsModels = $simulatePrimaryDown ? [$dsPrimary] : array_values(array_unique(array_filter([$dsPrimary, $dsPro, 'deepseek-chat'])));
+            foreach ($dsModels as $dsModel) {
+                try {
+                    $text = $this->callDeepSeek($deepSeekKey, $dsModel, $system, $enrichedHistory, 1050, 0.45);
+                    if (trim($text) !== '') {
+                        return [$text, 'deepseek'];
+                    }
+                } catch (Throwable $e) {
+                    error_log('Sách Hay AI (DeepSeek ' . $dsModel . '): ' . $e->getMessage());
+                }
+            }
         }
 
         $geminiKey = $simulatePrimaryDown ? 'INVALID_TEST_KEY' : Env::get('GEMINI_API_KEY');
@@ -1361,13 +1738,15 @@ PROMPT;
         if (preg_match('/\b(ban gi|nhung gi|the loai nao|danh muc nao|co may loai|bao nhieu sach|kho sach)\b/', $qClean)) {
             $catLines = [];
             foreach ($snap['catCounts'] as $cName => $cnt) {
-                $displayCat = $cName === Catalog::TOY_CATEGORY ? 'MÔ HÌNH (khu vực riêng /mo-hinh)' : $cName;
-                $catLines[] = "• **{$displayCat}:** {$cnt} sản phẩm";
+                if ($cName === Catalog::TOY_CATEGORY) {
+                    continue;
+                }
+                $catLines[] = "• **{$cName}:** {$cnt} sản phẩm";
             }
-            $catTotal = count($snap['catCounts']);
+            $catTotal = count($catLines);
             $sections[] = "Hiện Sách Hay có **{$snap['totalItems']} sản phẩm** (trong đó **{$snap['onSaleCount']}** sản phẩm đang giảm giá) chia thành {$catTotal} nhóm chính:\n"
                 . implode("\n", $catLines)
-                . "\nBạn có thể duyệt sách tại /books, xem khu vực MÔ HÌNH riêng tại /mo-hinh hoặc nhắn cho mình thể loại bạn thích nhé!";
+                . "\nBạn có thể duyệt sách tại /books, săn quà Noel tại /giang-sinh, quay thưởng tại /hoi-sach-online hoặc khám phá Vũ trụ Manga tương tác tại /manga nhé!";
         }
 
         if ($sections !== []) {
@@ -1725,7 +2104,111 @@ PROMPT;
     }
 
     /**
-     * Gọi nhà cung cấp dự phòng chuẩn OpenAI Chat Completions (Groq / OpenRouter).
+     * Gọi nhanh chuỗi nhà cung cấp AI cho các tính năng thông minh (PDP Insight, AI Finder, Admin AI).
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function dispatchSimplePrompt(string $system, string $userPrompt, bool $preferPro = false, int $maxTokens = 850): array
+    {
+        $history = [['role' => 'user', 'content' => $userPrompt]];
+
+        $deepSeekKey = Env::get('DEEPSEEK_API_KEY');
+        if ($deepSeekKey !== '') {
+            $dsFlash = Env::get('DEEPSEEK_MODEL', 'deepseek-flash');
+            $dsPro = Env::get('DEEPSEEK_PRO_MODEL', 'deepseek-v4-pro');
+            $order = $preferPro ? [$dsPro, $dsFlash] : [$dsFlash, $dsPro];
+            foreach (array_values(array_unique(array_filter($order))) as $dsModel) {
+                try {
+                    $text = $this->callDeepSeek($deepSeekKey, $dsModel, $system, $history, $maxTokens, 0.4);
+                    if (trim($text) !== '') {
+                        return [$text, 'deepseek'];
+                    }
+                } catch (Throwable $e) {
+                    error_log('Sách Hay AI Simple (DeepSeek ' . $dsModel . '): ' . $e->getMessage());
+                }
+            }
+        }
+
+        $geminiKey = Env::get('GEMINI_API_KEY');
+        if ($geminiKey !== '') {
+            $gModel = Env::get('GEMINI_MODEL', 'gemini-3.5-flash-lite');
+            try {
+                $text = $this->callGemini($geminiKey, $gModel, $system, $history);
+                if (trim($text) !== '') {
+                    return [$text, 'gemini'];
+                }
+            } catch (Throwable $e) {
+                error_log('Sách Hay AI Simple (Gemini): ' . $e->getMessage());
+            }
+        }
+
+        $groqKey = Env::get('GROQ_API_KEY');
+        if ($groqKey !== '') {
+            try {
+                $text = $this->callOpenAiCompatible(
+                    'https://api.groq.com/openai/v1/chat/completions',
+                    $groqKey,
+                    Env::get('GROQ_MODEL', 'llama-3.3-70b-versatile'),
+                    $system,
+                    $history,
+                    $maxTokens
+                );
+                if (trim($text) !== '') {
+                    return [$text, 'groq'];
+                }
+            } catch (Throwable $e) {
+                error_log('Sách Hay AI Simple (Groq): ' . $e->getMessage());
+            }
+        }
+
+        $openRouterKey = Env::get('OPENROUTER_API_KEY');
+        if ($openRouterKey !== '') {
+            try {
+                $text = $this->callOpenAiCompatible(
+                    'https://openrouter.ai/api/v1/chat/completions',
+                    $openRouterKey,
+                    Env::get('OPENROUTER_MODEL', 'meta-llama/llama-3.3-70b-instruct:free'),
+                    $system,
+                    $history,
+                    $maxTokens
+                );
+                if (trim($text) !== '') {
+                    return [$text, 'openrouter'];
+                }
+            } catch (Throwable $e) {
+                error_log('Sách Hay AI Simple (OpenRouter): ' . $e->getMessage());
+            }
+        }
+
+        return ['', 'local-catalog'];
+    }
+
+    /**
+     * Gọi DeepSeek Chat Completions API (deepseek-flash / deepseek-v4-pro).
+     *
+     * @param list<array{role:string, content:string}> $history
+     */
+    private function callDeepSeek(
+        string $apiKey,
+        string $model,
+        string $system,
+        array $history,
+        int $maxTokens = 1050,
+        float $temperature = 0.45
+    ): string {
+        return $this->callOpenAiCompatible(
+            'https://api.deepseek.com/chat/completions',
+            $apiKey,
+            $model,
+            $system,
+            $history,
+            $maxTokens,
+            $temperature
+        );
+    }
+
+    /**
+     * Gọi nhà cung cấp chuẩn OpenAI Chat Completions (DeepSeek / Groq / OpenRouter).
      *
      * @param list<array{role:string, content:string}> $history
      */
@@ -1734,18 +2217,25 @@ PROMPT;
         string $apiKey,
         string $model,
         string $system,
-        array $history
+        array $history,
+        int $maxTokens = 950,
+        ?float $temperature = null
     ): string {
         $messages = [['role' => 'system', 'content' => $system]];
         foreach ($history as $m) {
             $messages[] = ['role' => $m['role'], 'content' => $m['content']];
         }
 
-        $body = json_encode([
+        $payload = [
             'model' => $model,
             'messages' => $messages,
-            'max_tokens' => 950,
-        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            'max_tokens' => $maxTokens,
+        ];
+        if ($temperature !== null) {
+            $payload['temperature'] = $temperature;
+        }
+
+        $body = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
         [$status, $raw] = $this->httpPostJson(
             $endpoint,

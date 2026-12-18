@@ -3,7 +3,7 @@
     <section id="sh-chat-panel" role="dialog" aria-labelledby="sh-chat-title" hidden>
         <header class="sh-chat-head">
             <div class="sh-chat-head__info">
-                <small>SÁCH HAY · TRỢ LÝ AI</small>
+                <small>SÁCH HAY · TRỢ LÝ AI THÔNG MINH</small>
                 <h2 id="sh-chat-title">Tìm Sách Nhanh &amp; Tư Vấn AI</h2>
             </div>
             <div class="sh-chat-head__actions">
@@ -50,11 +50,11 @@
 
             <div class="sh-chat-quick" data-quick aria-label="Gợi ý câu hỏi nhanh">
                 <button type="button" data-prompt="Gợi ý giúp mình những cuốn sách bán chạy nhất đang có tại Sách Hay">🔥 Sách bán chạy</button>
-                <button type="button" data-prompt="Gợi ý giúp mình các mẫu mô hình Gundam, Figure, Keeppley nổi bật ở khu vực MÔ HÌNH">🤖 Khu vực MÔ HÌNH</button>
+                <button type="button" data-prompt="Giới thiệu Vũ trụ Manga tương tác và gợi ý các bộ truyện Manga đáng đọc nhất tại Sách Hay">🎌 Vũ trụ Manga &amp; Truyện</button>
+                <button type="button" data-prompt="Gợi ý quà tặng và đồ trang trí Giáng Sinh ấm áp đang giảm giá tại Sách Hay">🎄 Quà &amp; Đồ trang trí Noel</button>
+                <button type="button" data-prompt="Hiện Sách Hay có những mã giảm giá, Freeship và Vòng Quay May Mắn ở Hội Sách Online như thế nào?">🎡 Vòng quay &amp; Voucher 100K</button>
                 <button type="button" data-prompt="Hiện Sách Hay có sách nào đang Flash Sale giảm giá sâu không?">⚡ Flash Sale hôm nay</button>
-                <button type="button" data-prompt="Cửa hàng có những mã giảm giá hay mã freeship nào?">🎟️ Mã giảm giá &amp; Freeship</button>
-                <button type="button" data-prompt="Mình là người mới bắt đầu đọc sách kinh doanh và kỹ năng sống, gợi ý giúp mình cuốn dễ đọc">🌱 Sách cho người mới</button>
-                <button type="button" data-prompt="Địa chỉ cửa hàng Sách Hay ở đâu và liên hệ bằng cách nào?">📍 Địa chỉ &amp; Liên hệ</button>
+                <button type="button" data-prompt="Mình muốn tìm sách chữa lành tâm hồn hoặc phát triển bản thân dễ đọc dưới 120k">🌱 Sách hay dưới 120K</button>
             </div>
 
             <p class="sh-chat-status" role="status" aria-live="polite" hidden>

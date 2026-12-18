@@ -259,6 +259,36 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
 
 <section class="pdp-details-layout">
     <div class="pdp-left-stack">
+        <article class="pdp-card pdp-ai-panel" id="pdpAiPanel" data-book-id="<?= $e($book['id']) ?>">
+            <div class="pdp-ai-head">
+                <div>
+                    <span class="pdp-ai-badge">✨ TRỢ LÝ AI THÔNG MINH</span>
+                    <h2>Phân tích nhanh &amp; Hỏi đáp riêng về <?= $isNonBook ? 'sản phẩm' : 'cuốn sách' ?> này</h2>
+                </div>
+            </div>
+            <div class="pdp-ai-chips" role="group" aria-label="Chế độ phân tích AI">
+                <button type="button" class="pdp-ai-chip" data-action="pdp-ai-mode" data-ai-mode="summary">⚡ Tóm tắt cốt lõi 30s</button>
+                <button type="button" class="pdp-ai-chip" data-action="pdp-ai-mode" data-ai-mode="audience">🎯 Hợp với ai &amp; tặng quà</button>
+                <button type="button" class="pdp-ai-chip" data-action="pdp-ai-mode" data-ai-mode="pairings">🔗 Gợi ý <?= $isNonBook ? 'mua kèm' : 'đọc kèm' ?></button>
+            </div>
+            <form class="pdp-ai-form" id="pdpAiAskForm" novalidate>
+                <input
+                    type="text"
+                    id="pdpAiQuestion"
+                    maxlength="300"
+                    autocomplete="off"
+                    aria-label="Đặt câu hỏi cho AI về sản phẩm này"
+                    placeholder="<?= $isNonBook ? 'Hỏi AI về chất liệu, công năng, cách phối trang trí hoặc chọn quà...' : 'Hỏi AI riêng về cuốn này (vd: Sách có dễ đọc không? Ý nghĩa chính là gì?)...' ?>"
+                >
+                <button type="submit" id="pdpAiAskBtn">Hỏi AI</button>
+            </form>
+            <div class="pdp-ai-result" id="pdpAiResult" aria-live="polite" hidden>
+                <div class="pdp-ai-loading" id="pdpAiLoading" hidden>Trợ lý AI đang phân tích dữ liệu...</div>
+                <div class="pdp-ai-text" id="pdpAiText"></div>
+                <div class="pdp-ai-books" id="pdpAiBooks" hidden></div>
+            </div>
+        </article>
+
         <article class="pdp-card pdp-desc-panel">
             <div class="pdp-section-head">
                 <h2>📖 Giới thiệu nội dung</h2>

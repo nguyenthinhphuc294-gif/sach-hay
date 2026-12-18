@@ -2345,3 +2345,72 @@ body.admin-app-body [tabindex]:focus-visible {
     .inventory-actions button { padding: 6px; }
     #inventoryDialog { padding: 18px; }
 }
+
+/* ==========================================================================
+   ADMIN AI EXECUTIVE ADVISOR & SEO DESCRIPTION GENERATOR
+   ========================================================================== */
+.adm-ai-advisor-card {
+    background: linear-gradient(135deg, #fff9f7 0%, #ffffff 58%, #fefce8 100%);
+    border-color: #f3c1c3;
+}
+.adm-ai-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.16rem 0.56rem;
+    margin-bottom: 0.35rem;
+    border-radius: 999px;
+    background: var(--adm-brand-soft);
+    border: 1px solid #f3c1c3;
+    color: var(--adm-brand);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+.adm-ai-run-btn {
+    white-space: nowrap;
+}
+.adm-ai-brief-body {
+    margin-top: 0.9rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--adm-radius-sm);
+    background: #ffffff;
+    border: 1px solid var(--adm-border);
+    color: var(--adm-text);
+    font-size: 0.87rem;
+    line-height: 1.68;
+    white-space: pre-line;
+}
+.adm-ai-brief-body[hidden] {
+    display: none !important;
+}
+.adm-desc-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+.adm-desc-label-row label {
+    margin-bottom: 0 !important;
+}
+.adm-ai-write-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid #f3c1c3;
+    background: #fff5f5;
+    color: var(--adm-brand);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.adm-ai-write-btn:hover {
+    background: var(--adm-brand);
+    border-color: var(--adm-brand);
+    color: #ffffff;
+}

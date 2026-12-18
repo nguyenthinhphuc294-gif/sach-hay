@@ -22,6 +22,9 @@ final class Env
             $home = getenv('USERPROFILE') ?: getenv('HOME') ?: '';
             if ($home !== '') {
                 self::parseFile($home . '/.env', [
+                    'DEEPSEEK_API_KEY',
+                    'DEEPSEEK_MODEL',
+                    'DEEPSEEK_PRO_MODEL',
                     'GEMINI_API_KEY',
                     'GEMINI_MODEL',
                     'GROQ_API_KEY',

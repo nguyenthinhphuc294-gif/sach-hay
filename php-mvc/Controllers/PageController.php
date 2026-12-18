@@ -285,11 +285,11 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/onepiece/dist/manga-world.css?v=4'],
-                    ['href' => '/anime-lab/hud.css?v=2'],
+                    ['href' => '/anime-lab/hud.css?v=3'],
                 ],
                 'scripts' => [
                     '/onepiece/dist/manga-world.js?v=4',
-                    '/anime-lab/hud.js?v=1',
+                    '/anime-lab/hud.js?v=2',
                 ],
             ];
         }
@@ -303,12 +303,12 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/naruto/naruto.css?v=1'],
-                    ['href' => '/anime-lab/hud.css?v=2'],
+                    ['href' => '/anime-lab/hud.css?v=3'],
                 ],
                 'scripts' => [
                     '/anime-lab/vendor/gsap.min.js?v=3.12.5',
                     '/anime-lab/vendor/ScrollTrigger.min.js?v=3.12.5',
-                    '/anime-lab/hud.js?v=1',
+                    '/anime-lab/hud.js?v=2',
                     '/anime-lab/naruto/naruto.js?v=1',
                 ],
             ];
@@ -317,10 +317,10 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/shingeki/dist/shingeki.css?v=2'],
-                    ['href' => '/anime-lab/hud.css?v=2'],
+                    ['href' => '/anime-lab/hud.css?v=3'],
                 ],
                 'scripts' => [
-                    '/anime-lab/hud.js?v=1',
+                    '/anime-lab/hud.js?v=2',
                     '/anime-lab/shingeki/dist/shingeki.js?v=2',
                 ],
             ];
@@ -329,11 +329,11 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/arena/arena.css?v=1'],
-                    ['href' => '/anime-lab/hud.css?v=2'],
+                    ['href' => '/anime-lab/hud.css?v=3'],
                 ],
                 'scripts' => [
                     '/anime-lab/vendor/gsap.min.js?v=3.12.5',
-                    '/anime-lab/hud.js?v=1',
+                    '/anime-lab/hud.js?v=2',
                     '/anime-lab/arena/arena.js?v=1',
                 ],
             ];
@@ -342,10 +342,10 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/realms/realms.css?v=1'],
-                    ['href' => '/anime-lab/hud.css?v=2'],
+                    ['href' => '/anime-lab/hud.css?v=3'],
                 ],
                 'scripts' => [
-                    '/anime-lab/hud.js?v=1',
+                    '/anime-lab/hud.js?v=2',
                     $view === 'anime-gojo' ? '/anime-lab/realms/gojo.js?v=1' : '/anime-lab/realms/blade.js?v=1',
                 ],
             ];
@@ -369,13 +369,13 @@ final class PageController
             $scripts[] = '/js/fahasa-festival.js?v=1';
             $scripts[] = '/book-pairs.js?v=4';
         } elseif ($view === 'books' || $view === 'wishlist') {
-            $styles[] = ['href' => '/css/catalog.css?v=6'];
+            $styles[] = ['href' => '/css/catalog.css?v=7'];
             if ($view === 'books') {
-                $scripts[] = '/js/catalog.js?v=4';
+                $scripts[] = '/js/catalog.js?v=5';
             }
         } elseif ($view === 'book') {
-            $styles[] = ['href' => '/css/pdp.css?v=6'];
-            $scripts[] = '/js/pdp.js?v=4';
+            $styles[] = ['href' => '/css/pdp.css?v=7'];
+            $scripts[] = '/js/pdp.js?v=5';
         } elseif ($view === 'basket' || $view === 'checkout-success') {
             $styles[] = ['href' => '/css/checkout.css?v=4'];
             $scripts[] = '/js/checkout.js?v=4';
@@ -403,7 +403,7 @@ final class PageController
         }
         if ($showChatbox) {
             $styles[] = ['href' => '/support/chatbox.css?v=9'];
-            $scripts[] = '/support/chatbox.js?v=5';
+            $scripts[] = '/support/chatbox.js?v=6';
         }
 
         return ['styles' => $styles, 'scripts' => $scripts];

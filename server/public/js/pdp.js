@@ -166,6 +166,8 @@
         } else if (action === 'sample-add-cart') {
             closeModal(sampleModal);
             document.getElementById('pdpAddCartForm')?.requestSubmit();
+        } else if (action === 'pdp-ai-mode') {
+            runPdpAiInsight(actionEl.getAttribute('data-ai-mode') || 'summary', '', actionEl);
         }
     });
 
@@ -282,5 +284,176 @@
         } finally {
             if (submitBtn) submitBtn.disabled = false;
         }
+    });
+
+    /* 9. DeepSeek AI Book Analyst & Q&A */
+    const aiPanel = document.getElementById('pdpAiPanel');
+    const aiAskForm = document.getElementById('pdpAiAskForm');
+    const aiQuestionInput = document.getElementById('pdpAiQuestion');
+    const aiAskBtn = document.getElementById('pdpAiAskBtn');
+    const aiResultBox = document.getElementById('pdpAiResult');
+    const aiLoadingEl = document.getElementById('pdpAiLoading');
+    const aiTextEl = document.getElementById('pdpAiText');
+    const aiBooksEl = document.getElementById('pdpAiBooks');
+    let aiBusy = false;
+
+    function renderSafeAiMarkdown(container, rawText) {
+        container.textContent = '';
+        const lines = String(rawText || '')
+            .split(/\r?\n/)
+            .map(l => l.replace(/^\s*#{1,4}\s+/, '').replace(/^\s*[\*-]\s+/, '• ').trimEnd());
+        const cleaned = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+        const re = /(\*\*[^*\n]{1,220}\*\*|(?:^|[\s(])(\/(?:books(?:\/[a-zA-Z0-9_-]+|\?sort=sale)?|hoi-sach-online|giang-sinh|manga(?:\/[a-zA-Z0-9_-]+)?|danh-muc\/[a-zA-Z0-9_-]+|account(?:#[a-zA-Z0-9_-]+)?))(?=[.,;:!?)\s]|$))/g;
+        let last = 0;
+        let m;
+        while ((m = re.exec(cleaned)) !== null) {
+            const full = m[0];
+            let start = m.index;
+            if (m[2] && full[0] !== '/') start += full.indexOf('/');
+            if (start > last) container.append(document.createTextNode(cleaned.slice(last, start)));
+            if (m[2]) {
+                const a = document.createElement('a');
+                a.href = m[2];
+                a.className = 'pdp-ai-link';
+                a.textContent = m[2];
+                container.append(a);
+            } else if (full.startsWith('**') && full.endsWith('**')) {
+                const b = document.createElement('strong');
+                b.textContent = full.slice(2, -2);
+                container.append(b);
+            } else {
+                container.append(document.createTextNode(full));
+            }
+            last = m.index + full.length;
+        }
+        if (last < cleaned.length) container.append(document.createTextNode(cleaned.slice(last)));
+    }
+
+    async function quickAddCompanionBook(book, btn) {
+        const id = String(book?.id || '').trim();
+        if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) return;
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Đang thêm...';
+        try {
+            const fd = new FormData();
+            fd.set('csrf', csrfToken);
+            fd.set('action', 'add');
+            fd.set('book', id);
+            fd.set('quantity', '1');
+            const res = await fetch('/cart', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+                body: fd
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Lỗi giỏ hàng');
+            document.querySelectorAll('[data-cart-badge]').forEach(el => {
+                el.textContent = String(data.cartCount || 0);
+                if (data.cartCount > 0) el.style.display = 'flex';
+            });
+            btn.textContent = '✓ Đã thêm';
+            window.showToast?.(data.message || ('Đã thêm "' + (book.title || 'sách') + '" vào giỏ!'));
+            setTimeout(() => {
+                btn.textContent = orig;
+                btn.disabled = false;
+            }, 1500);
+        } catch (err) {
+            btn.textContent = orig;
+            btn.disabled = false;
+            window.showToast?.(err.message || 'Không thể thêm vào giỏ.', 'error');
+        }
+    }
+
+    function renderPdpAiCompanionBooks(books) {
+        if (!aiBooksEl) return;
+        aiBooksEl.textContent = '';
+        if (!Array.isArray(books) || !books.length) {
+            aiBooksEl.hidden = true;
+            return;
+        }
+        books.forEach(book => {
+            const card = document.createElement('div');
+            card.className = 'pdp-ai-book';
+            const link = document.createElement('a');
+            link.className = 'pdp-ai-book-main';
+            link.href = /^\/books\/[a-zA-Z0-9_-]+$/.test(String(book.url || '')) ? book.url : '/books';
+            const img = document.createElement('img');
+            img.src = book.image || '/media/hero-books.jpg';
+            img.alt = '';
+            img.width = 44;
+            img.height = 60;
+            img.loading = 'lazy';
+            const meta = document.createElement('div');
+            meta.className = 'pdp-ai-book-meta';
+            const t = document.createElement('strong');
+            t.textContent = String(book.title || '');
+            const p = document.createElement('span');
+            p.textContent = book.priceFormatted || ((Number(book.price || 0)).toLocaleString('vi-VN') + ' ₫');
+            meta.append(t, p);
+            link.append(img, meta);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pdp-ai-book-add';
+            const inStock = book.inStock !== false;
+            btn.disabled = !inStock;
+            btn.textContent = inStock ? '+ Thêm giỏ' : 'Tạm hết';
+            if (inStock) btn.addEventListener('click', () => quickAddCompanionBook(book, btn));
+
+            card.append(link, btn);
+            aiBooksEl.append(card);
+        });
+        aiBooksEl.hidden = false;
+    }
+
+    async function runPdpAiInsight(mode, question, triggerChip) {
+        if (!aiPanel || aiBusy) return;
+        const bookId = aiPanel.getAttribute('data-book-id') || '';
+        if (!bookId) return;
+
+        aiBusy = true;
+        aiPanel.querySelectorAll('.pdp-ai-chip').forEach(c => {
+            c.classList.toggle('is-active', c === triggerChip);
+            c.disabled = true;
+        });
+        if (aiAskBtn) aiAskBtn.disabled = true;
+        if (aiResultBox) aiResultBox.hidden = false;
+        if (aiLoadingEl) aiLoadingEl.hidden = false;
+        if (aiTextEl) aiTextEl.textContent = '';
+        if (aiBooksEl) aiBooksEl.hidden = true;
+
+        try {
+            const res = await fetch('/api/books/' + encodeURIComponent(bookId) + '/ai-insight', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-SachHay-Request': '1'
+                },
+                body: JSON.stringify({ mode, question })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || data.error || 'Trợ lý AI tạm bận.');
+            if (aiTextEl) renderSafeAiMarkdown(aiTextEl, data.reply || '');
+            renderPdpAiCompanionBooks(data.books || []);
+        } catch (err) {
+            if (aiTextEl) aiTextEl.textContent = err.message || 'Kết nối AI tạm gián đoạn, bạn thử lại sau ít giây nhé.';
+        } finally {
+            if (aiLoadingEl) aiLoadingEl.hidden = true;
+            aiBusy = false;
+            aiPanel.querySelectorAll('.pdp-ai-chip').forEach(c => { c.disabled = false; });
+            if (aiAskBtn) aiAskBtn.disabled = false;
+        }
+    }
+
+    aiAskForm?.addEventListener('submit', e => {
+        e.preventDefault();
+        const q = (aiQuestionInput?.value || '').trim();
+        if (!q) {
+            aiQuestionInput?.focus();
+            return;
+        }
+        runPdpAiInsight('ask', q, null);
     });
 })();

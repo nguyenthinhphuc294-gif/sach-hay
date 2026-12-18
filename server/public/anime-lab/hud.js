@@ -101,7 +101,13 @@
     badgeEl.className = 'alab-cart-count';
     badgeEl.textContent = String(cartCount);
     shopBtn.append(shopText, badgeEl);
-    blBar.appendChild(shopBtn);
+
+    const aiQuickBtn = document.createElement('button');
+    aiQuickBtn.type = 'button';
+    aiQuickBtn.className = 'alab-pill alab-ai-pill';
+    aiQuickBtn.textContent = '✨ Hỏi AI Anime';
+
+    blBar.append(shopBtn, aiQuickBtn);
     document.body.appendChild(blBar);
 
     // 3. Bottom-right Scene Chaining Pill (Next | <Title> ->)
@@ -174,12 +180,17 @@
             const body = new URLSearchParams({
                 csrf: csrf,
                 action: 'add',
+                book: bookId,
                 id: bookId,
                 quantity: '1'
             });
             const res = await fetch('/cart', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    Accept: 'application/json'
+                },
                 body: body.toString(),
                 credentials: 'same-origin'
             });
@@ -242,6 +253,84 @@
         list.appendChild(row);
     });
 
+    // 4b. Anime AI Lore & Reading Order Box inside Drawer
+    const seriesName = payload.seriesLabel || 'Manga & Anime';
+    const aiBox = document.createElement('div');
+    aiBox.className = 'alab-ai-box';
+
+    const aiBoxTitle = document.createElement('div');
+    aiBoxTitle.className = 'alab-ai-title';
+    aiBoxTitle.textContent = '✨ Trợ Lý AI Cốt Truyện & Thứ Tự Đọc (' + seriesName + ')';
+
+    const aiChips = document.createElement('div');
+    aiChips.className = 'alab-ai-chips';
+    [
+        ['📚 Thứ tự đọc & tập hay', 'Tư vấn thứ tự đọc và gợi ý các tập truyện ' + seriesName + ' đáng mua nhất tại Sách Hay'],
+        ['⚔️ Giải mã sức mạnh', 'Phân tích nhanh cốt truyện và hệ thống sức mạnh đặc sắc của ' + seriesName]
+    ].forEach(([lbl, prm]) => {
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'alab-ai-chip';
+        c.textContent = lbl;
+        c.addEventListener('click', () => askAnimeAi(prm));
+        aiChips.appendChild(c);
+    });
+
+    const aiForm = document.createElement('form');
+    aiForm.className = 'alab-ai-form';
+    const aiInput = document.createElement('input');
+    aiInput.type = 'text';
+    aiInput.maxLength = 240;
+    aiInput.placeholder = 'Hỏi AI về cốt truyện, nhân vật, tập truyện ' + seriesName + '...';
+    aiInput.setAttribute('aria-label', 'Hỏi AI về Manga');
+    const aiSend = document.createElement('button');
+    aiSend.type = 'submit';
+    aiSend.textContent = 'Hỏi';
+    aiForm.append(aiInput, aiSend);
+
+    const aiAnswer = document.createElement('div');
+    aiAnswer.className = 'alab-ai-answer';
+    aiAnswer.hidden = true;
+
+    let animeAiBusy = false;
+    async function askAnimeAi(qText) {
+        const q = String(qText || '').trim();
+        if (!q || animeAiBusy) return;
+        animeAiBusy = true;
+        aiInput.value = q;
+        aiSend.disabled = true;
+        aiAnswer.hidden = false;
+        aiAnswer.textContent = 'Trợ lý AI đang phân tích vũ trụ ' + seriesName + '...';
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-SachHay-Request': '1'
+                },
+                body: JSON.stringify({
+                    messages: [{ role: 'user', content: '[Đang xem thế giới ' + seriesName + '] ' + q }]
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || data.error || 'Trợ lý AI tạm bận.');
+            aiAnswer.textContent = String(data.reply || '').replace(/\*\*/g, '');
+        } catch (err) {
+            aiAnswer.textContent = err.message || 'Kết nối AI tạm gián đoạn, thử lại sau ít giây nhé.';
+        } finally {
+            animeAiBusy = false;
+            aiSend.disabled = false;
+        }
+    }
+
+    aiForm.addEventListener('submit', e => {
+        e.preventDefault();
+        askAnimeAi(aiInput.value);
+    });
+
+    aiBox.append(aiBoxTitle, aiChips, aiForm, aiAnswer);
+
     const foot = document.createElement('div');
     foot.className = 'alab-drawer-foot';
     const catA = document.createElement('a');
@@ -254,7 +343,7 @@
     cartA.textContent = 'Xem Giỏ & Đặt Mua →';
     foot.append(catA, cartA);
 
-    drawer.append(head, list, foot);
+    drawer.append(head, aiBox, list, foot);
     document.body.append(backdrop, drawer);
 
     function toggleDrawer(open) {
@@ -263,6 +352,10 @@
     }
 
     shopBtn.addEventListener('click', () => toggleDrawer(drawer.hidden));
+    aiQuickBtn.addEventListener('click', () => {
+        toggleDrawer(true);
+        setTimeout(() => aiInput.focus(), 40);
+    });
     closeBtn.addEventListener('click', () => toggleDrawer(false));
     backdrop.addEventListener('click', () => toggleDrawer(false));
     document.addEventListener('keydown', e => {

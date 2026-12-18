@@ -104,6 +104,53 @@ final class StoreController
         Http::json($bot->chat($payload));
     }
 
+    public function bookAiInsight(string $bookId): never
+    {
+        if (($_SERVER['HTTP_X_SACHHAY_REQUEST'] ?? '') !== '1') {
+            throw new ApiError(403, 'INVALID_REQUEST', 'Yêu cầu không hợp lệ.');
+        }
+        Http::verifySameOriginIfPresent();
+        (new Accounts($this->db))->limit('ai-insight', 60, 20);
+        $payload = Http::decode(Http::raw(4096));
+        $bot = new BookChatbot($this->db);
+        Http::json($bot->bookInsight(
+            $bookId,
+            (string) ($payload['mode'] ?? 'summary'),
+            (string) ($payload['question'] ?? '')
+        ));
+    }
+
+    public function booksAiFinder(): never
+    {
+        if (($_SERVER['HTTP_X_SACHHAY_REQUEST'] ?? '') !== '1') {
+            throw new ApiError(403, 'INVALID_REQUEST', 'Yêu cầu không hợp lệ.');
+        }
+        Http::verifySameOriginIfPresent();
+        (new Accounts($this->db))->limit('ai-finder', 60, 15);
+        $payload = Http::decode(Http::raw(4096));
+        $bot = new BookChatbot($this->db);
+        Http::json($bot->smartFinder(
+            (string) ($payload['query'] ?? ''),
+            (string) ($payload['category'] ?? '')
+        ));
+    }
+
+    public function adminAiAssist(): never
+    {
+        Http::enforceAdminEdgeProtection(true);
+        if (($_SERVER['HTTP_X_SACHHAY_REQUEST'] ?? '') !== '1') {
+            throw new ApiError(403, 'INVALID_REQUEST', 'Yêu cầu không hợp lệ.');
+        }
+        Http::verifySameOriginIfPresent();
+        if (!Accounts::adminAuthorized()) {
+            throw new ApiError(401, 'ADMIN_REQUIRED', 'Vui lòng đăng nhập lại trang quản trị.');
+        }
+        (new Accounts($this->db))->limit('admin-ai', 60, 25);
+        $payload = Http::decode(Http::raw(8192));
+        $bot = new BookChatbot($this->db);
+        Http::json($bot->adminAssist((string) ($payload['task'] ?? ''), $payload));
+    }
+
     public function bookbot(): never
     {
         $data = Http::input(2048);

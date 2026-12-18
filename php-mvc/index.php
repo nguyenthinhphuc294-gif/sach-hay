@@ -195,6 +195,8 @@ try {
         $controller->catalog($method, $match[1], false);
     if (preg_match('~^/api/books/([a-zA-Z0-9_-]{1,80})/reviews$~D', $path, $match))
         $controller->bookReviews($method, $match[1]);
+    if ($method === 'POST' && preg_match('~^/api/books/([a-zA-Z0-9_-]{1,80})/ai-insight$~D', $path, $match))
+        $controller->bookAiInsight($match[1]);
     if ($path === '/api/wishlist' || $path === '/api/wishlist/toggle' || $path === '/api/wishlist/hydrate')
         $controller->wishlist($method, substr($path, strlen('/api/wishlist')));
     if ($method === 'POST' && $path === '/api/orders/lookup')
@@ -205,6 +207,8 @@ try {
     if ($method === 'POST') {
         match ($path) {
             '/api/chat' => $controller->aiChat(),
+            '/api/books/ai-finder' => $controller->booksAiFinder(),
+            '/api/admin/ai-assist' => $controller->adminAiAssist(),
             '/api/contact' => $controller->contact(),
             '/api/bookbot' => $controller->bookbot(),
             '/api/payment/sepay-webhook' => $controller->webhook(),

@@ -236,7 +236,7 @@
 
   function safeInternalRoute(route) {
     if (typeof route !== 'string') return null;
-    return /^\/(?:books(?:\?sort=sale|\?category=[^\s<>"]+|\/[a-zA-Z0-9_-]+)?|about(?:#[a-zA-Z0-9_-]+)?|account(?:#[a-zA-Z0-9_-]+)?|orders|cart|checkout)$/.test(route)
+    return /^\/(?:books(?:\?sort=sale|\?category=[^\s<>"]+|\/[a-zA-Z0-9_-]+)?|hoi-sach-online|giang-sinh|manga(?:\/[a-zA-Z0-9_-]+)?|danh-muc\/[a-zA-Z0-9_-]+|about(?:#[a-zA-Z0-9_-]+)?|account(?:#[a-zA-Z0-9_-]+)?|orders|cart|checkout)$/.test(route)
       ? route
       : null;
   }
@@ -254,7 +254,7 @@
         return line;
       });
     const text = cleanedLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-    const tokenRe = /(\*\*[^*\n]{1,220}\*\*|\*[^*\n]{1,180}\*|`[^`\n]{1,100}`|(?:^|[\s(])(\/(?:books(?:\?sort=sale|\/[a-zA-Z0-9_-]+)?|about(?:#[a-zA-Z0-9_-]+)?|account(?:#[a-zA-Z0-9_-]+)?|orders|cart|checkout))(?=[.,;:!?)\s]|$))/g;
+    const tokenRe = /(\*\*[^*\n]{1,220}\*\*|\*[^*\n]{1,180}\*|`[^`\n]{1,100}`|(?:^|[\s(])(\/(?:books(?:\?sort=sale|\/[a-zA-Z0-9_-]+)?|hoi-sach-online|giang-sinh|manga(?:\/[a-zA-Z0-9_-]+)?|danh-muc\/[a-zA-Z0-9_-]+|about(?:#[a-zA-Z0-9_-]+)?|account(?:#[a-zA-Z0-9_-]+)?|orders|cart|checkout))(?=[.,;:!?)\s]|$))/g;
     let lastIdx = 0;
     let match;
 
@@ -770,4 +770,11 @@
       sendChatMessage(btn.dataset.prompt || btn.textContent);
     });
   }
+
+  window.SachHayOpenAiChat = promptText => {
+    openClosePanel(true);
+    if (typeof promptText === 'string' && promptText.trim() && !pendingChat) {
+      sendChatMessage(promptText.trim());
+    }
+  };
 })();

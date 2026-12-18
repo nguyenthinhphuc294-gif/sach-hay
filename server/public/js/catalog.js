@@ -198,4 +198,170 @@
             }
         }
     });
+
+    /* 6. DeepSeek AI Smart Book Finder */
+    const aiFinder = document.getElementById('catalogAiFinder');
+    const aiForm = document.getElementById('catalogAiFinderForm');
+    const aiInput = document.getElementById('catalogAiFinderInput');
+    const aiBtn = document.getElementById('catalogAiFinderBtn');
+    const aiRes = document.getElementById('catalogAiFinderResult');
+    const aiText = document.getElementById('catalogAiFinderText');
+    const aiCards = document.getElementById('catalogAiFinderCards');
+    const aiClose = document.getElementById('catalogAiFinderClose');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    let finderBusy = false;
+
+    function formatAiTextSafe(el, raw) {
+        el.textContent = '';
+        const text = String(raw || '')
+            .split(/\r?\n/)
+            .map(l => l.replace(/^\s*#{1,4}\s+/, '').replace(/^\s*[\*-]\s+/, '• ').trimEnd())
+            .join('\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+        const re = /(\*\*[^*\n]{1,220}\*\*)/g;
+        let last = 0;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+            if (m.index > last) el.append(document.createTextNode(text.slice(last, m.index)));
+            const strong = document.createElement('strong');
+            strong.textContent = m[0].slice(2, -2);
+            el.append(strong);
+            last = m.index + m[0].length;
+        }
+        if (last < text.length) el.append(document.createTextNode(text.slice(last)));
+    }
+
+    async function addFinderBookToCart(book, btn) {
+        const id = String(book?.id || '').trim();
+        if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) return;
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Đang thêm...';
+        try {
+            const fd = new FormData();
+            fd.set('csrf', csrfToken);
+            fd.set('action', 'add');
+            fd.set('book', id);
+            fd.set('quantity', '1');
+            const res = await fetch('/cart', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+                body: fd
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Lỗi giỏ hàng');
+            document.querySelectorAll('[data-cart-badge]').forEach(b => {
+                b.textContent = String(data.cartCount || 0);
+                if (data.cartCount > 0) b.style.display = 'flex';
+            });
+            btn.textContent = '✓ Đã thêm';
+            window.showToast?.(data.message || ('Đã thêm "' + (book.title || 'sách') + '" vào giỏ hàng!'));
+            setTimeout(() => {
+                btn.textContent = orig;
+                btn.disabled = false;
+            }, 1500);
+        } catch (err) {
+            btn.textContent = orig;
+            btn.disabled = false;
+            window.showToast?.(err.message || 'Không thể thêm vào giỏ.', 'error');
+        }
+    }
+
+    function renderFinderCards(books) {
+        if (!aiCards) return;
+        aiCards.textContent = '';
+        if (!Array.isArray(books) || !books.length) return;
+        books.forEach(book => {
+            const card = document.createElement('div');
+            card.className = 'cat-ai-card';
+
+            const link = document.createElement('a');
+            link.className = 'cat-ai-card-main';
+            link.href = /^\/books\/[a-zA-Z0-9_-]+$/.test(String(book.url || '')) ? book.url : '/books';
+
+            const img = document.createElement('img');
+            img.src = book.image || '/media/hero-books.jpg';
+            img.alt = '';
+            img.width = 48;
+            img.height = 66;
+            img.loading = 'lazy';
+
+            const body = document.createElement('div');
+            body.className = 'cat-ai-card-body';
+            const titleEl = document.createElement('strong');
+            titleEl.textContent = String(book.title || '');
+            const subEl = document.createElement('small');
+            subEl.textContent = [book.author, book.category].filter(Boolean).join(' · ');
+            const priceEl = document.createElement('span');
+            priceEl.textContent = book.priceFormatted || ((Number(book.price || 0)).toLocaleString('vi-VN') + ' ₫');
+            body.append(titleEl, subEl, priceEl);
+            link.append(img, body);
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'cat-ai-card-add';
+            const inStock = book.inStock !== false;
+            addBtn.disabled = !inStock;
+            addBtn.textContent = inStock ? '+ Thêm giỏ' : 'Tạm hết';
+            if (inStock) addBtn.addEventListener('click', () => addFinderBookToCart(book, addBtn));
+
+            card.append(link, addBtn);
+            aiCards.append(card);
+        });
+    }
+
+    async function runCatalogAiFinder(promptText) {
+        const q = String(promptText || '').trim();
+        if (!aiFinder || !q || finderBusy) return;
+        finderBusy = true;
+        if (aiInput) aiInput.value = q;
+        if (aiBtn) {
+            aiBtn.disabled = true;
+            aiBtn.textContent = 'Đang chọn...';
+        }
+        if (aiRes) aiRes.hidden = false;
+        if (aiText) aiText.textContent = 'Trợ lý AI đang rà soát kho sách Sách Hay cho bạn...';
+        if (aiCards) aiCards.textContent = '';
+
+        try {
+            const category = aiFinder.getAttribute('data-category') || '';
+            const res = await fetch('/api/books/ai-finder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-SachHay-Request': '1'
+                },
+                body: JSON.stringify({ query: q, category })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || data.error || 'Trợ lý AI đang bận.');
+            if (aiText) formatAiTextSafe(aiText, data.reply || '');
+            renderFinderCards(data.books || []);
+        } catch (err) {
+            if (aiText) aiText.textContent = err.message || 'Kết nối AI tạm gián đoạn, bạn thử lại sau ít giây nhé.';
+        } finally {
+            finderBusy = false;
+            if (aiBtn) {
+                aiBtn.disabled = false;
+                aiBtn.textContent = '✨ AI Chọn Sách';
+            }
+        }
+    }
+
+    aiForm?.addEventListener('submit', e => {
+        e.preventDefault();
+        runCatalogAiFinder(aiInput?.value || '');
+    });
+
+    aiFinder?.querySelectorAll('[data-ai-finder-prompt]').forEach(chip => {
+        chip.addEventListener('click', () => {
+            runCatalogAiFinder(chip.getAttribute('data-ai-finder-prompt') || '');
+        });
+    });
+
+    aiClose?.addEventListener('click', () => {
+        if (aiRes) aiRes.hidden = true;
+    });
 })();

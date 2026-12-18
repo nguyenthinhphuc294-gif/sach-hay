@@ -819,8 +819,120 @@
             case 'reset-voucher-filters':
                 window.resetVoucherFilters();
                 break;
+            case 'run-ai-brief':
+                runAdminAiBrief(actionBtn);
+                break;
+            case 'ai-write-desc':
+                runAdminAiWriteDescription(actionBtn);
+                break;
         }
     });
+
+    function renderAdminAiSafe(container, rawText) {
+        container.textContent = '';
+        const text = String(rawText || '')
+            .split(/\r?\n/)
+            .map((l) => l.replace(/^\s*#{1,4}\s+/, '').replace(/^\s*[\*-]\s+/, '• ').trimEnd())
+            .join('\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+        const re = /(\*\*[^*\n]{1,240}\*\*)/g;
+        let last = 0;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+            if (m.index > last) container.append(document.createTextNode(text.slice(last, m.index)));
+            const b = document.createElement('strong');
+            b.textContent = m[0].slice(2, -2);
+            container.append(b);
+            last = m.index + m[0].length;
+        }
+        if (last < text.length) container.append(document.createTextNode(text.slice(last)));
+    }
+
+    async function runAdminAiBrief(btn) {
+        const out = document.getElementById('admAiBriefOutput');
+        if (!out || (btn && btn.disabled)) return;
+        const origLabel = btn ? btn.textContent : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Đang phân tích kho & đơn hàng...';
+        }
+        out.hidden = false;
+        out.textContent = 'Trợ lý AI đang tổng hợp số liệu doanh thu, đơn chờ xử lý và tồn kho thực tế...';
+        try {
+            const res = await fetch('/api/admin/ai-assist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-SachHay-Request': '1'
+                },
+                body: JSON.stringify({ task: 'business_brief' })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || data.error || 'Không thể chạy phân tích AI.');
+            renderAdminAiSafe(out, data.reply || '');
+        } catch (err) {
+            out.textContent = err.message || 'Kết nối AI tạm gián đoạn, vui lòng thử lại.';
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = origLabel || '✨ Phân tích lại';
+            }
+        }
+    }
+
+    async function runAdminAiWriteDescription(btn) {
+        const titleEl = document.getElementById('inputTitle');
+        const authorEl = document.getElementById('inputAuthor');
+        const pubEl = document.getElementById('inputPublisher');
+        const catEl = document.getElementById('inputCategory');
+        const descEl = document.getElementById('inputDescription');
+        if (!titleEl || !descEl || (btn && btn.disabled)) return;
+
+        const title = (titleEl.value || '').trim();
+        if (!title) {
+            titleEl.focus();
+            alert('Vui lòng nhập Tên sách trước khi nhờ AI viết mô tả.');
+            return;
+        }
+
+        const orig = btn ? btn.textContent : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '✨ AI đang soạn mô tả...';
+        }
+        try {
+            const res = await fetch('/api/admin/ai-assist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-SachHay-Request': '1'
+                },
+                body: JSON.stringify({
+                    task: 'write_description',
+                    title,
+                    author: (authorEl?.value || '').trim(),
+                    publisher: (pubEl?.value || '').trim(),
+                    category: (catEl?.value || '').trim()
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || data.error || 'Không thể tạo mô tả tự động.');
+            if (data.reply) {
+                descEl.value = String(data.reply).trim();
+                descEl.focus();
+            }
+        } catch (err) {
+            alert(err.message || 'Kết nối AI tạm gián đoạn.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = orig || '✨ AI Tự Viết Mô Tả Chuẩn SEO';
+            }
+        }
+    }
 
     document.getElementById('searchRevenueOrder')?.addEventListener('input', () => window.filterRevenueTable());
     document.getElementById('liveSearchVoucher')?.addEventListener('input', () => window.filterVouchersTable());

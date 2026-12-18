@@ -279,6 +279,29 @@ $browseUrl = static function (array $params = []): string {
 
         <!-- Main Results Area -->
         <section class="catalog-main-panel">
+            <div class="cat-ai-finder" id="catalogAiFinder" data-category="<?= $e($category ?? '') ?>">
+                <div class="cat-ai-top">
+                    <span class="cat-ai-badge">✨ GIÁM TUYỂN AI</span>
+                    <div class="cat-ai-DynamicChips">
+                        <button type="button" class="cat-ai-chip" data-ai-finder-prompt="Gợi ý sách chữa lành tâm hồn, nhẹ nhàng dễ đọc dưới 100k">🌿 Chữa lành dưới 100K</button>
+                        <button type="button" class="cat-ai-chip" data-ai-finder-prompt="Gợi ý quà tặng và sách Giáng Sinh ấm áp ý nghĩa">🎄 Quà Giáng Sinh</button>
+                        <button type="button" class="cat-ai-chip" data-ai-finder-prompt="Gợi ý truyện Manga hoặc tiểu thuyết phiêu lưu kịch tính bán chạy nhất">🔥 Truyện kịch tính</button>
+                    </div>
+                </div>
+                <form class="cat-ai-form" id="catalogAiFinderForm" novalidate>
+                    <input type="text" id="catalogAiFinderInput" maxlength="240" autocomplete="off" aria-label="Mô tả cuốn sách bạn muốn AI tìm giúp" placeholder="Nhờ AI chọn sách theo gu, độ tuổi, ngân sách (vd: sách tư duy tài chính cho người mới dưới 150k)...">
+                    <button type="submit" id="catalogAiFinderBtn">✨ AI Chọn Sách</button>
+                </form>
+                <div class="cat-ai-result" id="catalogAiFinderResult" aria-live="polite" hidden>
+                    <div class="cat-ai-res-head">
+                        <strong>✨ Đề xuất tuyển chọn từ Trợ lý AI</strong>
+                        <button type="button" class="cat-ai-close" id="catalogAiFinderClose" aria-label="Đóng gợi ý AI">×</button>
+                    </div>
+                    <div class="cat-ai-text" id="catalogAiFinderText"></div>
+                    <div class="cat-ai-cards" id="catalogAiFinderCards"></div>
+                </div>
+            </div>
+
             <div class="catalog-toolbar">
                 <div class="toolbar-top-row">
                     <form action="<?= $e($catalogBasePath) ?>" method="get" class="catalog-inline-search">
