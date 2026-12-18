@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ANIME LAB — SHARED FLOATING NAVIGATION & REAL MANGA QUICK-SHOP DRAWER
+   ANIME LAB — SHARED FLOATING HUD & MANGA DRAWER (RED & WHITE EDITION)
    ========================================================================== */
 .alab-hud-top {
     position: fixed;
@@ -24,24 +24,24 @@ body.alab-shingeki-body .alab-hud-top {
     height: 36px;
     padding: 0 14px;
     border-radius: 999px;
-    background: rgba(11, 13, 20, 0.82);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #f1f5f9;
+    border: 1.5px solid #f4a5ae;
+    color: #991b1b;
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.01em;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    box-shadow: 0 6px 20px rgba(153, 27, 27, 0.2);
     transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
     white-space: nowrap;
 }
 
 .alab-pill:hover {
-    background: rgba(20, 24, 38, 0.96);
-    border-color: var(--alab-accent, #f59e0b);
+    background: #c92127;
+    border-color: #ffffff;
     color: #ffffff;
     transform: translateY(-1px);
 }
@@ -50,9 +50,14 @@ body.alab-shingeki-body .alab-hud-top {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--alab-accent, #f59e0b);
-    box-shadow: 0 0 10px var(--alab-accent, #f59e0b);
+    background: #c92127;
+    box-shadow: 0 0 8px rgba(201, 33, 39, 0.55);
     flex-shrink: 0;
+}
+
+.alab-pill:hover .alab-pill-dot {
+    background: #fde047;
+    box-shadow: 0 0 8px #fde047;
 }
 
 .alab-world-menu {
@@ -63,13 +68,12 @@ body.alab-shingeki-body .alab-hud-top {
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
-    min-width: 268px;
+    min-width: 272px;
     padding: 6px;
-    border-radius: 14px;
-    background: rgba(11, 13, 20, 0.96);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    border-radius: 15px;
+    background: #ffffff;
+    border: 2px solid #f5b5bc;
+    box-shadow: 0 18px 44px rgba(153, 27, 27, 0.24);
     display: grid;
     gap: 3px;
 }
@@ -83,25 +87,25 @@ body.alab-shingeki-body .alab-hud-top {
     align-items: center;
     gap: 9px;
     padding: 8px 11px;
-    border-radius: 9px;
-    color: #cbd5e1;
+    border-radius: 10px;
+    color: #1f1617;
     text-decoration: none;
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 700;
     transition: background 0.15s ease, color 0.15s ease;
 }
 
 .alab-world-item:hover,
 .alab-world-item.is-current {
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
+    background: #fff1f2;
+    color: #c92127;
 }
 
 .alab-world-item small {
     display: block;
     font-size: 10.5px;
-    font-weight: 500;
-    color: #94a3b8;
+    font-weight: 600;
+    color: #7c5c5e;
 }
 
 .alab-hud-bottom-left {
@@ -116,92 +120,27 @@ body.alab-shingeki-body .alab-hud-top {
 }
 
 .alab-shop-btn {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92));
-    border-color: rgba(245, 158, 11, 0.42);
+    background: linear-gradient(135deg, #b91c1c, #dc2626);
+    border-color: #ffffff;
+    color: #ffffff;
+}
+
+.alab-shop-btn:hover {
+    background: linear-gradient(135deg, #991b1b, #b91c1c);
+    border-color: #fde047;
+    color: #ffffff;
 }
 
 .alab-ai-pill {
-    background: linear-gradient(135deg, rgba(127, 29, 29, 0.9), rgba(15, 23, 42, 0.92));
-    border-color: rgba(251, 191, 36, 0.45);
-    color: #fde68a;
+    background: #ffffff;
+    border: 1.5px solid #e11d48;
+    color: #be123c;
 }
 
-.alab-ai-box {
-    padding: 12px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    background: rgba(255, 255, 255, 0.03);
-    display: grid;
-    gap: 8px;
-}
-
-.alab-ai-title {
-    font-size: 11.5px;
-    font-weight: 800;
-    color: #fbbf24;
-    letter-spacing: 0.02em;
-}
-
-.alab-ai-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.alab-ai-chip {
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    background: rgba(251, 191, 36, 0.1);
-    color: #fef3c7;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.alab-ai-chip:hover {
-    background: rgba(251, 191, 36, 0.24);
-}
-
-.alab-ai-form {
-    display: flex;
-    gap: 6px;
-}
-
-.alab-ai-form input {
-    flex: 1;
-    min-width: 0;
-    height: 33px;
-    padding: 0 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(9, 11, 18, 0.85);
-    color: #f8fafc;
-    font-size: 12px;
-}
-
-.alab-ai-form button {
-    height: 33px;
-    padding: 0 12px;
-    border-radius: 8px;
-    border: 0;
-    background: var(--alab-accent, #f59e0b);
-    color: #090b10;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.alab-ai-answer {
-    max-height: 155px;
-    overflow-y: auto;
-    padding: 9px 11px;
-    border-radius: 9px;
-    background: rgba(9, 11, 18, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #e2e8f0;
-    font-size: 12px;
-    line-height: 1.55;
-    white-space: pre-line;
+.alab-ai-pill:hover {
+    background: #e11d48;
+    border-color: #ffffff;
+    color: #ffffff;
 }
 
 .alab-cart-count {
@@ -211,8 +150,8 @@ body.alab-shingeki-body .alab-hud-top {
     height: 20px;
     padding: 0 6px;
     border-radius: 999px;
-    background: var(--alab-accent, #e11d48);
-    color: #090b10;
+    background: #fde047;
+    color: #7f1d1d;
     font-size: 11px;
     font-weight: 800;
 }
@@ -230,21 +169,25 @@ body.alab-has-corner-controls .alab-hud-next {
 }
 
 .alab-hud-next strong {
-    color: var(--alab-accent, #f59e0b);
-    font-weight: 700;
+    color: #c92127;
+    font-weight: 800;
+}
+
+.alab-hud-next .alab-pill:hover strong {
+    color: #fde047;
 }
 
 .alab-hud-sep {
-    color: rgba(255, 255, 255, 0.25);
+    color: #f4a5ae;
 }
 
-/* Slide-over Real Manga Quick-Shop Drawer */
+/* Slide-over Real Manga Quick-Shop Drawer — Crisp White & Crimson Red */
 .alab-drawer-backdrop {
     position: fixed;
     inset: 0;
     z-index: 9600;
-    background: rgba(4, 6, 12, 0.68);
-    backdrop-filter: blur(6px);
+    background: rgba(88, 12, 18, 0.34);
+    backdrop-filter: blur(4px);
 }
 
 .alab-drawer-backdrop[hidden],
@@ -257,20 +200,21 @@ body.alab-has-corner-controls .alab-hud-next {
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(410px, 94vw);
+    width: min(415px, 94vw);
     z-index: 9650;
-    background: #0d1018;
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-    color: #f8fafc;
+    background: #ffffff;
+    border-left: 2.5px solid #f4a5ae;
+    color: #1f1617;
     display: flex;
     flex-direction: column;
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-    box-shadow: -18px 0 50px rgba(0, 0, 0, 0.72);
+    box-shadow: -16px 0 44px rgba(153, 27, 27, 0.22);
 }
 
 .alab-drawer-head {
-    padding: 18px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 16px 18px;
+    background: linear-gradient(125deg, #9f1219, #c92127);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -287,28 +231,124 @@ body.alab-has-corner-controls .alab-hud-next {
 .alab-drawer-head p {
     margin: 3px 0 0;
     font-size: 11.5px;
-    color: #94a3b8;
+    color: #ffe4e6;
 }
 
 .alab-drawer-close {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(255, 255, 255, 0.06);
-    color: #f8fafc;
-    font-size: 18px;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 19px;
     cursor: pointer;
     display: grid;
     place-items: center;
+}
+
+.alab-drawer-close:hover {
+    background: #ffffff;
+    color: #c92127;
+}
+
+/* AI Lore & Reading Order Box inside White-Red Drawer */
+.alab-ai-box {
+    padding: 12px 16px;
+    border-bottom: 1.5px solid #f5ccd0;
+    background: #fff7f6;
+    display: grid;
+    gap: 8px;
+}
+
+.alab-ai-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #b91c1c;
+    letter-spacing: 0.02em;
+}
+
+.alab-ai-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.alab-ai-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #fda4af;
+    background: #ffffff;
+    color: #9f1239;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.alab-ai-chip:hover {
+    background: #c92127;
+    border-color: #c92127;
+    color: #ffffff;
+}
+
+.alab-ai-form {
+    display: flex;
+    gap: 6px;
+}
+
+.alab-ai-form input {
+    flex: 1;
+    min-width: 0;
+    height: 35px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1.5px solid #e7c2c5;
+    background: #ffffff;
+    color: #1f1617;
+    font-size: 12.5px;
+}
+
+.alab-ai-form input:focus {
+    border-color: #c92127;
+    outline: none;
+}
+
+.alab-ai-form button {
+    height: 35px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 0;
+    background: #c92127;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.alab-ai-form button:hover {
+    background: #9f1219;
+}
+
+.alab-ai-answer {
+    max-height: 155px;
+    overflow-y: auto;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: #ffffff;
+    border: 1px solid #f3ccd0;
+    color: #1f1617;
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-line;
 }
 
 .alab-drawer-list {
     flex: 1;
     overflow-y: auto;
     padding: 14px 16px;
+    background: #fdf9f8;
     display: grid;
-    gap: 12px;
+    gap: 11px;
 }
 
 .alab-book-row {
@@ -317,9 +357,16 @@ body.alab-has-corner-controls .alab-hud-next {
     gap: 12px;
     padding: 11px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #ffffff;
+    border: 1.5px solid #f3ccd0;
+    box-shadow: 0 3px 10px rgba(201, 33, 39, 0.05);
     align-items: center;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.alab-book-row:hover {
+    border-color: #c92127;
+    transform: translateY(-1px);
 }
 
 .alab-book-cover {
@@ -327,26 +374,27 @@ body.alab-has-corner-controls .alab-hud-next {
     height: 90px;
     object-fit: cover;
     border-radius: 7px;
-    background: #1e293b;
+    background: #fff1f2;
+    border: 1px solid #fce7e9;
 }
 
 .alab-book-title {
     display: block;
     font-size: 13px;
     font-weight: 700;
-    color: #f8fafc;
+    color: #1f1617;
     text-decoration: none;
     line-height: 1.35;
     margin-bottom: 4px;
 }
 
 .alab-book-title:hover {
-    color: var(--alab-accent, #f59e0b);
+    color: #c92127;
 }
 
 .alab-book-meta {
     font-size: 11px;
-    color: #94a3b8;
+    color: #7c5c5e;
     margin-bottom: 7px;
 }
 
@@ -361,14 +409,14 @@ body.alab-has-corner-controls .alab-hud-next {
 .alab-book-price {
     font-size: 13.5px;
     font-weight: 800;
-    color: #fbbf24;
+    color: #c92127;
 }
 
 .alab-book-buy {
     padding: 6px 12px;
     border-radius: 999px;
-    border: 0;
-    background: #e11d48;
+    border: 1px solid #c92127;
+    background: #c92127;
     color: #ffffff;
     font-size: 11.5px;
     font-weight: 700;
@@ -377,13 +425,14 @@ body.alab-has-corner-controls .alab-hud-next {
 }
 
 .alab-book-buy:hover {
-    background: #be123c;
+    background: #9f1219;
     transform: translateY(-1px);
 }
 
 .alab-drawer-foot {
-    padding: 14px 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 13px 16px;
+    background: #ffffff;
+    border-top: 1.5px solid #f3ccd0;
     display: flex;
     gap: 10px;
 }
@@ -394,19 +443,27 @@ body.alab-has-corner-controls .alab-hud-next {
     padding: 10px 12px;
     border-radius: 10px;
     font-size: 12.5px;
-    font-weight: 700;
+    font-weight: 800;
     text-decoration: none;
 }
 
 .alab-foot-cart {
-    background: #e11d48;
+    background: #c92127;
     color: #ffffff;
 }
 
+.alab-foot-cart:hover {
+    background: #9f1219;
+}
+
 .alab-foot-cat {
-    background: rgba(255, 255, 255, 0.08);
-    color: #e2e8f0;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #fff1f2;
+    color: #b91c1c;
+    border: 1.5px solid #fda4af;
+}
+
+.alab-foot-cat:hover {
+    background: #ffe4e6;
 }
 
 .alab-toast {
@@ -416,12 +473,13 @@ body.alab-has-corner-controls .alab-hud-next {
     z-index: 9800;
     padding: 10px 16px;
     border-radius: 10px;
-    background: #10b981;
-    color: #042f2e;
+    background: #ffffff;
+    border: 2px solid #c92127;
+    color: #b91c1c;
     font-family: 'Be Vietnam Pro', system-ui, sans-serif;
     font-size: 12.5px;
     font-weight: 800;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 10px 28px rgba(153, 27, 27, 0.22);
 }
 
 @media (max-width: 720px) {

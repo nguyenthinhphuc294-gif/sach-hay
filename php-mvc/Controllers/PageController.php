@@ -285,7 +285,7 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/onepiece/dist/manga-world.css?v=4'],
-                    ['href' => '/anime-lab/hud.css?v=3'],
+                    ['href' => '/anime-lab/hud.css?v=4'],
                 ],
                 'scripts' => [
                     '/onepiece/dist/manga-world.js?v=4',
@@ -295,7 +295,7 @@ final class PageController
         }
         if ($view === 'anime-lab-hub') {
             return [
-                'styles' => [['href' => '/anime-lab/hub/hub.css?v=1']],
+                'styles' => [['href' => '/anime-lab/hub/hub.css?v=2']],
                 'scripts' => ['/anime-lab/hub/hub.js?v=1'],
             ];
         }
@@ -303,7 +303,7 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/naruto/naruto.css?v=1'],
-                    ['href' => '/anime-lab/hud.css?v=3'],
+                    ['href' => '/anime-lab/hud.css?v=4'],
                 ],
                 'scripts' => [
                     '/anime-lab/vendor/gsap.min.js?v=3.12.5',
@@ -317,7 +317,7 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/anime-lab/shingeki/dist/shingeki.css?v=2'],
-                    ['href' => '/anime-lab/hud.css?v=3'],
+                    ['href' => '/anime-lab/hud.css?v=4'],
                 ],
                 'scripts' => [
                     '/anime-lab/hud.js?v=2',
@@ -328,8 +328,8 @@ final class PageController
         if ($view === 'anime-arena') {
             return [
                 'styles' => [
-                    ['href' => '/anime-lab/arena/arena.css?v=1'],
-                    ['href' => '/anime-lab/hud.css?v=3'],
+                    ['href' => '/anime-lab/arena/arena.css?v=2'],
+                    ['href' => '/anime-lab/hud.css?v=4'],
                 ],
                 'scripts' => [
                     '/anime-lab/vendor/gsap.min.js?v=3.12.5',
@@ -341,8 +341,8 @@ final class PageController
         if ($view === 'anime-gojo' || $view === 'anime-blade') {
             return [
                 'styles' => [
-                    ['href' => '/anime-lab/realms/realms.css?v=1'],
-                    ['href' => '/anime-lab/hud.css?v=3'],
+                    ['href' => '/anime-lab/realms/realms.css?v=2'],
+                    ['href' => '/anime-lab/hud.css?v=4'],
                 ],
                 'scripts' => [
                     '/anime-lab/hud.js?v=2',
@@ -374,7 +374,7 @@ final class PageController
                 $scripts[] = '/js/catalog.js?v=5';
             }
         } elseif ($view === 'book') {
-            $styles[] = ['href' => '/css/pdp.css?v=7'];
+            $styles[] = ['href' => '/css/pdp.css?v=8'];
             $scripts[] = '/js/pdp.js?v=5';
         } elseif ($view === 'basket' || $view === 'checkout-success') {
             $styles[] = ['href' => '/css/checkout.css?v=4'];

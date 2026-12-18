@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ANIME LAB HUB — DARK OBSIDIAN BENTO SHOWCASE (PARSHV PATEL STYLE, VIETNAMESE)
+   ANIME LAB HUB — PHÚC THỊNH BRIGHT CRIMSON RED & CRISP WHITE SHOWCASE
    ========================================================================== */
 @font-face {
     font-family: 'AntonVN';
@@ -44,8 +44,8 @@
 
 body.alab-hub-body {
     margin: 0;
-    background: #0b0d14;
-    color: #e2e8f0;
+    background: linear-gradient(180deg, #fff5f5 0%, #ffffff 30%, #fdf8f6 100%);
+    color: #1f1617;
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
@@ -58,12 +58,12 @@ body.alab-hub-body {
 
 .alhub-glow {
     position: fixed;
-    top: -220px;
-    right: -180px;
+    top: -200px;
+    right: -160px;
     width: 720px;
     height: 720px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(20, 184, 166, 0.16) 0%, rgba(245, 158, 11, 0.07) 42%, transparent 72%);
+    background: radial-gradient(circle, rgba(201, 33, 39, 0.11) 0%, rgba(251, 191, 36, 0.09) 44%, transparent 72%);
     pointer-events: none;
     z-index: 0;
 }
@@ -71,18 +71,18 @@ body.alab-hub-body {
 .alhub-container {
     position: relative;
     z-index: 1;
-    width: min(1120px, calc(100% - 2.2rem));
+    width: min(1140px, calc(100% - 2.2rem));
     margin-inline: auto;
 }
 
+/* Top Brand Red Bar */
 .alhub-top {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(11, 13, 20, 0.82);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: linear-gradient(115deg, #a8151b 0%, #c92127 55%, #dc2626 100%);
+    border-bottom: 2px solid #fca5a5;
+    box-shadow: 0 6px 20px rgba(185, 28, 28, 0.22);
 }
 
 .alhub-top-row {
@@ -94,93 +94,120 @@ body.alab-hub-body {
 }
 
 .alhub-back-store {
-    color: #f8fafc;
+    color: #ffffff;
     text-decoration: none;
     font-size: 13.5px;
-    font-weight: 700;
+    font-weight: 800;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .alhub-back-store:hover {
-    color: #fbbf24;
+    background: #ffffff;
+    color: #c92127;
+    transform: translateY(-1px);
 }
 
 .alhub-top-actions {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
 }
 
 .alhub-top-link {
-    color: #94a3b8;
+    color: #fff1f2;
     text-decoration: none;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .alhub-top-link:hover {
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fde047;
 }
 
 .alhub-cart-pill {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 7px 14px;
+    padding: 7px 15px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #ffffff;
+    background: #ffffff;
+    border: 1.5px solid #fde047;
+    color: #b91c1c;
     text-decoration: none;
     font-size: 12.5px;
-    font-weight: 700;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(127, 17, 23, 0.2);
+}
+
+.alhub-cart-pill:hover {
+    background: #fffbeb;
 }
 
 .alhub-cart-pill span {
-    background: #e11d48;
+    background: #c92127;
     color: #ffffff;
     border-radius: 999px;
     padding: 1px 7px;
     font-size: 11px;
 }
 
-/* Hero */
+/* Hero Banner Card (Red & White Framed) */
 .alhub-hero {
-    padding: 54px 0 34px;
+    margin: 26px 0 28px;
+    padding: 32px 34px;
+    background: linear-gradient(135deg, #ffffff 0%, #fff7f6 58%, #ffe9ec 100%);
+    border: 2px solid #f5b5bc;
+    border-radius: 22px;
+    box-shadow: 0 12px 30px rgba(201, 33, 39, 0.08);
 }
 
 .alhub-kicker {
-    margin: 0 0 10px;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.22em;
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: #ffe4e6;
+    border: 1px solid #fda4af;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #38bdf8;
+    color: #be123c;
 }
 
 .alhub-title {
     margin: 0;
     font-family: 'AntonVN', Impact, sans-serif;
-    font-size: clamp(3.6rem, 9.5vw, 7.2rem);
-    line-height: 0.94;
+    font-size: clamp(3.3rem, 8.5vw, 6.4rem);
+    line-height: 0.96;
     letter-spacing: 0.03em;
-    color: #f8fafc;
+    color: #c92127;
     text-transform: uppercase;
+    text-shadow: 0 6px 20px rgba(201, 33, 39, 0.14);
 }
 
 .alhub-sub {
-    margin: 16px 0 0;
-    max-width: 650px;
+    margin: 14px 0 0;
+    max-width: 680px;
     font-size: 15px;
     line-height: 1.65;
-    color: #94a3b8;
+    color: #573d3f;
 }
 
-/* Series Filter Pills */
+/* Series Filter Pills (White & Red) */
 .alhub-filters {
-    margin-top: 28px;
+    margin-top: 24px;
     display: flex;
     flex-wrap: wrap;
     gap: 9px;
@@ -190,46 +217,53 @@ body.alab-hub-body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 36px;
-    padding: 0 15px;
+    height: 38px;
+    padding: 0 16px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.03);
-    color: #cbd5e1;
+    border: 1.5px solid #f4b8bf;
+    background: #ffffff;
+    color: #7f1d1d;
     font: inherit;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
+    box-shadow: 0 2px 8px rgba(201, 33, 39, 0.05);
     transition: all 0.18s ease;
 }
 
 .alhub-filter-pill b {
     font-size: 11px;
-    color: #64748b;
-    font-weight: 700;
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 800;
 }
 
 .alhub-filter-pill:hover {
-    border-color: rgba(255, 255, 255, 0.3);
-    color: #ffffff;
+    border-color: #c92127;
+    background: #fff1f2;
+    color: #b91c1c;
 }
 
 .alhub-filter-pill.is-active {
-    background: #f8fafc;
-    color: #0b0d14;
-    border-color: #f8fafc;
+    background: linear-gradient(135deg, #c92127, #e11d48);
+    color: #ffffff;
+    border-color: #c92127;
+    box-shadow: 0 6px 16px rgba(201, 33, 39, 0.26);
 }
 
 .alhub-filter-pill.is-active b {
-    color: #475569;
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
 }
 
-/* Alternating Bento Grid (1 Wide + 2 Half, repeating) */
+/* Alternating Bento Grid — Crisp White Mat + Crimson Red Border Frames */
 .alhub-bento {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    padding-bottom: 56px;
+    gap: 22px;
+    padding-bottom: 48px;
 }
 
 .alhub-tile {
@@ -237,13 +271,14 @@ body.alab-hub-body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    border-radius: 20px;
+    border-radius: 22px;
     overflow: hidden;
     text-decoration: none;
-    color: #f8fafc;
-    background: #121624;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    padding: 22px 24px;
+    color: #ffffff;
+    background: #ffffff;
+    border: 2.5px solid #f3a6b0;
+    padding: 24px 26px;
+    box-shadow: 0 12px 28px rgba(185, 28, 28, 0.10);
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
 }
 
@@ -253,22 +288,26 @@ body.alab-hub-body {
 
 .alhub-tile--wide {
     grid-column: 1 / -1;
-    min-height: 400px;
+    min-height: 396px;
 }
 
 .alhub-tile--half {
-    min-height: 310px;
+    min-height: 308px;
 }
 
 .alhub-tile:hover {
     transform: translateY(-4px);
-    border-color: var(--tile-accent, #f59e0b);
-    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), 0 0 0 1px var(--tile-accent, #f59e0b);
+    border-color: #c92127;
+    box-shadow: 0 20px 42px rgba(201, 33, 39, 0.24), 0 0 0 3px rgba(201, 33, 39, 0.15);
 }
 
 .alhub-tile-media {
     position: absolute;
-    inset: 0;
+    inset: 7px;
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1.5px solid #fecdd3;
+    background: #fff1f2;
     z-index: 0;
 }
 
@@ -295,12 +334,12 @@ body.alab-hub-body {
     transform: scale(1.045);
 }
 
+/* Bright open artwork top + warm crimson caption fade at bottom (0 black gloom) */
 .alhub-tile-shade {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(180deg, rgba(11, 13, 20, 0.58) 0%, rgba(11, 13, 20, 0.22) 42%, rgba(11, 13, 20, 0.92) 100%),
-        radial-gradient(circle at 15% 90%, rgba(11, 13, 20, 0.65), transparent 60%);
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(127, 17, 23, 0.04) 44%, rgba(136, 15, 22, 0.88) 100%);
 }
 
 .alhub-tile-top,
@@ -321,34 +360,35 @@ body.alab-hub-body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 12px;
+    padding: 6px 13px;
     border-radius: 999px;
-    background: rgba(11, 13, 20, 0.76);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.95);
+    border: 1.5px solid #fca5a5;
+    box-shadow: 0 4px 12px rgba(127, 17, 23, 0.16);
     font-size: 12px;
-    font-weight: 700;
-    color: #f8fafc;
+    font-weight: 800;
+    color: #b91c1c;
 }
 
 .alhub-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--tile-accent, #f59e0b);
-    box-shadow: 0 0 10px var(--tile-accent, #f59e0b);
+    background: #c92127;
+    box-shadow: 0 0 8px rgba(201, 33, 39, 0.55);
 }
 
 .alhub-tech-badge {
     font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-weight: 800;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(248, 250, 252, 0.78);
-    background: rgba(11, 13, 20, 0.65);
-    padding: 4px 10px;
+    color: #ffffff;
+    background: rgba(201, 33, 39, 0.92);
+    padding: 5px 11px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 4px 10px rgba(127, 17, 23, 0.22);
 }
 
 .alhub-tile-body {
@@ -359,13 +399,14 @@ body.alab-hub-body {
 }
 
 .alhub-tile-copy h2 {
-    margin: 0 0 7px;
+    margin: 0 0 6px;
     font-family: 'AntonVN', Impact, sans-serif;
-    font-size: clamp(1.65rem, 3.1vw, 2.5rem);
+    font-size: clamp(1.65rem, 3.1vw, 2.45rem);
     letter-spacing: 0.02em;
     line-height: 1.08;
     text-transform: uppercase;
     color: #ffffff;
+    text-shadow: 0 3px 14px rgba(88, 8, 13, 0.6);
 }
 
 .alhub-tile-copy p {
@@ -373,7 +414,8 @@ body.alab-hub-body {
     max-width: 620px;
     font-size: 13.5px;
     line-height: 1.55;
-    color: rgba(226, 232, 240, 0.84);
+    color: #fff1f2;
+    text-shadow: 0 1px 8px rgba(88, 8, 13, 0.55);
 }
 
 .alhub-enter-cta {
@@ -381,27 +423,32 @@ body.alab-hub-body {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 10px 18px;
+    padding: 10px 19px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #ffffff;
+    background: #ffffff;
+    border: 2px solid #fecdd3;
+    color: #c92127;
     font-size: 13px;
-    font-weight: 700;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(88, 8, 13, 0.28);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .alhub-tile:hover .alhub-enter-cta {
-    background: var(--tile-accent, #f59e0b);
-    border-color: var(--tile-accent, #f59e0b);
-    color: #090b10;
+    background: #c92127;
+    border-color: #ffffff;
+    color: #ffffff;
+    transform: translateX(2px);
 }
 
-/* Real NXB Kim Dong Book Shelf */
+/* Real NXB Kim Dong Book Shelf (White & Red Framed Box) */
 .alhub-shelf {
-    padding: 42px 0 64px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 48px;
+    padding: 32px 28px 36px;
+    background: #ffffff;
+    border: 2px solid #f5b5bc;
+    border-radius: 22px;
+    box-shadow: 0 10px 28px rgba(201, 33, 39, 0.08);
 }
 
 .alhub-shelf-head {
@@ -411,20 +458,35 @@ body.alab-hub-body {
     gap: 16px;
     flex-wrap: wrap;
     margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1.5px dashed #f5c2c7;
 }
 
 .alhub-shelf-head h2 {
     margin: 4px 0 0;
     font-size: clamp(1.35rem, 2.5vw, 1.85rem);
     font-weight: 800;
-    color: #ffffff;
+    color: #1f1617;
 }
 
 .alhub-view-all {
-    color: #fbbf24;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #fff1f2;
+    border: 1.5px solid #fda4af;
+    color: #c92127;
     text-decoration: none;
-    font-size: 13.5px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 800;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.alhub-view-all:hover {
+    background: #c92127;
+    border-color: #c92127;
+    color: #ffffff;
 }
 
 .alhub-book-grid {
@@ -434,24 +496,27 @@ body.alab-hub-body {
 }
 
 .alhub-book-card {
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
+    background: #ffffff;
+    border: 1.5px solid #f3ccd0;
+    border-radius: 15px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    box-shadow: 0 4px 14px rgba(201, 33, 39, 0.05);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .alhub-book-card:hover {
     transform: translateY(-3px);
-    border-color: rgba(245, 158, 11, 0.45);
+    border-color: #c92127;
+    box-shadow: 0 12px 24px rgba(201, 33, 39, 0.14);
 }
 
 .alhub-book-thumb {
     position: relative;
     aspect-ratio: 3 / 4.2;
-    background: #161b2c;
+    background: #fff5f5;
+    border-bottom: 1px solid #fce7e9;
     overflow: hidden;
 }
 
@@ -465,12 +530,14 @@ body.alab-hub-body {
     position: absolute;
     top: 8px;
     right: 8px;
-    background: #e11d48;
+    background: #c92127;
     color: #ffffff;
     font-size: 10.5px;
     font-weight: 800;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
+    border: 1px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(201, 33, 39, 0.3);
 }
 
 .alhub-book-info {
@@ -482,13 +549,13 @@ body.alab-hub-body {
 
 .alhub-book-pub {
     font-size: 10.5px;
-    color: #38bdf8;
-    font-weight: 700;
+    color: #c92127;
+    font-weight: 800;
     margin-bottom: 4px;
 }
 
 .alhub-book-name {
-    color: #f1f5f9;
+    color: #1f1617;
     text-decoration: none;
     font-size: 12.5px;
     font-weight: 700;
@@ -498,6 +565,10 @@ body.alab-hub-body {
     -webkit-box-orient: vertical;
     overflow: hidden;
     margin-bottom: 10px;
+}
+
+.alhub-book-name:hover {
+    color: #c92127;
 }
 
 .alhub-book-bottom {
@@ -510,37 +581,41 @@ body.alab-hub-body {
 
 .alhub-book-price {
     display: block;
-    font-size: 13px;
-    color: #fbbf24;
+    font-size: 13.5px;
+    color: #c92127;
     font-weight: 800;
 }
 
 .alhub-book-orig {
     font-size: 10.5px;
-    color: #64748b;
+    color: #947a7c;
 }
 
 .alhub-add-btn {
-    padding: 5px 10px;
+    padding: 5px 11px;
     border-radius: 999px;
-    border: 0;
-    background: #e11d48;
-    color: #ffffff;
+    border: 1px solid #c92127;
+    background: #fff1f2;
+    color: #c92127;
     font: inherit;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .alhub-add-btn:hover {
-    background: #be123c;
+    background: #c92127;
+    color: #ffffff;
 }
 
 .alhub-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #fff1f2;
+    border-top: 2px solid #f5c2c7;
     padding: 24px 0 36px;
-    color: #64748b;
+    color: #6e4f51;
     font-size: 12.5px;
+    font-weight: 600;
 }
 
 .alhub-footer-row {
@@ -552,22 +627,29 @@ body.alab-hub-body {
 }
 
 .alhub-footer a {
-    color: #94a3b8;
+    color: #b91c1c;
+    font-weight: 700;
     text-decoration: none;
     margin-inline: 6px;
 }
 
 .alhub-footer a:hover {
-    color: #ffffff;
+    text-decoration: underline;
 }
 
 @media (max-width: 960px) {
+    .alhub-hero {
+        padding: 24px 20px;
+    }
     .alhub-bento {
         grid-template-columns: 1fr;
     }
     .alhub-tile--wide,
     .alhub-tile--half {
         min-height: 300px;
+    }
+    .alhub-shelf {
+        padding: 24px 18px;
     }
     .alhub-book-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
