@@ -279,6 +279,9 @@ $createdAt = !empty($order['createdAt'])
                 <p class="slip-recipient-name"><?= $e($order['customerName'] ?? 'Khách mua sách') ?></p>
                 <p class="slip-recipient-phone">ĐT: <?= $e($order['phone'] ?? '—') ?></p>
                 <p><strong>Địa chỉ:</strong> <?= $ordMethod === 'STORE_PICKUP' ? 'Nhận trực tiếp tại Quầy Nhà sách Sách Hay (Phước Tân, Biên Hòa, Đồng Nai)' : ($e($fullAddress) ?: 'Chưa cung cấp địa chỉ') ?></p>
+                <?php if (!empty($order['cafeServiceLabel'])): ?>
+                    <p><strong>Phục vụ Café 6F:</strong> <?= $e($order['cafeServiceLabel']) ?></p>
+                <?php endif; ?>
             </div>
         </section>
 

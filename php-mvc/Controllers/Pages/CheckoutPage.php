@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2) . '/Models/CafeMenuStore.php';
+
 final class CheckoutPage
 {
     public function __construct(
@@ -49,9 +51,24 @@ final class CheckoutPage
 
         $bookIds = array_column($items, 'bookId');
         $booksById = [];
-        if ($bookIds !== []) {
-            $placeholders = implode(',', array_fill(0, count($bookIds), '?'));
-            foreach ($this->db->run("SELECT * FROM books WHERE active=1 AND id IN ($placeholders)", $bookIds)->fetchAll() as $bRow) {
+        $pureBookIds = [];
+        $hasCafeItems = false;
+        $onlyCafeItems = ($bookIds !== []);
+        foreach ($bookIds as $bid) {
+            if (CafeMenuStore::isCafeCartKey((string) $bid)) {
+                $cafeRow = CafeMenuStore::resolveCartVariantAsBookRow($this->db, (string) $bid);
+                if ($cafeRow !== null) {
+                    $booksById[(string) $bid] = $cafeRow;
+                    $hasCafeItems = true;
+                }
+            } else {
+                $pureBookIds[] = (string) $bid;
+                $onlyCafeItems = false;
+            }
+        }
+        if ($pureBookIds !== []) {
+            $placeholders = implode(',', array_fill(0, count($pureBookIds), '?'));
+            foreach ($this->db->run("SELECT * FROM books WHERE active=1 AND id IN ($placeholders)", $pureBookIds)->fetchAll() as $bRow) {
                 $booksById[(string) $bRow['id']] = $bRow;
             }
         }
@@ -99,6 +116,8 @@ final class CheckoutPage
             'bankAvailable' => Orders::bank() !== null,
             'vouchers' => $vouchers,
             'freeshipSuggestions' => $freeshipSuggestions,
+            'hasCafeItems' => $hasCafeItems,
+            'onlyCafeItems' => $onlyCafeItems,
             'customerName' => $profile['name'] ?: ($_SESSION['customer_name'] ?? null),
             'customerPhone' => $profile['phone'] ?: ($_SESSION['customer_phone'] ?? null),
             'customerProvince' => $profile['province'] ?: ($_SESSION['customer_province'] ?? null),
@@ -123,6 +142,34 @@ final class CheckoutPage
     public function submitCart(array $data): never
     {
         $action = (string) ($data['action'] ?? '');
+        if ($action === 'add_cafe') {
+            $variant = CafeMenuStore::createOrResolveCartVariant($this->db, $data);
+            $cKey = $variant['cartKey'];
+            $addQty = $variant['quantity'];
+            if (!isset($_SESSION['cart'][$cKey]) && count($_SESSION['cart'] ?? []) >= 30) {
+                Http::invalid('Giỏ hàng tối đa 30 dòng sản phẩm.');
+            }
+            $nextQty = min(99, (int) ($_SESSION['cart'][$cKey] ?? 0) + $addQty);
+            $_SESSION['cart'][$cKey] = $nextQty;
+            if (isset($_SESSION['selected_items']) && !in_array($cKey, $_SESSION['selected_items'], true)) {
+                $_SESSION['selected_items'][] = $cKey;
+            }
+            unset($_SESSION['purchase']);
+            $totalUnits = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
+            $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+                || str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+            if ($isAjax) {
+                Http::json([
+                    'success' => true,
+                    'cartKey' => $cKey,
+                    'unitPrice' => $variant['unitPrice'],
+                    'cartCount' => $totalUnits,
+                    'message' => 'Đã thêm "' . $variant['baseTitle'] . '" (' . $variant['optionSummary'] . ') vào giỏ!',
+                ]);
+            }
+            $this->controller->redirectTo('/cart', 'Đã thêm món Café Tầng 6 vào giỏ hàng.');
+        }
+
         if ($action === 'add_batch') {
             $bookIds = is_array($data['books'] ?? null) ? array_slice($data['books'], 0, 12) : [];
             $added = 0;
@@ -175,8 +222,10 @@ final class CheckoutPage
             $_SESSION['selected_items'][] = $id;
         }
 
-        $book = $this->catalog->book($id);
-        if (!$book || $quantity > min(99, $book['stock'])) Http::invalid('Số lượng vượt tồn kho.');
+        $book = CafeMenuStore::isCafeCartKey($id)
+            ? CafeMenuStore::resolveCartVariantAsBookRow($this->db, $id)
+            : $this->catalog->book($id);
+        if (!$book || $quantity > min(99, (int) $book['stock'])) Http::invalid('Số lượng vượt tồn kho hoặc món tạm hết.');
         if (!isset($_SESSION['cart'][$id]) && count($_SESSION['cart'] ?? []) >= 30) Http::invalid('Giỏ hàng tối đa 30 tựa sách.');
         $_SESSION['cart'][$id] = $quantity;
         unset($_SESSION['purchase']);

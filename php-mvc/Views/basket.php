@@ -26,7 +26,8 @@ $activeCount = $checkout ? $totalItems : $selectedItemsCount;
 $freeshipThreshold = 250000;
 $freeshipRemaining = max(0, $freeshipThreshold - $activeSubtotal);
 $freeshipPercent = min(100, round(($activeSubtotal / $freeshipThreshold) * 100));
-$estShipping = ($activeSubtotal >= $freeshipThreshold || (!empty($purchase['input']['paymentMethod']) && $purchase['input']['paymentMethod'] === 'STORE_PICKUP') || $activeCount === 0) ? 0 : 25000;
+$isCafeDineInDefault = !empty($onlyCafeItems) && (($purchase['input']['cafeServiceMode'] ?? 'dine_in_6f') === 'dine_in_6f');
+$estShipping = ($activeSubtotal >= $freeshipThreshold || (!empty($purchase['input']['paymentMethod']) && $purchase['input']['paymentMethod'] === 'STORE_PICKUP') || $isCafeDineInDefault || $activeCount === 0) ? 0 : 25000;
 
 $defaultName = $purchase['input']['customerName'] ?? ($customerName ?? '');
 $defaultPhone = $purchase['input']['phone'] ?? ($customerPhone ?? '');

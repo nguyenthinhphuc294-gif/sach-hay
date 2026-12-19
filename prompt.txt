@@ -1,0 +1,77 @@
+Đóng vai Principal E-Commerce UI/UX Designer kiêm Staff Full-Stack PHP Architect. Nhiệm vụ của bạn là khảo sát toàn diện mã nguồn thực tế của dự án **Sách Hay** (nhánh `ui/storefront-mobile`, kiến trúc PHP 8.3 MVC thuần + SQLite PDO + Vanilla CSS/JS) và lập một bản kế hoạch nâng cấp tổng thể, chi tiết đến mức thi công được ngay, ghi vào file phẳng `plan.md` tại thư mục gốc dự án.
+
+**QUY TẮC CỨNG TRƯỚC KHI LÀM:**
+1. **Đọc code thật trước khi phán đoán:** Tuyệt đối không viết kế hoạch chung chung. Mọi nhận định trong `plan.md` bắt buộc phải trích dẫn đúng đường dẫn file, tên hàm/class/selector và số liệu thực tế từ repo.
+2. **Chưa sửa code sản phẩm:** Ở bước này CHỈ khảo sát và xuất duy nhất file `plan.md` phẳng ở thư mục gốc. Không sửa bất kỳ file `.php`, `.css`, `.js` nào của dự án cho đến khi `plan.md` được duyệt.
+3. **Không viết khẩu hiệu mơ hồ:** Cấm các câu rỗng như "làm giao diện đẹp hơn", "tối ưu code sạch hơn". Phải chỉ rõ sửa thành phần nào, bố cục ra sao, tách file nào, đổi câu query nào và đo kết quả bằng chỉ số gì.
+
+---
+
+### BƯỚC 1 — KHẢO SÁT BẮT BUỘC TRÊN MÃ NGUỒN HIỆN TẠI
+
+Đọc và đo đạc trực tiếp các nhóm tệp sau trước khi lập kế hoạch:
+- **Entry, Router & Bảo mật:** `php-mvc/index.php`, `php-mvc/Http.php`, `php-mvc/dev-router.php`, `php-mvc/prod-router.php`, `php-mvc/schema.sql`.
+- **Controllers & Models:** `php-mvc/Controllers/PageController.php`, `php-mvc/Controllers/StoreController.php`, `php-mvc/Models/Catalog.php`, `php-mvc/Models/Orders.php`, `php-mvc/Models/Accounts.php`, `php-mvc/Models/Database.php`, `php-mvc/Models/BookChatbot.php`.
+- **Views Storefront & Phễu mua hàng:** `php-mvc/Views/layout.php`, `home.php`, `book-card.php`, `book-pairs.php`, `flash-sale.php`, `books.php`, `book.php`, `book-preview.php`, `basket.php`, `account.php`, `wishlist.php`, `about.php`, `giang-sinh.php`, `chatbox.php`, `side-promo.php`, `footer.php`.
+- **Views Quản trị & Tài liệu tồn đọng:** `php-mvc/Views/admin.php`, `admin-books.php`, `admin-login.php`, `docs/NANG_CAP.md`.
+- **Tài nguyên Frontend:** `server/public/sachhay.css`, `server/public/store-home.css`, `server/public/sachhay.js`, `server/public/admin.css`, `server/public/admin.js`, `server/public/admin-books.js`, `server/public/support/chatbox.css`, `server/public/support/chatbox.js`.
+
+Thu thập số liệu nền (baseline) thực tế: dung lượng từng file CSS/JS/font, kích thước HTML trả về của các route chính (`/`, `/books`, `/books/{id}`, `/cart`, `/account`, `/admin`), số lượng truy vấn SQLite phát sinh trong 1 request trang chủ `/`, và các điểm vỡ/chật ở viewport di động `375px` so với desktop `1280px–1440px`.
+
+---
+
+### BƯỚC 2 — 6 TRỤ CỘT BẮT BUỘC PHẢI GIẢI QUYẾT TRONG `plan.md`
+
+#### 1. Tái thiết kế UI/UX Storefront & Phân cấp thị giác (Mobile-First 375px & Desktop 1440px)
+- **Giải quyết sự rối mắt trên trang chủ `/`:** Đánh giá lại thứ tự và mật độ các khối trong `Views/home.php` (Hero slider + Side banners → mini-game `book-pairs.php` đang chắn ngay đầu luồng mua hàng → Bento 9 danh mục → Flash Sale & các kệ sách → strip Giáng Sinh → `<details>` video thô → widget nổi `chatbox.php` & `side-promo.php`). Đề xuất lại cấu trúc phân tầng thị giác chuẩn nhà sách thương mại điện tử hiện đại, giữ điểm nhấn nhưng ưu tiên chuyển đổi mua sách.
+- **Chuẩn hóa Design System:** Hệ thống hóa CSS Custom Properties (bảng màu nền/chữ/nhấn đạt chuẩn tương phản WCAG AA, thang chữ tiếng Việt rõ dấu, hệ lưới và khoảng cách 4px/8px, bo góc, đổ bóng, trạng thái hover/focus/active/skeleton).
+- **Chuẩn hóa thẻ sản phẩm (`Views/book-card.php`):** Cố định tỷ lệ khung bìa sách không méo/giật khung, phân cấp rõ tên sách (clamp 2 dòng), tác giả, giá bán, giá gốc, badge `%` giảm giá, trạng thái sắp hết/hết hàng và nút thêm nhanh vào giỏ trên cả chuột lẫn cảm ứng.
+- **Trải nghiệm di động thực thụ (`375px–430px`):** Thiết kế lại vùng Header + Search trên mobile (gợi ý tìm kiếm tức thì từ `/api/books/suggest` dễ bấm bằng một tay), nâng cấp `<dialog id="mobile-menu">` đang sơ sài thành ngăn điều hướng phân nhóm trực quan, bổ sung thanh điều hướng dưới (Bottom Nav) hoặc thanh hành động dính đáy (Sticky CTA) ở trang chi tiết sách và giỏ hàng, đảm bảo mọi vùng chạm tối thiểu `44x44px` và không đè lên nút Chatbox/Zalo.
+- **Xóa bỏ dữ liệu giả đóng cứng trên giao diện:** Xử lý hộp thông báo đang gán cứng số `5` / `5 mới` và các sự kiện `onclick` nội tuyến trong `Views/layout.php`.
+
+#### 2. Tối ưu Phễu Chuyển Đổi Mua Hàng (Search → Listing → PDP → Cart → Checkout → Order Tracking)
+- **Trang danh mục & tìm kiếm (`Views/books.php`, `/books`, `/danh-muc/*`, `/mo-hinh`):** Hoàn thiện bộ lọc (danh mục, khoảng giá, tình trạng còn hàng, mức giảm giá, sắp xếp), ngăn lọc dạng Bottom Sheet/Drawer trên mobile, đồng bộ URL query sạch, phân trang rõ ràng và trạng thái không có kết quả kèm gợi ý hữu ích.
+- **Trang chi tiết sản phẩm (`Views/book.php`):** Tối ưu bố cục Above-the-fold, khu vực giá & ưu đãi/mã giảm giá áp dụng được, thông tin xuất bản, tính năng đọc thử (`book-preview.php`), đánh giá đã xác thực và kệ sách liên quan.
+- **Giỏ hàng & Thanh toán (`Views/basket.php`, `/cart`, `/checkout`):** Giảm ma sát nhập liệu (validate tức thì số điện thoại/địa chỉ, ghi nhớ thông tin hợp lý, tính phí vận chuyển & ngưỡng freeship minh bạch, chọn/nhập voucher trực quan). Đảm bảo luồng đặt hàng hoạt động trơn tru ở cả 2 chế độ: khi máy chủ đã cấu hình VietQR/SePay và khi chạy local/mặc định chưa có biến môi trường VietQR (COD / hướng dẫn thanh toán rõ ràng, trang xác nhận đơn và tra cứu đơn `/api/orders/lookup` đầy đủ).
+
+#### 3. Tái cấu trúc Kiến trúc PHP MVC & Tối ưu Truy vấn SQLite
+- **Loại bỏ truy vấn DB trong View & lỗi N+1:** Xử lý triệt để việc `Views/home.php` gọi `$this->catalog->browse('', $catDbName, 'popular')` lặp 9 lần ngay trong template và các điểm rò rỉ logic dữ liệu tương tự sang tầng Model/Controller với truy vấn gom nhóm hoặc bộ nhớ đệm nhẹ.
+- **Chia nhỏ các tệp phình to (God-files):** Lập phương án tách gọn có kiểm soát đối với `PageController.php` (~50KB), `Views/admin.php` (~96KB), `BookChatbot.php` (~96KB), `Views/basket.php` (~47KB), `Views/account.php` (~44KB) thành các controller chuyên biệt, service/helper và view partials rõ ràng, giữ nguyên triết lý thuần PHP 8.3 không kéo thêm framework nặng.
+- **Đánh chỉ mục (Index) & toàn vẹn giao dịch SQLite:** Rà soát `php-mvc/schema.sql` và `Database.php` để bổ sung index cần thiết cho tìm kiếm/lọc đơn/sách, đảm bảo khóa giao dịch (`BEGIN IMMEDIATE`) chống bán âm tồn kho hoặc dùng lố lượt voucher khi có request đồng thời.
+
+#### 4. Hiệu năng Tải Trang & Core Web Vitals (LCP, INP, CLS)
+- **Tách nhỏ CSS/JS:** Giải quyết tệp `server/public/sachhay.css` (~175KB đang tải nguyên khối ở mọi trang). Phân tách thành `base/layout/components` dùng chung và CSS riêng theo từng nhóm trang (`home`, `catalog/product`, `checkout/account`), kèm cơ chế versioning/cache-busting nhất quán.
+- **Tối ưu Font & Media:** Chuyển font preload từ `/fonts/plus-jakarta-sans.ttf` sang `.woff2` nhẹ hơn kèm `font-display: swap`; chuẩn hóa `width`/`height`/`aspect-ratio`, `srcset`/WebP, `fetchpriority="high"` duy nhất cho ảnh LCP và `loading="lazy"` cho toàn bộ tài nguyên dưới màn hình đầu tiên.
+
+#### 5. Hoàn thiện Trang Quản Trị (`/admin`) & Nghiệp vụ Vận hành
+- Giải quyết trọn vẹn các điểm nghẽn vận hành còn tồn đọng trong `docs/NANG_CAP.md` và mã nguồn thực tế:
+  - Chuyển tìm kiếm, lọc trạng thái và phân trang đơn hàng sang xử lý phía máy chủ trên toàn bộ bảng `orders` (khắc phục lỗi `Orders::adminOrders` hiện chỉ cắt 20 dòng đầu rồi lọc bằng JS trên bảng).
+  - Bổ sung xuất CSV tồn kho, xuất danh sách đơn hàng theo khoảng ngày và mẫu in phiếu giao hàng gọn sạch.
+  - Bổ sung thao tác cập nhật nhanh tồn kho / đổi danh mục theo nhóm an toàn có xác nhận và rollback khi lỗi.
+
+#### 6. Bảo mật, Khả năng Truy cập (A11y) & Kiểm thử Tự động
+- Gỡ bỏ toàn bộ inline event handlers (`onclick=...`) chuyển sang event delegation trong JS ngoài để tương thích Content-Security-Policy (CSP) chặt.
+- Rà soát CSRF token trên mọi form và fetch POST/PUT/DELETE, kiểm soát session cookie, rate-limit đăng nhập khách/admin và endpoint chat/order lookup, kiểm tra thoát chuỗi XSS ở cả template PHP lẫn DOM rendering trong JS.
+- Bổ sung bộ kiểm thử tự động chạy bằng PHP CLI (mở rộng mô hình SQLite in-memory như `tests/admin-inventory.php`) bao phủ giỏ hàng, đặt đơn, trừ kho, voucher, lọc đơn admin và smoke-test HTTP các route chính.
+
+---
+
+### BƯỚC 3 — CẤU TRÚC BẮT BUỘC CỦA FILE `plan.md`
+
+Trình bày `plan.md` bằng tiếng Việt kỹ thuật gãy gọn, chuyên nghiệp, gồm đúng 5 phần sau:
+
+1. **Tổng quan & Số liệu Hiện trạng (Baseline Snapshot):**
+   - Bảng thống kê kích thước tệp, kích thước HTML các route, số query SQL và đánh giá nhanh điểm nghẽn lớn nhất.
+2. **Ma trận Chẩn đoán Lỗi & Điểm nghẽn (Audit Matrix):**
+   - Bảng gồm các cột: `Mã` | `Phân hệ` | `Mô tả vấn đề` | `Bằng chứng trong code (File:Dòng / Số liệu)` | `Tác động` | `Ưu tiên (P0 / P1 / P2)`.
+3. **Thiết kế Đích (Target UI/UX & Technical Architecture):**
+   - Cấu trúc Design Tokens và phân tách file CSS/JS/PHP MVC mới.
+   - Sơ đồ bố cục wireframe dạng khối chữ (ASCII/Markdown) đối chiếu Desktop vs Mobile (`375px`) cho: Trang chủ `/`, Danh sách `/books`, Chi tiết `/books/{id}`, và Giỏ hàng/Thanh toán `/cart`–`/checkout`.
+4. **Lộ trình Triển khai Theo Từng Giai đoạn (Phased Execution Plan):**
+   - Chia thành các Phase tuần tự, mỗi Phase hoàn chỉnh và web luôn chạy ổn định sau khi xong Phase đó.
+   - Với từng Phase, liệt kê rõ: **Mục tiêu**, **Danh sách file tạo mới / sửa / xóa**, **Đặc tả kỹ thuật chi tiết từng thay đổi**, và **Rủi ro hồi quy cần tránh**.
+5. **Tiêu chí Nghiệm thu & Quy trình Kiểm chứng (Definition of Done & Verification Suite):**
+   - Bảng chỉ số mục tiêu định lượng sau nâng cấp (Before vs Target).
+   - Danh sách đầy đủ các lệnh CLI kiểm tra cú pháp (`php -l`, `node --check`), bộ test tích hợp PHP và danh sách kịch bản kiểm thử giao diện ở `375px` & `1440px`.
+
+Sau khi ghi toàn bộ nội dung kế hoạch vào `plan.md`, hãy báo cáo ngắn gọn và dừng lại chờ phê duyệt.

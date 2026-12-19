@@ -225,7 +225,10 @@ final class Catalog
         $where = implode(' AND ', $filters);
         $order = match ($sort) {
             'price' => 'price ASC', 'price-desc' => 'price DESC', 'title' => 'title ASC',
-            'popular' => 'sold_count DESC', default => ($extra['collection'] ?? '') === 'best-seller' ? 'sold_count DESC' : 'created_at DESC',
+            'popular' => 'sold_count DESC',
+            default => ($extra['collection'] ?? '') === 'best-seller'
+                ? 'sold_count DESC'
+                : ($category === 'Văn Phòng Phẩm' ? "CASE WHEN id LIKE 'noel-%' THEN 1 ELSE 0 END ASC, sold_count DESC, created_at DESC" : 'created_at DESC'),
         };
         if (($extra['collection'] ?? '') === 'top-rated' && $sort === '') {
             $order = 'COALESCE((SELECT AVG(r.rating) FROM book_reviews r WHERE r.book_id=books.id), 0) DESC, sold_count DESC';
@@ -328,11 +331,23 @@ final class Catalog
                 SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
                 WHERE active=1 AND json_extract(catalog,'$.categoryName')='Manga - Comic'
                 ORDER BY created_at DESC, sold_count DESC, id DESC LIMIT 5
+            ) b
+            UNION ALL
+            SELECT 'mo-hinh' AS shelf_key, b.* FROM (
+                SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE active=1 AND json_extract(catalog,'$.categoryName')='Mô Hình - Đồ Chơi'
+                ORDER BY sold_count DESC, id ASC LIMIT 5
+            ) b
+            UNION ALL
+            SELECT 'hoc-cu' AS shelf_key, b.* FROM (
+                SELECT id,title,price,stock,sold_count,cover_path,catalog,created_at FROM books
+                WHERE active=1 AND json_extract(catalog,'$.categoryName')='Văn Phòng Phẩm' AND id NOT LIKE 'noel-%'
+                ORDER BY sold_count DESC, id ASC LIMIT 5
             ) b",
             [self::TOY_CATEGORY, self::TOY_CATEGORY]
         )->fetchAll();
 
-        $grouped = ['ranking' => [], 'sale' => [], 'noel' => [], 'kinh-te' => [], 'van-hoc' => [], 'thieu-nhi' => [], 'manga' => []];
+        $grouped = ['ranking' => [], 'sale' => [], 'noel' => [], 'kinh-te' => [], 'van-hoc' => [], 'thieu-nhi' => [], 'manga' => [], 'mo-hinh' => [], 'hoc-cu' => []];
         $ratingIds = [];
         foreach ($shelfRows as $row) {
             $k = (string) $row['shelf_key'];
@@ -357,6 +372,12 @@ final class Catalog
         }
         if (!empty($grouped['manga'])) {
             $homeShelves[] = ['title' => '🎌 Truyện Tranh Manga - Comic Bản Quyền', 'style' => 'category', 'params' => ['category' => 'Manga - Comic'], 'books' => $grouped['manga']];
+        }
+        if (!empty($grouped['mo-hinh'])) {
+            $homeShelves[] = ['title' => '🤖 Khu Trưng Bày Mô Hình Anime & Gundam Chính Hãng', 'style' => 'category', 'params' => ['category' => self::TOY_CATEGORY], 'books' => $grouped['mo-hinh']];
+        }
+        if (!empty($grouped['hoc-cu'])) {
+            $homeShelves[] = ['title' => '✏️ Khu Bán Dụng Cụ Học Tập & Văn Phòng Phẩm Sáng Tạo', 'style' => 'category', 'params' => ['category' => 'Văn Phòng Phẩm'], 'books' => $grouped['hoc-cu']];
         }
 
         // Query 3: Điểm đánh giá trung bình cho toàn bộ sách hiển thị trên trang chủ
@@ -496,6 +517,16 @@ final class Catalog
         ];
         if (isset($known[$clean])) {
             return $cache[$clean] = $known[$clean];
+        }
+        if (str_starts_with($clean, '/images/menu/') && !str_contains($clean, '..')) {
+            $fs = dirname(__DIR__, 2) . '/server/public' . $clean;
+            if (is_file($fs) && !str_ends_with($clean, '.svg')) {
+                $info = @getimagesize($fs);
+                if (is_array($info) && $info[0] > 0 && $info[1] > 0) {
+                    return $cache[$clean] = [(int) $info[0], (int) $info[1]];
+                }
+            }
+            return $cache[$clean] = [800, 800];
         }
         if (str_starts_with($clean, '/covers/') && !str_contains($clean, '..')) {
             $fs = dirname(__DIR__, 2) . '/server/public' . $clean;
@@ -701,6 +732,46 @@ final class Catalog
                 throw new ApiError(409, 'PRODUCT_IN_ORDER', 'Sản phẩm còn trong đơn hàng đang xử lý. Hãy giữ sản phẩm ở trạng thái ẩn.');
             }
             $this->db->run('DELETE FROM books WHERE id=? AND active=0', [$id]);
+        });
+    }
+
+    private function deleteProductRow(string $id): void
+    {
+        $book = $this->db->one('SELECT id, title FROM books WHERE id=?', [$id]);
+        if (!$book) {
+            $this->missing();
+        }
+        if ($this->db->one("SELECT 1 FROM orders o, json_each(o.payload, '$.order.items') item
+            WHERE json_extract(o.payload, '$.order.status') NOT IN ('completed', 'cancelled')
+            AND json_extract(item.value, '$.bookId')=? LIMIT 1", [$id])) {
+            throw new ApiError(409, 'PRODUCT_IN_ORDER', 'Sản phẩm “' . $book['title'] . '” còn nằm trong đơn hàng đang xử lý. Hãy hoàn tất hoặc hủy đơn trước khi xóa.');
+        }
+        $this->db->run('DELETE FROM wishlists WHERE book_id=?', [$id]);
+        $this->db->run('DELETE FROM book_reviews WHERE book_id=?', [$id]);
+        $this->db->run('DELETE FROM books WHERE id=?', [$id]);
+    }
+
+    public function deleteProduct(string $id): void
+    {
+        $this->db->write(function () use ($id): void {
+            $this->deleteProductRow($id);
+        });
+    }
+
+    public function bulkDeleteProducts(array $ids): int
+    {
+        if (!array_is_list($ids) || !$ids || count($ids) > 50) {
+            Http::invalid('Hãy chọn từ 1 đến 50 sản phẩm để xóa.');
+        }
+        $cleanIds = array_map(static fn(mixed $id): string => Http::text($id, 80), $ids);
+        if (count(array_unique($cleanIds)) !== count($cleanIds)) {
+            Http::invalid('Danh sách sản phẩm cần xóa bị trùng.');
+        }
+        return $this->db->write(function () use ($cleanIds): int {
+            foreach ($cleanIds as $id) {
+                $this->deleteProductRow($id);
+            }
+            return count($cleanIds);
         });
     }
 

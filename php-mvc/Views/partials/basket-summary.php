@@ -11,12 +11,16 @@
                 <?php foreach ($lines as $item):
                     $b = $item['book'];
                     if (!$b) continue;
+                    $isCafeSummary = !empty($b['is_cafe_item']);
                     [$csW, $csH] = Catalog::imageDimensions((string) $b['cover_path']);
                 ?>
                     <div class="cs-item">
-                        <img src="<?= $e($b['cover_path']) ?>" alt="" width="<?= $csW ?>" height="<?= $csH ?>" class="cs-thumb" loading="lazy" decoding="async">
+                        <img src="<?= $e($b['cover_path']) ?>" alt="" width="<?= $csW ?>" height="<?= $csH ?>" class="cs-thumb<?= $isCafeSummary ? ' cs-thumb--square' : '' ?>" loading="lazy" decoding="async">
                         <div class="cs-info">
-                            <div class="cs-book-title" title="<?= $e($b['title']) ?>"><?= $e($b['title']) ?></div>
+                            <div class="cs-book-title" title="<?= $e($b['title']) ?>"><?= $e($isCafeSummary ? ($b['base_title'] ?? $b['title']) : $b['title']) ?></div>
+                            <?php if ($isCafeSummary && !empty($b['option_summary'])): ?>
+                                <div class="cs-cafe-opts"><?= $e($b['option_summary']) ?></div>
+                            <?php endif; ?>
                             <div class="cs-book-meta"><?= (int) $item['quantity'] ?> × <?= $money($b['price']) ?></div>
                         </div>
                         <div class="cs-line-total"><?= $money($b['price'] * $item['quantity']) ?></div>

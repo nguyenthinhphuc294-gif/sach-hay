@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/CafeMenuStore.php';
+
 final class Orders
 {
     public function __construct(private Database $db) {}
@@ -78,19 +80,67 @@ final class Orders
             if ($quantities[$id] > 99) Http::invalid('Mỗi tựa sách chỉ được đặt tối đa 99 cuốn.');
         }
         ksort($quantities, SORT_STRING);
+        $hasCafe = false;
+        $onlyCafe = true;
+        foreach (array_keys($quantities) as $qId) {
+            if (CafeMenuStore::isCafeCartKey((string) $qId)) {
+                $hasCafe = true;
+            } else {
+                $onlyCafe = false;
+            }
+        }
+        $cafeMode = '';
+        $cafeTable = '';
+        $cafeLabel = '';
+        if ($hasCafe) {
+            $rawCafeMode = trim((string) ($data['cafeServiceMode'] ?? 'dine_in_6f'));
+            $cafeMode = in_array($rawCafeMode, ['dine_in_6f', 'takeaway'], true) ? $rawCafeMode : 'dine_in_6f';
+            $rawTable = trim((string) ($data['cafeTableNumber'] ?? ''));
+            $rawTable = preg_replace('/\s+/u', ' ', $rawTable) ?? $rawTable;
+            $cafeTable = mb_substr($rawTable, 0, 40, 'UTF-8');
+            if ($cafeMode === 'dine_in_6f') {
+                $cafeLabel = 'Phục vụ tại tầng 6' . ($cafeTable !== '' ? (' (Số bàn: ' . $cafeTable . ')') : '');
+            } else {
+                $cafeLabel = 'Mang đi';
+            }
+        }
         $voucher = isset($data['voucherCode']) ? strtoupper(Http::text($data['voucherCode'], 40)) : null;
         if ($voucher !== null && !preg_match('/^[A-Z0-9_-]+$/D', $voucher)) Http::invalid();
-        $input = ['items'=>$quantities,'voucherCode'=>$voucher,'paymentMethod'=>$method];
+        $input = [
+            'items' => $quantities,
+            'voucherCode' => $voucher,
+            'paymentMethod' => $method,
+            'cafeServiceMode' => $cafeMode,
+            'cafeTableNumber' => $cafeTable,
+            'cafeServiceLabel' => $cafeLabel,
+            'onlyCafe' => $onlyCafe,
+        ];
         if (!$order) return $input;
         $input['quoteVersion'] = Http::text($data['quoteVersion'] ?? null, 64, 64);
         $input['customerName'] = Http::text($data['customerName'] ?? null, 100);
         $input['phone'] = Http::text($data['phone'] ?? null, 10, 10);
         if (!preg_match('/^0\d{9}$/D', $input['phone'])) Http::invalid('Số điện thoại không hợp lệ.');
         $input['email'] = Http::email($data['email'] ?? null);
+        $skipAddressReq = ($method === 'STORE_PICKUP') || ($onlyCafe && $cafeMode === 'dine_in_6f');
         foreach (['province','district','ward','address'] as $field) {
-            $input[$field] = Http::text($data[$field] ?? '', 150, $method === 'STORE_PICKUP' ? 0 : 1);
+            $val = trim((string) ($data[$field] ?? ''));
+            if ($val === '' && $onlyCafe && $cafeMode === 'dine_in_6f') {
+                $val = match ($field) {
+                    'province' => 'Đồng Nai',
+                    'district' => 'Biên Hòa',
+                    'ward' => 'Phước Tân',
+                    default => 'Phục vụ tại Tầng 6 — Vườn Kính & Café Sách Phúc Thịnh' . ($cafeTable !== '' ? (' (' . $cafeTable . ')') : ''),
+                };
+            }
+            $input[$field] = Http::text($val, 150, $skipAddressReq ? 0 : 1);
         }
-        $input['notes'] = Http::text($data['notes'] ?? '', 400, 0);
+        $rawNotes = Http::text($data['notes'] ?? '', 400, 0);
+        if ($cafeLabel !== '' && !str_contains($rawNotes, 'Café 6F:')) {
+            $prefix = '[Café 6F: ' . $cafeLabel . ']';
+            $rawNotes = $rawNotes !== '' ? ($prefix . ' ' . $rawNotes) : $prefix;
+            $rawNotes = mb_substr($rawNotes, 0, 400, 'UTF-8');
+        }
+        $input['notes'] = $rawNotes;
         return $input;
     }
 
@@ -98,6 +148,26 @@ final class Orders
     {
         $lines = [];
         foreach ($input['items'] as $id => $quantity) {
+            if (CafeMenuStore::isCafeCartKey((string) $id)) {
+                $cafeItem = CafeMenuStore::resolveCartVariantAsBookRow($this->db, (string) $id);
+                if (!$cafeItem) {
+                    throw new ApiError(404, 'BOOK_NOT_FOUND', 'Giỏ hàng có món Café chưa được đồng bộ.');
+                }
+                if ((int) $cafeItem['stock'] < 1) {
+                    throw new ApiError(409, 'OUT_OF_STOCK', 'Món “' . $cafeItem['base_title'] . '” hiện tạm hết hàng.');
+                }
+                $lines[] = [
+                    'bookId' => (string) $id,
+                    'quantity' => $quantity,
+                    'title' => $cafeItem['title'],
+                    'coverImage' => $cafeItem['cover_path'],
+                    'price' => (int) $cafeItem['price'],
+                    'total' => (int) $cafeItem['price'] * $quantity,
+                    'isCafe' => true,
+                    'optionSummary' => $cafeItem['option_summary'],
+                ];
+                continue;
+            }
             $book = $this->db->one('SELECT title,stock,price,cover_path FROM books WHERE id=? AND active=1', [(string) $id]);
             if (!$book) throw new ApiError(404, 'BOOK_NOT_FOUND', 'Giỏ hàng có sách chưa được đồng bộ.');
             if ($book['stock'] < $quantity) throw new ApiError(409, 'OUT_OF_STOCK', 'Sách “' . $book['title'] . '” chỉ còn ' . $book['stock'] . ' cuốn.');
@@ -105,7 +175,8 @@ final class Orders
                 'price'=>$book['price'],'total'=>$book['price'] * $quantity];
         }
         $subtotal = array_sum(array_column($lines, 'total'));
-        $shippingFee = $input['paymentMethod'] === 'STORE_PICKUP' || $subtotal >= 250000 ? 0 : 25000;
+        $isDineInCafeOnly = !empty($input['onlyCafe']) && ($input['cafeServiceMode'] ?? '') === 'dine_in_6f';
+        $shippingFee = ($input['paymentMethod'] === 'STORE_PICKUP' || $isDineInCafeOnly || $subtotal >= 250000) ? 0 : 25000;
         $discount = 0;
         $voucherCode = $input['voucherCode'];
         if ($voucherCode !== null) {
@@ -162,6 +233,14 @@ final class Orders
             }
             $inventory = [];
             foreach ($quote['lines'] as $line) {
+                if (CafeMenuStore::isCafeCartKey((string) $line['bookId'])) {
+                    $this->db->run(
+                        'UPDATE cafe_menu_items SET sold_count = sold_count + ? WHERE id = (SELECT menu_item_id FROM cafe_cart_variants WHERE cart_key = ?)',
+                        [$line['quantity'], $line['bookId']]
+                    );
+                    $inventory[] = ['bookId' => $line['bookId'], 'stock' => 99, 'soldCount' => $line['quantity']];
+                    continue;
+                }
                 $this->db->run('UPDATE books SET stock=stock-?,sold_count=sold_count+? WHERE id=?',
                     [$line['quantity'], $line['quantity'], $line['bookId']]);
                 $book = $this->db->one('SELECT stock,sold_count FROM books WHERE id=?', [$line['bookId']]);
@@ -171,7 +250,7 @@ final class Orders
             $bank = $input['paymentMethod'] === 'BANK_TRANSFER' ? self::bank() : null;
             $code = ($bank ? 'SACHHAY' : 'SH-') . strtoupper(bin2hex(random_bytes(8)));
             $now = gmdate(DATE_ATOM);
-            $order = array_intersect_key($input, array_flip(['customerName','phone','email','province','district','ward','address','notes','paymentMethod']));
+            $order = array_intersect_key($input, array_flip(['customerName','phone','email','province','district','ward','address','notes','paymentMethod','cafeServiceMode','cafeTableNumber','cafeServiceLabel']));
             $order += array_intersect_key($quote, array_flip(['subtotal','discount','shippingFee','total','voucherCode']));
             $order += ['id'=>$id,'orderCode'=>$code,'items'=>$quote['lines'],'status'=>'pending','source'=>'checkout-api',
                 'createdAt'=>$now,'statusHistory'=>[['status'=>'pending','timestamp'=>$now,'note'=>'Đơn hàng đã được ghi nhận.']]];
@@ -343,6 +422,13 @@ final class Orders
             }
             if ($status === 'cancelled') {
                 foreach ($data['order']['items'] as $line) {
+                    if (CafeMenuStore::isCafeCartKey((string) ($line['bookId'] ?? ''))) {
+                        $this->db->run(
+                            'UPDATE cafe_menu_items SET sold_count = MAX(0, sold_count - ?) WHERE id = (SELECT menu_item_id FROM cafe_cart_variants WHERE cart_key = ?)',
+                            [(int) $line['quantity'], (string) $line['bookId']]
+                        );
+                        continue;
+                    }
                     $this->db->run('UPDATE books SET stock=stock+?,sold_count=sold_count-? WHERE id=?',
                         [$line['quantity'],$line['quantity'],$line['bookId']]);
                 }
@@ -470,7 +556,10 @@ final class Orders
             'total' => (int) ($ord['total'] ?? $row['total']),
             'voucherCode' => $ord['voucherCode'] ?? null,
             'customerLabel' => $maskedName . ' · ' . $maskedPhone,
-            'deliveryArea' => $areaParts !== [] ? implode(', ', $areaParts) : 'Nhận tại Nhà sách Sách Hay',
+            'cafeServiceLabel' => (string) ($ord['cafeServiceLabel'] ?? ''),
+            'deliveryArea' => !empty($ord['cafeServiceLabel']) && ($ord['cafeServiceMode'] ?? '') === 'dine_in_6f' && $areaParts === []
+                ? (string) $ord['cafeServiceLabel']
+                : ($areaParts !== [] ? implode(', ', $areaParts) : 'Nhận tại Nhà sách Sách Hay'),
             'items' => array_map(static fn(array $line): array => [
                 'bookId' => (string) ($line['bookId'] ?? ''),
                 'title' => (string) ($line['title'] ?? ''),

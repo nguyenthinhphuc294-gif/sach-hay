@@ -43,7 +43,9 @@ if (count($bannerCovers) < 3) {
     }
 }
 ?>
-<?php if ($isFlashSaleCatalog): ?>
+<?php if ($isFlashSaleCatalog):
+    $unitLabels = ['Giờ', 'Phút', 'Giây'];
+?>
     <header class="catalog-banner-compact catalog-banner-flash">
         <div class="catalog-banner-left">
             <nav class="catalog-crumb-inline" aria-label="Đường dẫn">
@@ -54,41 +56,62 @@ if (count($bannerCovers) < 3) {
                 <span>⚡ Flash Sale Giờ Vàng</span>
             </nav>
             <div class="flash-banner-title-row">
-                <span class="flash-bolt"><?php $icon = 'bolt'; require __DIR__ . '/../store-icon.php'; ?></span>
-                <h1>Flash Sale <span>Giờ Vàng</span> 🔥🎁</h1>
+                <span class="flash-bolt-glow" aria-hidden="true">⚡</span>
+                <h1>FLASH SALE <span>GIỜ VÀNG</span></h1>
+                <span class="flash-title-emos" aria-hidden="true">🔥🎁</span>
                 <span class="flash-live-pill">⚡ ĐANG DIỄN RA</span>
             </div>
-            <p>
-                Săn ngay <strong><?= number_format($totalProducts, 0, ',', '.') ?></strong> tựa sách, học cụ &amp; quà tặng Giáng Sinh ưu đãi sâu mỗi ngày — freeship toàn quốc đơn từ 250.000 ₫! ✨
+            <p class="flash-banner-sub">
+                Săn ngay <strong><?= number_format($totalProducts, 0, ',', '.') ?></strong> tựa sách, học cụ &amp; quà tặng Giáng Sinh ưu đãi sâu mỗi ngày — freeship toàn quốc đơn từ <strong>250.000 ₫</strong>! ✨
             </p>
             <div class="catalog-ed-metrics catalog-flash-pills">
                 <div class="banner-metric-card highlight">
-                    <strong>🔥 <?= number_format($totalProducts, 0, ',', '.') ?></strong>
-                    <span>Deal giảm sâu</span>
+                    <span class="bm-emo" aria-hidden="true">🔥</span>
+                    <div class="bm-copy">
+                        <strong><?= number_format($totalProducts, 0, ',', '.') ?></strong>
+                        <span>Deal giảm sâu</span>
+                    </div>
                 </div>
                 <div class="banner-metric-card">
-                    <strong>🚚 250k+</strong>
-                    <span>Freeship toàn quốc</span>
+                    <span class="bm-emo" aria-hidden="true">🚚</span>
+                    <div class="bm-copy">
+                        <strong>250k+</strong>
+                        <span>Freeship toàn quốc</span>
+                    </div>
                 </div>
                 <a href="/hoi-sach-online#vong-quay-may-man" class="banner-metric-card banner-metric-link">
-                    <strong>🎡 Quay 100K</strong>
-                    <span>Vòng quay may mắn →</span>
+                    <span class="bm-emo" aria-hidden="true">🎡</span>
+                    <div class="bm-copy">
+                        <strong>Quay 100K</strong>
+                        <span>Vòng quay may mắn →</span>
+                    </div>
                 </a>
             </div>
         </div>
 
         <div class="catalog-banner-flash-right">
-            <div class="flash-clock flash-clock-banner" data-flash-end="<?= $saleWindow->getTimestamp() ?>">
-                <span class="flash-clock-label"><?php $icon = 'clock'; require __DIR__ . '/../store-icon.php'; ?> Kết thúc sau:</span>
-                <?php foreach ($saleClockParts as $index => $part): ?>
-                    <?php if ($index): ?><span class="flash-separator" aria-hidden="true">:</span><?php endif; ?>
-                    <span class="flash-digit" data-flash-digit><?= sprintf('%02d', $part) ?></span>
-                <?php endforeach; ?>
+            <div class="fs-lux-board" data-flash-end="<?= $saleWindow->getTimestamp() ?>" aria-label="Thời gian còn lại của Flash Sale Giờ Vàng">
+                <div class="fs-lux-board__tab">
+                    <span class="fs-lux-board__clock" aria-hidden="true"><?php $icon = 'clock'; require __DIR__ . '/../store-icon.php'; ?></span>
+                    <span>Kết thúc sau</span>
+                </div>
+                <div class="fs-lux-board__frame">
+                    <div class="fs-lux-board__inner">
+                        <?php foreach ($saleClockParts as $index => $part): ?>
+                            <?php if ($index): ?><span class="fs-lux-sep" aria-hidden="true">:</span><?php endif; ?>
+                            <div class="fs-lux-unit">
+                                <span class="fs-lux-box" data-flash-digit><?= sprintf('%02d', $part) ?></span>
+                                <small class="fs-lux-lbl"><?= $unitLabels[$index] ?></small>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
             </div>
-            <div class="catalog-ed-fan" aria-hidden="true">
+
+            <div class="flash-pedestal-fan" aria-hidden="true">
                 <?php foreach ($bannerCovers as $fIdx => $bc): ?>
-                    <a href="/books/<?= $e($bc['id']) ?>" class="catalog-ed-book catalog-ed-book--<?= $fIdx ?>" tabindex="-1">
-                        <img src="<?= $e($bc['cover']) ?>" alt="" width="92" height="128" decoding="async">
+                    <a href="/books/<?= $e($bc['id']) ?>" class="flash-pedestal-book flash-pedestal-book--<?= $fIdx ?>" tabindex="-1">
+                        <img src="<?= $e($bc['cover']) ?>" alt="" width="96" height="136" decoding="async">
                     </a>
                 <?php endforeach; ?>
             </div>

@@ -441,14 +441,25 @@ body.alab-hub-body {
     transform: translateX(2px);
 }
 
-/* Real NXB Kim Dong Book Shelf (White & Red Framed Box) */
+/* Real NXB Book Shelves Grouped Series-by-Series */
+.alhub-series-groups {
+    display: grid;
+    gap: 28px;
+    padding-bottom: 48px;
+}
+
 .alhub-shelf {
-    margin-bottom: 48px;
-    padding: 32px 28px 36px;
+    margin-bottom: 0;
+    padding: 30px 28px 34px;
     background: #ffffff;
     border: 2px solid #f5b5bc;
     border-radius: 22px;
     box-shadow: 0 10px 28px rgba(201, 33, 39, 0.08);
+}
+
+.alhub-shelf[hidden],
+.alhub-tile[hidden] {
+    display: none !important;
 }
 
 .alhub-shelf-head {

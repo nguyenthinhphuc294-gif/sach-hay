@@ -107,6 +107,10 @@ $fullAddr = implode(', ', array_filter([
                     <dd><?= $ordMethod === 'STORE_PICKUP' ? 'Nhận trực tiếp tại Nhà sách Sách Hay' : 'Thanh toán tiền mặt khi nhận hàng (COD)' ?></dd>
                     <dt>Địa điểm:</dt>
                     <dd><?= $ordMethod === 'STORE_PICKUP' ? 'Quầy phục vụ Sách Hay — Phước Tân, Biên Hòa, Đồng Nai' : $e($fullAddr) ?></dd>
+                    <?php if (!empty($ord['cafeServiceLabel'])): ?>
+                        <dt>Café Tầng 6:</dt>
+                        <dd><strong class="cafe-order-service-badge">☕ <?= $e($ord['cafeServiceLabel']) ?></strong></dd>
+                    <?php endif; ?>
                     <?php if (!empty($ord['notes'])): ?>
                         <dt>Ghi chú:</dt>
                         <dd><?= $e($ord['notes']) ?></dd>

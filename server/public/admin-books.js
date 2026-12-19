@@ -75,6 +75,11 @@
         get('Hide').textContent = 'Ẩn (' + active + ')';
         get('Restore').hidden = count === active;
         get('Restore').textContent = 'Khôi phục (' + (count - active) + ')';
+        const bulkDel = get('Delete');
+        if (bulkDel) {
+            bulkDel.hidden = !count;
+            bulkDel.textContent = 'Xóa (' + count + ')';
+        }
     }
 
     function selectPage(checked) {
@@ -122,11 +127,19 @@
         const tag = find('.stock-tag');
         tag.classList.add(stockLevel(book.stock));
         tag.textContent = book.stock > 0 ? 'Còn ' + book.stock : 'Hết hàng';
-        const edit = find('.btn-mini-edit'), remove = find('.btn-mini-delete');
+        const edit = find('.btn-mini-edit'), remove = find('.btn-mini-delete'), hardDel = find('.btn-mini-hard-delete');
         edit.textContent = book.active ? 'Sửa' : 'Khôi phục';
         remove.textContent = book.active ? 'Ẩn' : 'Xóa vĩnh viễn';
         edit.addEventListener('click', () => book.active ? window.editBookModalDialog(book) : ask('restore', [book]));
         remove.addEventListener('click', () => ask(book.active ? 'remove' : 'purge', [book]));
+        if (hardDel) {
+            hardDel.hidden = !book.active;
+            if (book.active) {
+                hardDel.textContent = 'Xóa';
+                hardDel.title = 'Xóa vĩnh viễn sản phẩm khỏi kho';
+                hardDel.addEventListener('click', () => ask('delete_product', [book]));
+            }
+        }
         return row;
     }
 
@@ -160,11 +173,12 @@
         get('Next').disabled = page === last;
     }
 
-    const labels = { remove: 'Ẩn', restore: 'Khôi phục', purge: 'Xóa vĩnh viễn' };
+    const labels = { remove: 'Ẩn', restore: 'Khôi phục', purge: 'Xóa vĩnh viễn', delete_product: 'Xóa vĩnh viễn' };
     const notes = {
         remove: 'Sản phẩm sẽ biến mất khỏi cửa hàng. Bạn có thể khôi phục trong mục Đã ẩn.',
         restore: 'Sản phẩm sẽ hiển thị lại trên cửa hàng.',
-        purge: 'Thao tác này không thể hoàn tác. Sản phẩm, đánh giá và lượt yêu thích sẽ bị xóa. Lịch sử đơn hàng vẫn được giữ lại.'
+        purge: 'Thao tác này không thể hoàn tác. Sản phẩm, đánh giá và lượt yêu thích sẽ bị xóa. Lịch sử đơn hàng vẫn được giữ lại.',
+        delete_product: 'Thao tác này sẽ xóa thẳng sản phẩm, đánh giá và lượt yêu thích khỏi cơ sở dữ liệu (không thể hoàn tác). Nếu chỉ muốn tạm ngừng bán, hãy chọn nút Ẩn.'
     };
 
     function clearBulkInputWrap() {
@@ -187,9 +201,14 @@
             input.value = value;
             fields.append(input);
         }
-        field('action', bulk ? 'bulk' : action);
-        if (bulk) field('operation', action);
-        if (action === 'purge') field('confirm', 'purge');
+        if (action === 'delete_product') {
+            field('action', bulk ? 'bulk_delete' : 'delete_product');
+            field('confirm', 'delete');
+        } else {
+            field('action', bulk ? 'bulk' : action);
+            if (bulk) field('operation', action);
+            if (action === 'purge') field('confirm', 'purge');
+        }
         items.forEach(book => field(bulk ? 'ids[]' : 'id', book.id));
         get('Heading').textContent = labels[action] + ' ' + (bulk ? items.length + ' ' : '') + 'sản phẩm?';
         get('Target').textContent = items.map(b => b.title).join(' · ');
@@ -300,6 +319,7 @@
     get('Clear').addEventListener('click', () => selectPage(false));
     get('Hide').addEventListener('click', () => ask('remove', [...selected].filter(b => b.active), true));
     get('Restore').addEventListener('click', () => ask('restore', [...selected].filter(b => !b.active), true));
+    get('Delete')?.addEventListener('click', () => ask('delete_product', [...selected], true));
     get('BulkSetStock')?.addEventListener('click', () => askBulkInventory('set_stock', [...selected]));
     get('BulkAdjustStock')?.addEventListener('click', () => askBulkInventory('adjust_stock', [...selected]));
     get('BulkCategory')?.addEventListener('click', () => askBulkInventory('set_category', [...selected]));

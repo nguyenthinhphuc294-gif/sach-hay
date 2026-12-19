@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2) . '/Models/CafeMenuStore.php';
+require_once dirname(__DIR__, 2) . '/Models/CafeMenuImageCurator.php';
+
 final class AdminPage
 {
     public function __construct(
@@ -51,6 +54,8 @@ final class AdminPage
                 FROM orders ORDER BY created_at DESC LIMIT 100")->fetchAll(),
             'contacts' => $this->db->run('SELECT name,email,message,created_at FROM contacts ORDER BY created_at DESC LIMIT 20')->fetchAll(),
             'vouchers' => $this->db->run("SELECT code, value, kind, used, max_uses, valid_until, minimum, cap, active FROM vouchers ORDER BY CASE WHEN kind='shipping' THEN 1 WHEN kind='percentage' THEN 2 ELSE 3 END, value DESC")->fetchAll(),
+            'cafeItems' => CafeMenuStore::listForAdmin($this->db),
+            'cafeGroups' => CafeMenuStore::GROUPS,
         ]);
     }
 
@@ -152,6 +157,68 @@ final class AdminPage
         require dirname(__DIR__, 2) . '/Views/admin/order-print.php';
     }
 
+    public function showMenuImagesReview(): void
+    {
+        if (!$this->controller->isAdmin()) {
+            $this->controller->renderView('admin-login', 'Đăng nhập quản trị');
+            return;
+        }
+        $this->controller->renderView('admin-menu-images', 'Kiểm duyệt ảnh Thực đơn Café 6F', [
+            'reviewItems' => CafeMenuImageCurator::listForReviewPage($this->db),
+            'cafeGroups'  => CafeMenuStore::GROUPS,
+        ]);
+    }
+
+    public function submitMenuImagesReview(array $data): never
+    {
+        if (!$this->controller->isAdmin()) {
+            throw new ApiError(403, 'ADMIN_REQUIRED', 'Vui lòng đăng nhập quản trị.');
+        }
+        $action = Http::text($data['action'] ?? null, 32);
+        $slug = Http::text($data['slug'] ?? null, 80);
+
+        if ($action === 'cycle_candidate') {
+            $customQuery = trim((string) ($data['custom_query'] ?? ''));
+            if ($customQuery !== '') {
+                $customQuery = mb_substr($customQuery, 0, 100, 'UTF-8');
+            }
+            $updated = CafeMenuImageCurator::cycleNextCandidate($this->db, $slug, $customQuery);
+            $idxNum = ((int) ($updated['candidateIndex'] ?? 0)) + 1;
+            $totNum = count($updated['candidates'] ?? []);
+            $this->controller->redirectTo(
+                '/admin/menu-images#card-' . rawurlencode($slug),
+                "Đã đổi sang ứng viên #{$idxNum}/{$totNum} ({$updated['source']} · {$updated['license']}) cho món “{$updated['title']}”!"
+            );
+        }
+
+        if ($action === 'upload_owner_image') {
+            CafeMenuImageCurator::uploadOwnerImage($this->db, $slug, $_FILES['owner_image'] ?? []);
+            $this->controller->redirectTo(
+                '/admin/menu-images#card-' . rawurlencode($slug),
+                'Đã tải ảnh chính chủ lên, cắt vuông 1:1 chuẩn 800×800 WebP và công khai!'
+            );
+        }
+
+        if ($action === 'toggle_approve') {
+            $approved = (($data['approved'] ?? '1') === '1');
+            CafeMenuImageCurator::setApprovalStatus($this->db, $slug, $approved);
+            $this->controller->redirectTo(
+                '/admin/menu-images#card-' . rawurlencode($slug),
+                $approved ? 'Đã duyệt hiển thị ảnh món ngoài thực đơn công khai.' : 'Đã tạm ẩn ảnh món (ngoài thực đơn hiển thị khung chờ Đang cập nhật ảnh).'
+            );
+        }
+
+        if ($action === 'clear_image') {
+            CafeMenuImageCurator::removeImageToPlaceholder($this->db, $slug);
+            $this->controller->redirectTo(
+                '/admin/menu-images#card-' . rawurlencode($slug),
+                'Đã gỡ ảnh và trả món về khung chờ “Đang cập nhật ảnh”.'
+            );
+        }
+
+        Http::invalid('Thao tác kiểm duyệt ảnh không hợp lệ.');
+    }
+
     public function submit(array $data): never
     {
         if (!$this->controller->isAdmin()) {
@@ -171,8 +238,13 @@ final class AdminPage
             $this->orders->updateStatus(Http::text($data['id'] ?? null, 32), Http::text($data['status'] ?? null, 16));
             return;
         }
-        if (in_array($action, ['remove', 'restore', 'purge'], true)) {
+        if (in_array($action, ['remove', 'restore', 'purge', 'delete_product'], true)) {
             $id = Http::text($data['id'] ?? null, 80);
+            if ($action === 'delete_product') {
+                if (($data['confirm'] ?? null) !== 'delete') Http::invalid('Vui lòng xác nhận xóa sản phẩm.');
+                $this->catalog->deleteProduct($id);
+                $this->controller->redirectTo('/admin#books', 'Đã xóa vĩnh viễn sản phẩm khỏi kho.');
+            }
             if ($action === 'purge') {
                 if (($data['confirm'] ?? null) !== 'purge') Http::invalid('Vui lòng xác nhận xóa vĩnh viễn.');
                 $this->catalog->purge($id);
@@ -184,6 +256,27 @@ final class AdminPage
             }
             $this->catalog->remove($id);
             $this->controller->redirectTo('/admin#books', 'Đã ẩn sản phẩm.');
+        }
+        if ($action === 'bulk_delete') {
+            if (($data['confirm'] ?? null) !== 'delete') Http::invalid('Vui lòng xác nhận xóa sản phẩm.');
+            $ids = $data['ids'] ?? null;
+            if (!is_array($ids)) Http::invalid();
+            $deleted = $this->catalog->bulkDeleteProducts($ids);
+            $this->controller->redirectTo('/admin#books', "Đã xóa vĩnh viễn {$deleted} sản phẩm đã chọn.");
+        }
+        if ($action === 'save_cafe_item') {
+            CafeMenuStore::saveFromAdmin($this->db, $data, $_FILES['cafe_image'] ?? null);
+            $this->controller->redirectTo('/admin#cafe', 'Đã lưu món vào Thực đơn Café Tầng 6!');
+        }
+        if ($action === 'toggle_cafe_stock') {
+            $cafeId = Http::text($data['cafe_id'] ?? null, 80);
+            $inStock = CafeMenuStore::toggleStock($this->db, $cafeId);
+            $this->controller->redirectTo('/admin#cafe', $inStock ? 'Đã mở bán lại món Café Tầng 6.' : 'Đã đánh dấu Hết hàng cho món Café Tầng 6.');
+        }
+        if ($action === 'delete_cafe_item') {
+            $cafeId = Http::text($data['cafe_id'] ?? null, 80);
+            CafeMenuStore::deleteItem($this->db, $cafeId);
+            $this->controller->redirectTo('/admin#cafe', 'Đã xóa món khỏi Thực đơn Café Tầng 6.');
         }
         if ($action === 'bulk') {
             $operation = Http::text($data['operation'] ?? null, 16);

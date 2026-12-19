@@ -81,4 +81,19 @@
             observer.observe(bentoSection);
         }
     }
+
+    /* 4. Quick Category Icon Bar — Keyboard Arrow Navigation & Smooth Anchor Jump */
+    const quickBar = document.querySelector('[data-quick-icons]');
+    if (quickBar) {
+        const items = Array.from(quickBar.querySelectorAll('[data-qicon-item]'));
+        quickBar.addEventListener('keydown', e => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            const idx = items.indexOf(document.activeElement);
+            if (idx === -1) return;
+            e.preventDefault();
+            const next = items[(idx + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length];
+            next.focus({ preventScroll: true });
+            next.scrollIntoView({ behavior: motion.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+        });
+    }
 })();

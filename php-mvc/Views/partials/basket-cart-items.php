@@ -38,19 +38,36 @@
 
                 <div class="item-product-cell">
                     <?php if ($book): ?>
-                        <?php [$cartCoverW, $cartCoverH] = Catalog::imageDimensions((string) $book['cover_path']); ?>
-                        <a href="/books/<?= $e($line['bookId']) ?>" class="item-cover-link">
-                            <img src="<?= $e($book['cover_path']) ?>" alt="<?= $e($book['title']) ?>" width="<?= $cartCoverW ?>" height="<?= $cartCoverH ?>" class="item-cover-img" loading="lazy" decoding="async">
+                        <?php
+                        $isCafeLine = !empty($book['is_cafe_item']);
+                        $lineHref = $isCafeLine ? '/toa-nha#ptb-cafe-menu' : ('/books/' . $e($line['bookId']));
+                        [$cartCoverW, $cartCoverH] = Catalog::imageDimensions((string) $book['cover_path']);
+                        ?>
+                        <a href="<?= $lineHref ?>" class="item-cover-link">
+                            <img src="<?= $e($book['cover_path']) ?>" alt="<?= $e($book['base_title'] ?? $book['title']) ?>" width="<?= $cartCoverW ?>" height="<?= $cartCoverH ?>" class="item-cover-img<?= $isCafeLine ? ' item-cover-img--square' : '' ?>" loading="lazy" decoding="async">
                         </a>
                         <div class="item-meta">
-                            <a href="/books/<?= $e($line['bookId']) ?>" class="item-title"><?= $e($book['title']) ?></a>
-                            <div class="item-tags">
-                                <span class="in-stock-tag">✓ Còn hàng</span>
-                                <span class="stock-limit-note">Kho: <?= min(99, (int) $book['stock']) ?></span>
-                            </div>
+                            <?php if ($isCafeLine): ?>
+                                <div class="cafe-cart-head">
+                                    <span class="cafe-cart-pill">☕ Café 6F</span>
+                                    <a href="<?= $lineHref ?>" class="item-title"><?= $e($book['base_title'] ?? $book['title']) ?></a>
+                                </div>
+                                <?php if (!empty($book['option_summary'])): ?>
+                                    <div class="cafe-cart-options"><?= $e($book['option_summary']) ?></div>
+                                <?php endif; ?>
+                                <div class="item-tags">
+                                    <span class="in-stock-tag">✓ Pha chế tươi tại tầng 6</span>
+                                </div>
+                            <?php else: ?>
+                                <a href="<?= $lineHref ?>" class="item-title"><?= $e($book['title']) ?></a>
+                                <div class="item-tags">
+                                    <span class="in-stock-tag">✓ Còn hàng</span>
+                                    <span class="stock-limit-note">Kho: <?= min(99, (int) $book['stock']) ?></span>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     <?php else: ?>
-                        <div class="item-meta"><p class="text-danger">Sách tạm thời ngừng kinh doanh</p></div>
+                        <div class="item-meta"><p class="text-danger">Sản phẩm tạm thời ngừng phục vụ</p></div>
                     <?php endif; ?>
                 </div>
 

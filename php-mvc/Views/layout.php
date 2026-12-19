@@ -20,6 +20,8 @@ $navCategories = ['Văn Học', 'Sách Kinh Tế', 'Tâm Lý - Kỹ Năng', 'Man
 <?php
 $standaloneMap = [
     'admin' => 'admin-app-body',
+    'admin-menu-images' => 'admin-app-body',
+    'flagship-building' => 'pt-bldg-body',
     'manga-world' => 'op-manga-body',
     'anime-lab-hub' => 'alab-hub-body',
     'anime-conan' => 'alab-classic-body',
@@ -32,7 +34,8 @@ $standaloneMap = [
     'anime-blade' => 'alab-realm-body',
 ];
 $isStandaloneView = isset($standaloneMap[$view]);
-$docTitle = ($isStandaloneView && $view !== 'admin') ? $title : ($title . ' | Sách Hay');
+$isAdminView = in_array($view, ['admin', 'admin-menu-images'], true);
+$docTitle = ($isStandaloneView && !$isAdminView) ? $title : ($title . ' | Sách Hay');
 ?>
     <title><?= $e($docTitle) ?></title>
     <meta name="description" content="<?= $e($metaDescription ?? 'Sách Hay — Nhà sách trực tuyến. Khám phá sách văn học, kỹ năng, kinh tế và thiếu nhi.') ?>">
@@ -59,7 +62,7 @@ $docTitle = ($isStandaloneView && $view !== 'admin') ? $title : ($title . ' | S�
     <?php endforeach; ?>
     <?php if (!empty($allowSpeculationRules)): ?>
     <script type="speculationrules" nonce="<?= $e($cspNonce ?? '') ?>">
-    {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/mo-hinh","/manga","/giang-sinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout*","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
+    {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/toa-nha","/mo-hinh","/cafe","/manga","/giang-sinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout*","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
     </script>
     <?php endif; ?>
     <?php foreach (($pageStyles ?? []) as $st): ?>
@@ -72,6 +75,7 @@ $docTitle = ($isStandaloneView && $view !== 'admin') ? $title : ($title . ' | S�
 <body<?= $isStandaloneView ? ' class="' . $standaloneMap[$view] . '"' : '' ?> data-authenticated="<?= $email ? '1' : '0' ?>">
 <?php if ($isStandaloneView): ?>
     <?php require __DIR__ . '/' . $view . '.php'; ?>
+    <?php if (!$isAdminView) require __DIR__ . '/chatbox.php'; ?>
 <?php else: ?>
 <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
 <header class="site-header">
@@ -123,7 +127,11 @@ $docTitle = ($isStandaloneView && $view !== 'admin') ? $title : ($title . ' | S�
                 <div>
                     <?php foreach ($navCategories as $label):
                         $catUrl = Catalog::categoryUrl($label);
-                    ?><a href="<?= $e($catUrl) ?>"><?= $e($label) ?></a><?php endforeach; ?>
+                    ?><a href="<?= $e($catUrl) ?>"><?= $e($label === 'Văn Phòng Phẩm' ? 'Dụng Cụ Học Tập · Văn Phòng Phẩm' : $label) ?></a><?php endforeach; ?>
+                    <a href="/mo-hinh" class="cat-menu-model">🤖 Khu Mô Hình Anime &amp; Gundam Chính Hãng</a>
+                    <a href="/danh-muc/van-phong-pham" class="cat-menu-model">✏️ Khu Bán Dụng Cụ Học Tập</a>
+                    <a href="/cafe" class="cat-menu-model">☕ Thực Đơn Café, Trà Sữa &amp; Bánh Ngọt</a>
+                    <a href="/toa-nha" class="cat-menu-model">🏛️ Tòa Nhà Sách 6 Tầng · Thực Tế (GSAP)</a>
                     <a href="/manga" class="cat-menu-model">⚡ Vũ Trụ Anime Lab (9 Thế Giới)</a>
                     <a href="/manga/conan" class="cat-menu-model">🔍 Thám Tử Lừng Danh Conan</a>
                     <a href="/manga/doraemon" class="cat-menu-model">🔔 Doraemon &amp; Cánh Cửa Thần Kỳ</a>
@@ -138,11 +146,14 @@ $docTitle = ($isStandaloneView && $view !== 'admin') ? $title : ($title . ' | S�
             <nav class="nav-links" aria-label="Danh mục">
                 <a href="/"<?= ($home ?? false) ? ' aria-current="page"' : '' ?>>🏠 Trang Chủ</a>
                 <a href="/books"<?= ($view === 'books' && !($home ?? false) && empty($isModelSection) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>📚 Tất Cả Sách</a>
-                <a href="/hoi-sach-online?fhs_campaign=homepageicon" class="nav-model-link"<?= $view === 'hoi-sach-online' ? ' aria-current="page"' : '' ?>>🎪 Hội Sách Online</a>
-                <a href="/manga"<?= ($view === 'manga-world' || str_starts_with($view, 'anime-')) ? ' aria-current="page"' : '' ?>>🏴‍☠️ Đọc Truyện Manga</a>
+                <a href="/toa-nha" class="nav-model-link"<?= $view === 'flagship-building' ? ' aria-current="page"' : '' ?>>🏛️ Tòa Nhà 6 Tầng</a>
+                <a href="/mo-hinh"<?= !empty($isModelSection) ? ' aria-current="page"' : '' ?>>🤖 Mô Hình</a>
+                <a href="/danh-muc/van-phong-pham"<?= ($category ?? '') === 'Văn Phòng Phẩm' ? ' aria-current="page"' : '' ?>>✏️ Học Cụ</a>
+                <a href="/cafe"<?= $view === 'cafe-category' ? ' aria-current="page"' : '' ?>>☕ Café</a>
+                <a href="/hoi-sach-online?fhs_campaign=homepageicon" class="nav-model-link"<?= $view === 'hoi-sach-online' ? ' aria-current="page"' : '' ?>>🎪 Hội Sách</a>
+                <a href="/manga"<?= ($view === 'manga-world' || str_starts_with($view, 'anime-')) ? ' aria-current="page"' : '' ?>>🏴‍☠️ Manga</a>
                 <a href="/books?sort=sale"<?= ($view === 'books' && ($sort ?? '') === 'sale') ? ' aria-current="page"' : '' ?>>⚡ Flash Sale</a>
                 <?php if ($holiday): ?><a href="/giang-sinh"<?= $view === 'giang-sinh' ? ' aria-current="page"' : '' ?>>🎄 Giáng Sinh</a><?php endif; ?>
-                <a href="/wishlist"<?= $view === 'wishlist' ? ' aria-current="page"' : '' ?>>Yêu thích <span class="count nav-wishlist-badge" data-wishlist-badge hidden>0</span></a>
                 <a href="/about"<?= $view === 'about' ? ' aria-current="page"' : '' ?>>Về chúng tôi &amp; Liên hệ</a>
             </nav>
         </div>
@@ -154,9 +165,6 @@ $docTitle = ($isStandaloneView && $view !== 'admin') ? $title : ($title . ' | S�
 <main id="main-content" tabindex="-1" class="wrap main-content">
     <?php if ($flash): ?><p class="notice" role="status"><?= $e($flash) ?></p><?php endif; ?>
     <?php require __DIR__ . '/' . $view . '.php'; ?>
-    <?php if ($view === 'about'): ?>
-        <a class="button" href="/manga#grand%20line">Khám phá thế giới truyện tranh</a>
-    <?php endif; ?>
 </main>
 
 <?php if (in_array($view, ['books', 'about'], true) && empty($home)) require __DIR__ . '/side-promo.php'; ?>

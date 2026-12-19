@@ -7,17 +7,89 @@ $slides = [
     ['about-hero-bg.jpg', 'Không Gian Đọc Sách Sách Hay', 'Khám phá hàng ngàn tựa sách hay và đặt giao nhanh toàn quốc.', ['category' => 'Văn Học']],
 ];
 
+require_once __DIR__ . '/partials/icons.php';
+
 $campaignQuickIcons = [
-    ['/hoi-sach-online?fhs_campaign=homepageicon', '🎪', 'Hội Sách Online', 'HOT', 'red'],
-    ['/giang-sinh', '🎄', 'Trang Trí Noel', '-20%', 'green'],
-    ['#vong-quay-may-man', '🎡', 'Vòng Quay 100K', 'FREE', 'gold'],
-    ['/books?sort=sale', '⚡', 'Flash Sale', 'LIVE', 'orange'],
-    ['/hoi-sach-online#buffet-coupon', '🎟️', 'Buffet Coupon', '43 MÃ', 'rose'],
-    ['/manga', '🎌', 'Vũ Trụ Manga', '9 CỔNG', 'crimson'],
-    ['/danh-muc/van-hoc', '📖', 'Văn Học Hay', '', 'amber'],
-    ['/danh-muc/sach-kinh-te', '💼', 'Kinh Tế Đầu Tư', '', 'teal'],
-    ['/danh-muc/sach-thieu-nhi', '🧸', 'Thiếu Nhi', '', 'purple'],
-    ['/danh-muc/van-phong-pham', '✏️', 'Dụng Cụ Học Tập', 'SALE', 'emerald'],
+    [
+        'key'       => 'book-fair',
+        'label'     => 'Hội Sách Online',
+        'href'      => '/hoi-sach-online?fhs_campaign=homepageicon',
+        'badge'     => 'HOT',
+        'badgeType' => 'hot',
+        'aria'      => 'Hội Sách Online — Đang HOT, săn deal sách thật giảm sâu',
+    ],
+    [
+        'key'       => 'noel-decor',
+        'label'     => 'Trang Trí Noel',
+        'href'      => '/giang-sinh',
+        'badge'     => '-20%',
+        'badgeType' => 'sale',
+        'aria'      => 'Không gian Trang Trí Noel — Ưu đãi giảm 20%',
+    ],
+    [
+        'key'       => 'lucky-wheel',
+        'label'     => 'Vòng Quay 100K',
+        'href'      => '#vong-quay-may-man',
+        'badge'     => 'FREE',
+        'badgeType' => 'free',
+        'aria'      => 'Vòng Quay May Mắn trúng coupon 100K — Quay miễn phí',
+    ],
+    [
+        'key'       => 'flash-sale',
+        'label'     => 'Flash Sale',
+        'href'      => '/books?sort=sale',
+        'badge'     => 'LIVE',
+        'badgeType' => 'live',
+        'aria'      => 'Flash Sale giờ vàng — Đang diễn ra trực tiếp',
+    ],
+    [
+        'key'       => 'coupon-buffet',
+        'label'     => 'Buffet Coupon',
+        'href'      => '/hoi-sach-online#buffet-coupon',
+        'badge'     => '43 MÃ',
+        'badgeType' => 'count',
+        'aria'      => 'Buffet Coupon — Sẵn 43 mã giảm giá toàn sàn',
+    ],
+    [
+        'key'       => 'manga-universe',
+        'label'     => 'Vũ Trụ Manga',
+        'href'      => '/manga',
+        'badge'     => '9 CỔNG',
+        'badgeType' => 'count',
+        'aria'      => 'Vũ Trụ Manga — Khám phá 9 cổng truyện tranh bản quyền',
+    ],
+    [
+        'key'       => 'flagship-bldg',
+        'label'     => 'Tòa Nhà 6 Tầng',
+        'href'      => '/toa-nha',
+        'badge'     => '4K THẬT',
+        'badgeType' => 'count',
+        'aria'      => 'Tham quan Tòa Nhà Nhà Sách 6 Tầng — Không gian 4K chân thực',
+    ],
+    [
+        'key'       => 'figure-zone',
+        'label'     => 'Khu Mô Hình',
+        'href'      => '/mo-hinh',
+        'badge'     => '45 MẪU',
+        'badgeType' => 'count',
+        'aria'      => 'Khu Mô Hình — Bộ sưu tập 45 mẫu figure chính hãng',
+    ],
+    [
+        'key'       => 'biz-invest',
+        'label'     => 'Kinh Tế Đầu Tư',
+        'href'      => '/danh-muc/sach-kinh-te',
+        'badge'     => '',
+        'badgeType' => '',
+        'aria'      => 'Tủ sách Kinh Tế & Đầu Tư tuyển chọn',
+    ],
+    [
+        'key'       => 'school-tools',
+        'label'     => 'Dụng Cụ Học Tập',
+        'href'      => '/danh-muc/van-phong-pham',
+        'badge'     => 'SALE',
+        'badgeType' => 'sale',
+        'aria'      => 'Dụng Cụ Học Tập & Văn Phòng Phẩm — Đang khuyến mãi SALE',
+    ],
 ];
 
 $shortcuts = [
@@ -28,7 +100,7 @@ $shortcuts = [
     ['thieu-nhi', 'Thiếu Nhi', ['category' => 'Sách Thiếu Nhi'], '🧸'],
     ['giao-khoa', 'Giáo Khoa', ['category' => 'Sách Giáo Khoa'], '🏫'],
     ['ngoai-van', 'Ngoại Văn', ['category' => 'Sách Ngoại Văn'], '🌍'],
-    ['van-phong-pham', 'Văn Phòng Phẩm', ['category' => 'Văn Phòng Phẩm'], '✏️'],
+    ['van-phong-pham', 'Dụng Cụ Học Tập', ['category' => 'Văn Phòng Phẩm'], '✏️'],
 ];
 
 $trustItems = [
@@ -88,17 +160,24 @@ $catBentoPublicDir = __DIR__ . '/../../server/public';
     </div>
 </section>
 
-<!-- 2. DẢI 10 ICON CHIẾN DỊCH NỔI BẬT CHUẨN FAHASA -->
-<nav class="fhs-quick-icons" aria-label="Tiện ích &amp; Chiến dịch nổi bật">
-    <?php foreach ($campaignQuickIcons as [$qHref, $qEmo, $qLabel, $qBadge, $qTone]): ?>
-        <a href="<?= $e($qHref) ?>" class="fhs-qicon fhs-qicon--<?= $e($qTone) ?>">
+<!-- 2. DẢI 10 ICON DANH MỤC & CHIẾN DỊCH NỔI BẬT (INLINE SVG 48x48 ĐỒNG BỘ) -->
+<nav class="fhs-quick-icons" data-quick-icons aria-label="Danh mục nhanh &amp; Chiến dịch nổi bật">
+    <?php foreach ($campaignQuickIcons as $qItem):
+        $qKey       = $qItem['key'];
+        $qBadge     = $qItem['badge'];
+        $qBadgeType = $qItem['badgeType'];
+    ?>
+        <a href="<?= $e($qItem['href']) ?>"
+           class="fhs-qicon fhs-qicon--<?= $e($qKey) ?>"
+           data-qicon-item
+           aria-label="<?= $e($qItem['aria']) ?>">
             <span class="fhs-qicon__orb">
+                <?= fhsQuickCategoryIcon($qKey) ?>
                 <?php if ($qBadge !== ''): ?>
-                    <em class="fhs-qicon__tag"><?= $e($qBadge) ?></em>
+                    <em class="fhs-qicon__tag fhs-qicon__tag--<?= $e($qBadgeType) ?>" aria-hidden="true"><?php if ($qBadgeType === 'live'): ?><i class="fhs-qicon__live-dot"></i><?php endif; ?><?= $e($qBadge) ?></em>
                 <?php endif; ?>
-                <i aria-hidden="true"><?= $qEmo ?></i>
             </span>
-            <span class="fhs-qicon__txt"><?= $e($qLabel) ?></span>
+            <span class="fhs-qicon__txt"><?= $e($qItem['label']) ?></span>
         </a>
     <?php endforeach; ?>
 </nav>
@@ -140,22 +219,50 @@ if (!empty($primaryShelves[0]) && $primaryShelves[0]['style'] === 'sale') {
                 <?php if (($shelf['params']['category'] ?? '') === 'Manga - Comic'): ?>
                     <a class="with-icon" href="/manga#grand%20line">🏴‍☠️ Đọc Truyện Manga</a>
                 <?php endif; ?>
-                <a class="with-icon" href="<?= $e($browseUrl($shelf['params'])) ?>">Xem tất cả <?php $icon = 'right'; require __DIR__ . '/store-icon.php'; ?></a>
+                <?php
+                    $shelfCat = (string) ($shelf['params']['category'] ?? '');
+                    $shelfAllHref = $shelfCat !== '' ? Catalog::categoryUrl($shelfCat) : $browseUrl($shelf['params']);
+                ?>
+                <a class="with-icon" href="<?= $e($shelfAllHref) ?>">Xem tất cả <?php $icon = 'right'; require __DIR__ . '/store-icon.php'; ?></a>
             </div>
         </div>
         <div class="book-grid"><?php foreach ($shelf['books'] as $book) require __DIR__ . '/book-card.php'; ?></div>
     </section>
 <?php endif; ?>
 
+<!-- 6A. TÒA NHÀ SÁCH PHÚC THỊNH 6 TẦNG KIẾN TRÚC THỰC TẾ (GSAP SCROLLTRIGGER + LENIS) -->
+<section class="fhs-flagship-bldg" aria-labelledby="home-flagship-bldg-title">
+    <div class="fhs-flagship-bldg__copy">
+        <span class="fhs-flagship-bldg__kicker">🏛️ KIẾN TRÚC THỰC TẾ 6 TẦNG 4K · CUỘN MƯỢT NHƯ BƠ GSAP &amp; LENIS</span>
+        <h2 id="home-flagship-bldg-title">Tham Quan Tòa Nhà Sách Phúc Thịnh 6 Tầng Như Ngoài Đời Thật</h2>
+        <p>Cuộn chuột bước xuyên qua đại sảnh kính khung đồng, đi thang máy toàn cảnh qua 6 tầng chuyên biệt: Văn học, Kinh tế, Manga, Tủ kính Mô Hình Gundam &amp; Anime, Khu Dụng Cụ Học Tập Pegboard và Vườn Kính Café Sách.</p>
+        <div class="fhs-flagship-bldg__floors">
+            <a href="/toa-nha#ptb-floor-1"><b>1F</b> Đại Sảnh Văn Học</a>
+            <a href="/toa-nha#ptb-floor-2"><b>2F</b> Kinh Tế &amp; Kỹ Năng</a>
+            <a href="/toa-nha#ptb-floor-3"><b>3F</b> Không Gian Manga</a>
+            <a href="/toa-nha#ptb-floor-4"><b>4F</b> Khu Mô Hình (45)</a>
+            <a href="/toa-nha#ptb-floor-5"><b>5F</b> Dụng Cụ Học Tập</a>
+            <a href="/toa-nha#ptb-floor-6"><b>6F</b> Vườn Kính &amp; Café</a>
+        </div>
+        <div class="fhs-flagship-bldg__actions">
+            <a href="/toa-nha" class="fhs-flagship-bldg__cta">🏛️ Bước Vào Tòa Nhà 6 Tầng Ngay →</a>
+        </div>
+    </div>
+    <a href="/toa-nha" class="fhs-flagship-bldg__visual" aria-label="Mở Tòa nhà Sách Phúc Thịnh 6 tầng">
+        <img src="/building/plates/facade.webp?v=8" alt="Mặt tiền kính 6 tầng Nhà sách Phúc Thịnh" width="960" height="540" loading="lazy" decoding="async" class="fhs-flagship-bldg__img-main">
+        <span class="fhs-flagship-bldg__badge">✨ Cuộn mượt 144fps · 18 kệ sách, mô hình &amp; học cụ thật</span>
+    </a>
+</section>
+
 <!-- 6B. VŨ TRỤ TRUYỆN TRANH TƯƠNG TÁC (CONAN · DORAEMON · 7 VIÊN NGỌC RỒNG · ONE PIECE · NARUTO · TITAN) -->
 <?php
 $homeInteractiveWorlds = [
-    ['/manga/conan', '🔍 PHÁ ÁN PHÒNG KÍN', 'Thám Tử Lừng Danh Conan', 'Soi vật chứng lật tẩy hung thủ & vận hành 5 bảo bối Agasa', '/anime-lab/classics/conan-hero.webp'],
-    ['/manga/doraemon', '🔔 TÚI THẦN KỲ 4 CHIỀU', 'Doraemon & Cánh Cửa Thần Kỳ', 'Mở cửa 3D du hành 5 miền đất & rút bảo bối Thế Kỷ 22', '/anime-lab/classics/doraemon-hero.webp'],
-    ['/manga/dragon-ball', '🐉 RADAR NGỌC RỒNG', '7 Viên Ngọc Rồng Shenron', 'Dò đủ 7 viên ngọc triệu hồi Rồng Thần ước voucher Freeship', '/anime-lab/classics/dragonball-hero.svg'],
-    ['/manga/one-piece#grand%20line', '🏴‍☠️ ĐẠI HẢI TRÌNH', 'One Piece Grand Line', 'Chuyển cảnh video theo con trỏ, nhạc nền & đọc thử Chương 1', '/onepiece/img/about.webp'],
-    ['/manga/naruto', '🍥 TIÊN NHÂN THUẬT', 'Naruto Shippuden', 'Tia chớp thời gian thực xé mở 3 tầng biến hình Chakra', '/anime-lab/naruto/2.webp'],
-    ['/manga/shingeki', '⚔️ TRINH SÁT ĐOÀN', 'Đại Chiến Titan · Shingeki', '10 phân cảnh sử thi, hồ sơ 13 chiến binh & bản vẽ ODM Gear', '/anime-lab/shingeki/images/scenes/rumbling.webp'],
+    ['/manga/conan', '🔍 VIDEO 4K 60FPS', 'Thám Tử Lừng Danh Conan', 'Thước phim 4K 60fps cực nét, nhạc nền gốc & lướt xuống mua trọn bộ Conan Tập 1–104', '/anime-lab/classics/conan-hero.webp'],
+    ['/manga/doraemon', '🔔 MOVIE 1080P', 'Doraemon Tuổi Thơ', 'Khung hình điện ảnh ấm áp, Bento 3D & kệ sách Doraemon Truyện Ngắn - Dài NXB Kim Đồng', '/anime-lab/classics/doraemon-hero.webp'],
+    ['/manga/dragon-ball', '🐉 BẢN NĂNG VÔ CỰC', '7 Viên Ngọc Rồng', 'Đại cảnh Siêu Saiyan 1080p, đọc thử chương Kamehameha & kệ sách Dragon Ball Super', '/anime-lab/worlds/dragonball/about.webp'],
+    ['/manga/one-piece#grand%20line', '🏴‍☠️ ĐẠI HẢI TRÌNH', 'One Piece Grand Line', 'Chuyển cảnh video 1080p60 theo con trỏ, nhạc nền Overtaken & kệ truyện One Piece', '/onepiece/img/about.webp'],
+    ['/manga/naruto', '🍥 HỎA Ý LÀNG LÁ', 'Naruto Shippuden', 'Đại cảnh quyết chiến 1080p, Tiên Nhân Thuật & kệ sách Naruto - Boruto chính hãng', '/anime-lab/naruto/2.webp'],
+    ['/manga/shingeki', '⚔️ EREN & TRINH SÁT', 'Đại Chiến Titan · Shingeki', 'Thước phim Eren Yeager & Levi 1080p, Địa Chấn Rumbling & kệ sách Đại Chiến Titan', '/anime-lab/shingeki/images/scenes/rumbling.webp'],
 ];
 ?>
 <section class="fhs-manga-worlds" aria-labelledby="home-manga-worlds-title">
@@ -276,7 +383,11 @@ $homeInteractiveWorlds = [
                 <?php if (($shelf['params']['category'] ?? '') === 'Manga - Comic'): ?>
                     <a class="with-icon" href="/manga#grand%20line">🏴‍☠️ Đọc Truyện Manga</a>
                 <?php endif; ?>
-                <a class="with-icon" href="<?= $e($browseUrl($shelf['params'])) ?>">Xem tất cả <?php $icon = 'right'; require __DIR__ . '/store-icon.php'; ?></a>
+                <?php
+                    $shelfCat = (string) ($shelf['params']['category'] ?? '');
+                    $shelfAllHref = $shelfCat !== '' ? Catalog::categoryUrl($shelfCat) : $browseUrl($shelf['params']);
+                ?>
+                <a class="with-icon" href="<?= $e($shelfAllHref) ?>">Xem tất cả <?php $icon = 'right'; require __DIR__ . '/store-icon.php'; ?></a>
             </div>
         </div>
         <?php if (!$shelf['books']): ?><p>Chưa có sách trong chương trình này.</p><?php endif; ?>

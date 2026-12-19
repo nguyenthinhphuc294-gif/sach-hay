@@ -35,7 +35,7 @@ final class Database extends PDO
         } catch (PDOException) {
             $currentVersion = 0;
         }
-        if ($currentVersion < 9) {
+        if ($currentVersion < 10) {
             $this->write(function (): void {
                 if (!$this->one("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_ready'")) {
                     $this->install();
@@ -93,6 +93,11 @@ final class Database extends PDO
                     $this->exec("DELETE FROM books WHERE id IN ('book-413','book-414','book-415','book-416','book-417','book-418','book-419','book-420','book-421','book-422','book-423','book-424')");
                     $this->seedChristmasDecorItems();
                     $this->exec('UPDATE schema_ready SET version=9');
+                }
+                if ($version < 10) {
+                    require_once __DIR__ . '/CafeMenuStore.php';
+                    CafeMenuStore::ensureSchemaAndSeed($this);
+                    $this->exec('UPDATE schema_ready SET version=10');
                 }
             });
         }

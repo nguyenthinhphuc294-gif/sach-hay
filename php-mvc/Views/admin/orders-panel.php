@@ -130,6 +130,9 @@ $exportOrdersUrl = '/admin/export?' . http_build_query(['type' => 'orders'] + $f
                             <span class="status-pill <?= $e($statusK) ?>"><?= $e($statusNames[$statusK] ?? $statusK) ?></span>
                             <span class="cat-pill"><?= $e($pmLabel) ?></span>
                             <span class="status-pill <?= $payPaid ? 'good' : 'warn' ?>"><?= $payPaid ? 'Đã thu tiền' : 'Chờ thu tiền' ?></span>
+                            <?php if (!empty($order['cafeServiceLabel'])): ?>
+                                <span class="cat-pill" style="background:#fef3c7;color:#92400e;border-color:#fde68a;">☕ <?= $e($order['cafeServiceLabel']) ?></span>
+                            <?php endif; ?>
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.6rem;">
                             <span style="font-size: 0.8rem; color: var(--adm-text-muted);"><?= $e($order['created_at'] ?? 'Gần đây') ?></span>

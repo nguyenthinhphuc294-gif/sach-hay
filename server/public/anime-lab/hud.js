@@ -105,7 +105,7 @@
     const aiQuickBtn = document.createElement('button');
     aiQuickBtn.type = 'button';
     aiQuickBtn.className = 'alab-pill alab-ai-pill';
-    aiQuickBtn.textContent = '✨ Hỏi AI Anime';
+    aiQuickBtn.textContent = '✨ Tư Vấn Mua Sách AI';
 
     blBar.append(shopBtn, aiQuickBtn);
     document.body.appendChild(blBar);
@@ -353,6 +353,17 @@
 
     shopBtn.addEventListener('click', () => toggleDrawer(drawer.hidden));
     aiQuickBtn.addEventListener('click', () => {
+        const mainLaunch = document.querySelector('.sh-chat-launch');
+        const mainPanel = document.getElementById('sh-chat-panel');
+        if (mainLaunch && mainPanel) {
+            toggleDrawer(false);
+            if (mainPanel.hidden) mainLaunch.click();
+            setTimeout(() => {
+                const inp = document.getElementById('sh-chat-input');
+                if (inp) inp.focus();
+            }, 60);
+            return;
+        }
         toggleDrawer(true);
         setTimeout(() => aiInput.focus(), 40);
     });

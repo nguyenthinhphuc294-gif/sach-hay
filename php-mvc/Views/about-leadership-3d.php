@@ -24,43 +24,20 @@ $fallbackMotes = [
     data-renderer="fallback"
 >
     <div class="sh-lux__frame">
-        <!-- BÊN TRÁI (~60%): KHÔNG GIAN THƯ VIỆN 3D ĐIỆN ẢNH -->
+        <!-- BÊN TRÁI (~60%): KHÔNG GIAN THƯ VIỆN PHÚC THỊNH & BAN ĐIỀU HÀNH -->
         <div class="sh-lux__stage-col" data-shl-stage-wrap>
-            <canvas class="sh-lux__webgl" data-shl-canvas aria-hidden="true"></canvas>
-
-            <!-- Lớp hiển thị tức thì & dự phòng CSS 3D khi chưa tải/không hỗ trợ WebGL -->
             <div class="sh-lux__fallback" data-shl-fallback>
                 <div class="sh-lux__backdrop" aria-hidden="true">
-                    <svg viewBox="0 0 900 720" preserveAspectRatio="xMidYMid slice">
-                        <defs>
-                            <radialGradient id="shLuxHalo" cx="46%" cy="38%" r="54%">
-                                <stop offset="0%" stop-color="#ffe194" stop-opacity="0.54"/>
-                                <stop offset="46%" stop-color="#d48c2a" stop-opacity="0.18"/>
-                                <stop offset="100%" stop-color="#280509" stop-opacity="0"/>
-                            </radialGradient>
-                            <linearGradient id="shLuxGold" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#f6d57f" stop-opacity="0.72"/>
-                                <stop offset="100%" stop-color="#b87b1e" stop-opacity="0.12"/>
-                            </linearGradient>
-                        </defs>
-                        <circle cx="415" cy="275" r="320" fill="url(#shLuxHalo)"/>
-                        <g fill="#1c0508" stroke="#c89135" stroke-opacity="0.22" stroke-width="1.4">
-                            <rect x="20" y="34" width="150" height="630" rx="6"/>
-                            <rect x="730" y="34" width="150" height="630" rx="6"/>
-                        </g>
-                        <g stroke="#e6b656" stroke-opacity="0.24" stroke-width="2">
-                            <line x1="30" y1="145" x2="160" y2="155"/>
-                            <line x1="30" y1="275" x2="160" y2="280"/>
-                            <line x1="30" y1="405" x2="160" y2="405"/>
-                            <line x1="30" y1="535" x2="160" y2="530"/>
-                            <line x1="740" y1="155" x2="870" y2="145"/>
-                            <line x1="740" y1="280" x2="870" y2="275"/>
-                            <line x1="740" y1="405" x2="870" y2="405"/>
-                            <line x1="740" y1="530" x2="870" y2="535"/>
-                        </g>
-                        <path d="M190 660 V270 C190 105 305 32 450 32 C595 32 710 105 710 270 V660" fill="none" stroke="url(#shLuxGold)" stroke-width="2.4"/>
-                        <path d="M216 660 V278 C216 128 318 60 450 60 C582 60 684 128 684 278 V660" fill="none" stroke="#ffd988" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="6 8"/>
-                    </svg>
+                    <img
+                        src="/media/reading-room.webp"
+                        alt=""
+                        width="1600"
+                        height="768"
+                        class="sh-lux__backdrop-photo"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                    <div class="sh-lux__backdrop-tint"></div>
                 </div>
 
                 <div class="sh-lux__rays" aria-hidden="true"></div>

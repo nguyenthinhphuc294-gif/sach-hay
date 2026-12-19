@@ -200,13 +200,36 @@
         }
     }
 
+    function getCafeServiceState() {
+        const card = document.getElementById('checkout-cafe-service-card');
+        if (!card) return { present: false, onlyCafe: false, mode: '', table: '' };
+        const mode = checkoutForm?.querySelector('input[name="cafeServiceMode"]:checked')?.value || 'dine_in_6f';
+        const table = (checkoutForm?.querySelector('input[name="cafeTableNumber"]')?.value || '').trim();
+        const onlyCafe = card.getAttribute('data-only-cafe') === '1';
+        return { present: true, onlyCafe, mode, table };
+    }
+
+    function syncCafeServiceUi() {
+        const state = getCafeServiceState();
+        if (!state.present) return;
+        const tableWrap = document.getElementById('cafe-table-field-wrap');
+        if (tableWrap) {
+            tableWrap.hidden = state.mode !== 'dine_in_6f';
+        }
+        document.querySelectorAll('.cafe-service-radio').forEach(card => {
+            const radio = card.querySelector('input[name="cafeServiceMode"]');
+            card.classList.toggle('selected', Boolean(radio?.checked));
+        });
+    }
+
     function toggleAddressSectionByMethod(method) {
         const addrCard = document.getElementById('checkout-address-section');
         if (!addrCard) return;
-        const isPickup = method === 'STORE_PICKUP';
-        addrCard.hidden = isPickup;
+        const cafe = getCafeServiceState();
+        const skipAddress = method === 'STORE_PICKUP' || (cafe.present && cafe.onlyCafe && cafe.mode === 'dine_in_6f');
+        addrCard.hidden = skipAddress;
         addrCard.querySelectorAll('input[name="province"], input[name="district"], input[name="ward"], input[name="address"]').forEach(inp => {
-            inp.required = !isPickup;
+            inp.required = !skipAddress;
         });
     }
 
@@ -222,7 +245,12 @@
             ? explicitVoucher
             : (voucherInput ? voucherInput.value.trim().toUpperCase() : (hiddenVoucher?.value || ''));
 
+        const cafe = getCafeServiceState();
         const payload = { items, paymentMethod: method };
+        if (cafe.present) {
+            payload.cafeServiceMode = cafe.mode;
+            if (cafe.table !== '') payload.cafeTableNumber = cafe.table;
+        }
         if (rawCode !== '') payload.voucherCode = rawCode;
 
         summaryCard?.classList.add('is-quoting');
@@ -313,9 +341,18 @@
 
     document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
         radio.addEventListener('change', () => {
-            document.querySelectorAll('.payment-radio-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.payment-radio-card:not(.cafe-service-radio)').forEach(c => c.classList.remove('selected'));
             radio.closest('.payment-radio-card')?.classList.add('selected');
             toggleAddressSectionByMethod(radio.value);
+            refreshLiveCheckoutQuote(null);
+        });
+    });
+
+    document.querySelectorAll('input[name="cafeServiceMode"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+            syncCafeServiceUi();
+            const currMethod = checkoutForm?.querySelector('input[name="paymentMethod"]:checked')?.value || 'COD';
+            toggleAddressSectionByMethod(currMethod);
             refreshLiveCheckoutQuote(null);
         });
     });
@@ -366,17 +403,19 @@
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             recalcCartTotals();
+            syncCafeServiceUi();
             const initMethod = checkoutForm?.querySelector('input[name="paymentMethod"]:checked')?.value;
             if (initMethod) toggleAddressSectionByMethod(initMethod);
-            if (checkoutForm && document.getElementById('summary-voucher-input')?.value.trim()) {
+            if (checkoutForm && (document.getElementById('summary-voucher-input')?.value.trim() || document.getElementById('checkout-cafe-service-card'))) {
                 refreshLiveCheckoutQuote(null);
             }
         });
     } else {
         recalcCartTotals();
+        syncCafeServiceUi();
         const initMethod = checkoutForm?.querySelector('input[name="paymentMethod"]:checked')?.value;
         if (initMethod) toggleAddressSectionByMethod(initMethod);
-        if (checkoutForm && document.getElementById('summary-voucher-input')?.value.trim()) {
+        if (checkoutForm && (document.getElementById('summary-voucher-input')?.value.trim() || document.getElementById('checkout-cafe-service-card'))) {
             refreshLiveCheckoutQuote(null);
         }
     }

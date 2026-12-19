@@ -103,6 +103,7 @@
         revenue: 'Báo cáo doanh thu',
         orders: 'Quản lý đơn hàng',
         books: 'Kho sản phẩm',
+        cafe: 'Thực đơn Café Tầng 6',
         vouchers: 'Mã giảm giá',
         contacts: 'Tin nhắn liên hệ',
         settings: 'Cấu hình & máy chủ'
@@ -714,6 +715,161 @@
         }
     };
 
+    // Thực đơn Café Tầng 6 (#pane-cafe)
+    const PLACEHOLDER_CAFE = '/images/menu/placeholder-cafe.svg';
+    let currentCafeGroup = 'all';
+
+    function normalizeCafeText(str) {
+        return String(str || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/\p{M}/gu, '')
+            .replace(/đ/g, 'd');
+    }
+
+    window.setCafeGroupFilter = function (groupKey) {
+        currentCafeGroup = groupKey || 'all';
+        document.querySelectorAll('.cafe-group-pill').forEach((btn) => {
+            const active = (btn.dataset.cgroup || 'all') === currentCafeGroup;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        window.filterCafeAdminTable();
+    };
+
+    window.filterCafeAdminTable = function () {
+        const q = normalizeCafeText((document.getElementById('cafeAdminSearch')?.value || '').trim());
+        const statusFilter = document.getElementById('cafeAdminStatusFilter')?.value || 'all';
+        let matched = 0;
+
+        document.querySelectorAll('.cafe-admin-row').forEach((row) => {
+            const g = row.dataset.group || '';
+            const st = row.dataset.stock || 'in_stock';
+            const im = row.dataset.image || 'missing_image';
+            const hay = normalizeCafeText(row.dataset.search || '');
+
+            const okGroup = currentCafeGroup === 'all' || g === currentCafeGroup;
+            let okStatus = true;
+            if (statusFilter === 'in_stock' || statusFilter === 'out_of_stock') {
+                okStatus = st === statusFilter;
+            } else if (statusFilter === 'missing_image' || statusFilter === 'has_image') {
+                okStatus = im === statusFilter;
+            }
+            const okQ = !q || hay.includes(q);
+
+            const show = okGroup && okStatus && okQ;
+            row.style.display = show ? '' : 'none';
+            if (show) matched++;
+        });
+
+        const emptyBox = document.getElementById('cafeAdminEmpty');
+        if (emptyBox) emptyBox.hidden = matched > 0;
+    };
+
+    window.resetCafeAdminFilters = function () {
+        const qEl = document.getElementById('cafeAdminSearch');
+        const stEl = document.getElementById('cafeAdminStatusFilter');
+        if (qEl) qEl.value = '';
+        if (stEl) stEl.value = 'all';
+        window.setCafeGroupFilter('all');
+    };
+
+    window.openCafeModalDialog = function () {
+        const f = document.getElementById('mainCafeForm');
+        if (f) f.reset();
+        const heading = document.getElementById('cafeModalHeading');
+        if (heading) heading.textContent = 'Thêm món mới vào Thực đơn Café Tầng 6';
+        const idInp = document.getElementById('fieldCafeId');
+        if (idInp) idInp.value = '';
+        const sInp = document.getElementById('inputCafeSizeS');
+        const mInp = document.getElementById('inputCafeSizeM');
+        const lInp = document.getElementById('inputCafeSizeL');
+        if (sInp) sInp.value = '0';
+        if (mInp) mInp.value = '6000';
+        if (lInp) lInp.value = '12000';
+        const sugChk = document.getElementById('checkCafeSugarIce');
+        const stkChk = document.getElementById('checkCafeInStock');
+        if (sugChk) sugChk.checked = true;
+        if (stkChk) stkChk.checked = true;
+        const prev = document.getElementById('imgPreviewCafe');
+        if (prev) prev.src = PLACEHOLDER_CAFE;
+        const hint = document.getElementById('cafeImageTargetHint');
+        if (hint) {
+            hint.textContent = 'Để trống nếu chưa có ảnh — giao diện sẽ hiện khung kem SVG “Đang cập nhật ảnh” trung thực, không gắn ảnh giả.';
+        }
+        openAdminModal(document.getElementById('cafeModalDialog'));
+    };
+
+    window.editCafeModalDialog = function (item) {
+        const f = document.getElementById('mainCafeForm');
+        if (f) f.reset();
+        document.getElementById('cafeModalHeading').textContent = 'Chỉnh sửa món: ' + (item.title || '');
+        document.getElementById('fieldCafeId').value = item.id || '';
+        document.getElementById('inputCafeTitle').value = item.title || '';
+        document.getElementById('selectCafeGroup').value = item.groupKey || 'cafe-nuoc';
+        document.getElementById('inputCafeSlug').value = item.slug || '';
+        document.getElementById('inputCafePrice').value = item.price ?? 45000;
+        document.getElementById('selectCafeBadge').value = item.badge || '';
+        document.getElementById('inputCafePrep').value = item.prepMinutes ?? 4;
+        document.getElementById('inputCafeShortDesc').value = item.shortDesc || '';
+        document.getElementById('inputCafeIngredients').value = item.ingredients || '';
+
+        const sizes = Array.isArray(item.sizes) ? item.sizes : [];
+        const findDelta = (code, fallback) => {
+            const found = sizes.find((s) => s.code === code);
+            return found ? (Number(found.delta) || 0) : fallback;
+        };
+        document.getElementById('inputCafeSizeS').value = String(findDelta('S', 0));
+        document.getElementById('inputCafeSizeM').value = String(findDelta('M', item.groupKey === 'banh' ? 15000 : 6000));
+        document.getElementById('inputCafeSizeL').value = String(findDelta('L', item.groupKey === 'banh' ? 28000 : 12000));
+
+        const toppings = Array.isArray(item.toppings) ? item.toppings : [];
+        document.getElementById('inputCafeToppings').value = toppings
+            .map((t) => `${t.label} | ${Number(t.price) || 0}`)
+            .join('\n');
+
+        document.getElementById('checkCafeSugarIce').checked = Boolean(item.hasSugarIce);
+        document.getElementById('checkCafeInStock').checked = Boolean(item.inStock);
+
+        const prev = document.getElementById('imgPreviewCafe');
+        if (prev) prev.src = item.hasRealImage && item.displayImage ? item.displayImage : PLACEHOLDER_CAFE;
+        const hint = document.getElementById('cafeImageTargetHint');
+        if (hint) {
+            hint.textContent = item.hasRealImage
+                ? `Đang dùng ảnh thật server/public${item.imagePath} (để trống nếu giữ nguyên).`
+                : `Đường dẫn đích: server/public${item.imagePath || ''} (chưa có file ảnh thật).`;
+        }
+
+        openAdminModal(document.getElementById('cafeModalDialog'));
+    };
+
+    window.closeCafeModalDialog = function () {
+        closeAdminModal(document.getElementById('cafeModalDialog'));
+    };
+
+    window.confirmDeleteCafeItem = function (id, title) {
+        if (!id) return;
+        if (confirm(`Xóa vĩnh viễn món "${title || id}" khỏi Thực đơn Café Tầng 6?`)) {
+            const inp = document.getElementById('deleteCafeIdInput');
+            const frm = document.getElementById('deleteCafeItemForm');
+            if (inp && frm) {
+                inp.value = id;
+                frm.submit();
+            }
+        }
+    };
+
+    window.renderLocalCafePreview = function (inp) {
+        if (inp && inp.files && inp.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = document.getElementById('imgPreviewCafe');
+                if (img && e.target?.result) img.src = String(e.target.result);
+            };
+            reader.readAsDataURL(inp.files[0]);
+        }
+    };
+
     /* ----------------------------------------------------------------------
        6. DELEGATED EVENT LISTENERS (ZERO INLINE HANDLERS)
        ---------------------------------------------------------------------- */
@@ -730,6 +886,11 @@
         const voucherModal = document.getElementById('voucherModalDialog');
         if (target === voucherModal) {
             window.closeVoucherModalDialog();
+            return;
+        }
+        const cafeModal = document.getElementById('cafeModalDialog');
+        if (target === cafeModal) {
+            window.closeCafeModalDialog();
             return;
         }
 
@@ -818,6 +979,33 @@
                 break;
             case 'reset-voucher-filters':
                 window.resetVoucherFilters();
+                break;
+            case 'open-cafe-modal':
+                window.openCafeModalDialog();
+                break;
+            case 'close-cafe-modal':
+                window.closeCafeModalDialog();
+                break;
+            case 'cafe-group-filter':
+                window.setCafeGroupFilter(actionBtn.getAttribute('data-cgroup') || 'all');
+                break;
+            case 'reset-cafe-filters':
+                window.resetCafeAdminFilters();
+                break;
+            case 'edit-cafe-item': {
+                const rawCafe = actionBtn.getAttribute('data-cafe-json');
+                if (rawCafe) {
+                    try {
+                        window.editCafeModalDialog(JSON.parse(rawCafe));
+                    } catch {}
+                }
+                break;
+            }
+            case 'delete-cafe-item':
+                window.confirmDeleteCafeItem(
+                    actionBtn.getAttribute('data-cafe-id') || '',
+                    actionBtn.getAttribute('data-cafe-title') || ''
+                );
                 break;
             case 'run-ai-brief':
                 runAdminAiBrief(actionBtn);
@@ -938,6 +1126,21 @@
     document.getElementById('liveSearchVoucher')?.addEventListener('input', () => window.filterVouchersTable());
     document.getElementById('voucherMinSpendFilter')?.addEventListener('change', () => window.filterVouchersTable());
     document.getElementById('fileCoverInput')?.addEventListener('change', (e) => window.renderLocalCoverPreview(e.currentTarget));
+    document.getElementById('fileCafeImageInput')?.addEventListener('change', (e) => window.renderLocalCafePreview(e.currentTarget));
+    document.getElementById('cafeAdminSearch')?.addEventListener('input', () => window.filterCafeAdminTable());
+    document.getElementById('cafeAdminStatusFilter')?.addEventListener('change', () => window.filterCafeAdminTable());
+    document.getElementById('selectCafeGroup')?.addEventListener('change', (e) => {
+        const g = e.currentTarget instanceof HTMLSelectElement ? e.currentTarget.value : '';
+        if (!document.getElementById('fieldCafeId')?.value) {
+            const isBanh = g === 'banh';
+            const mInp = document.getElementById('inputCafeSizeM');
+            const lInp = document.getElementById('inputCafeSizeL');
+            const sugChk = document.getElementById('checkCafeSugarIce');
+            if (mInp) mInp.value = isBanh ? '15000' : '6000';
+            if (lInp) lInp.value = isBanh ? '28000' : '12000';
+            if (sugChk) sugChk.checked = !isBanh;
+        }
+    });
     document.getElementById('selectVoucherKind')?.addEventListener('change', () => window.handleVoucherKindChange());
     document.getElementById('inputVoucherCode')?.addEventListener('input', (e) => {
         const inp = e.currentTarget;
@@ -953,6 +1156,7 @@
             setSidebarOpen(false);
             window.closeBookModalDialog();
             window.closeVoucherModalDialog();
+            window.closeCafeModalDialog();
             return;
         }
         if (e.key === 'Tab') {

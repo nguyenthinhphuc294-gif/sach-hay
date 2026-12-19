@@ -168,10 +168,16 @@ body.op-manga-body .alab-world-dropdown {
 
 .alab-hud-next {
     position: fixed;
-    bottom: 16px;
-    right: 16px;
+    bottom: 26px;
+    right: 86px;
     z-index: 9500;
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+@media (max-width: 640px) {
+    .alab-hud-next {
+        display: none;
+    }
 }
 
 body.alab-has-corner-controls .alab-hud-next {

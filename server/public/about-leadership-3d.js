@@ -2,29 +2,8 @@
     const root = document.querySelector('[data-sh-leadership]');
     if (!root) return;
 
-    const canvas = root.querySelector('[data-shl-canvas]');
-    const fallbackEl = root.querySelector('[data-shl-fallback]');
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reduceMotion = motionQuery.matches;
-
-    let webglController = null;
-    let webglBootRequested = false;
-
-    function detectTier() {
-        const w = window.innerWidth;
-        if (w <= 640) return 'mobile';
-        if (w <= 1023) return 'tablet';
-        return 'desktop';
-    }
-
-    function supportsWebGL() {
-        try {
-            const testCanvas = document.createElement('canvas');
-            return !!(window.WebGLRenderingContext && (testCanvas.getContext('webgl2') || testCanvas.getContext('webgl')));
-        } catch {
-            return false;
-        }
-    }
 
     // 1. Kích hoạt scroll-reveal cô lập bằng IntersectionObserver
     if (!reduceMotion && 'IntersectionObserver' in window) {
@@ -34,7 +13,6 @@
                 for (const entry of entries) {
                     if (entry.isIntersecting) {
                         root.classList.add('is-revealed');
-                        webglController?.setRevealed();
                         revealObserver.disconnect();
                         break;
                     }
@@ -47,65 +25,20 @@
         const rect = root.getBoundingClientRect();
         if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
             root.classList.add('is-revealed');
-            webglController?.setRevealed();
             revealObserver.disconnect();
         }
-    } else {
-        root.classList.add('is-revealed');
-    }
-
-    // 2. Lazy-load Three.js WebGL 3D Library khi người dùng cuộn lại gần section (không làm chậm phần khác của trang)
-    async function bootWebGLIfEligible() {
-        if (webglBootRequested || reduceMotion || !supportsWebGL()) return;
-        webglBootRequested = true;
-        try {
-            const mod = await import('/leadership/three-library-stage.js?v=4');
-            if (typeof mod.mountLuxuryLibraryStage === 'function') {
-                webglController = await mod.mountLuxuryLibraryStage({
-                    root,
-                    canvas,
-                    fallbackEl,
-                    tier: detectTier(),
-                });
-                if (root.classList.contains('is-revealed')) {
-                    webglController?.setRevealed();
-                }
-                if (lockedRole) {
-                    webglController?.setFocus(lockedRole);
-                }
-            }
-        } catch {
-            root.setAttribute('data-renderer', 'fallback');
-        }
-    }
-
-    if ('IntersectionObserver' in window) {
-        const lazyObserver = new IntersectionObserver(
-            (entries) => {
-                for (const entry of entries) {
-                    if (entry.isIntersecting) {
-                        bootWebGLIfEligible();
-                        lazyObserver.disconnect();
-                        break;
-                    }
-                }
-            },
-            { rootMargin: '420px 0px' }
-        );
-        lazyObserver.observe(root);
 
         const visObserver = new IntersectionObserver(
             (entries) => {
                 for (const entry of entries) {
                     root.classList.toggle('is-offscreen', !entry.isIntersecting);
-                    webglController?.setVisible(entry.isIntersecting);
                 }
             },
             { threshold: 0.01 }
         );
         visObserver.observe(root);
     } else {
-        bootWebGLIfEligible();
+        root.classList.add('is-revealed');
     }
 
     motionQuery.addEventListener?.('change', (e) => {
@@ -113,15 +46,10 @@
         if (reduceMotion) {
             root.style.setProperty('--shl-px', '0');
             root.style.setProperty('--shl-py', '0');
-            webglController?.destroy();
-            webglController = null;
-            root.setAttribute('data-renderer', 'fallback');
-            canvas?.classList.remove('is-active');
-            fallbackEl?.classList.remove('is-hidden');
         }
     });
 
-    // 3. Tương tác Spotlight tập trung vào PHONG NHÃ hoặc CÁT TƯỜNG (hover xem trước + click khóa)
+    // 2. Tương tác Spotlight tập trung vào PHONG NHÃ hoặc CÁT TƯỜNG (hover xem trước + click khóa)
     const triggers = Array.from(root.querySelectorAll('[data-shl-focus]'));
     let lockedRole = '';
 
@@ -138,7 +66,6 @@
                 el.setAttribute('aria-pressed', matches ? 'true' : 'false');
             }
         }
-        webglController?.setFocus(role);
     }
 
     for (const el of triggers) {
@@ -155,7 +82,7 @@
 
     root.addEventListener('mouseleave', () => applySpotlight(lockedRole));
 
-    // 4. Parallax mượt theo chuột (dùng cho WebGL camera + lớp dự phòng CSS 3D)
+    // 3. Parallax mượt theo chuột trên sân khấu ảnh thư viện thật & chân dung Ban điều hành
     let targetX = 0;
     let targetY = 0;
     let curX = 0;
@@ -186,18 +113,14 @@
         if (reduceMotion || !canHover.matches || window.innerWidth <= 768) return;
         const rect = root.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
-        const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
-        targetX = nx;
-        targetY = ny;
-        webglController?.setParallax(nx, ny);
+        targetX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+        targetY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
         scheduleParallax();
     });
 
     root.addEventListener('pointerleave', () => {
         targetX = 0;
         targetY = 0;
-        webglController?.setParallax(0, 0);
         scheduleParallax();
     });
 })();

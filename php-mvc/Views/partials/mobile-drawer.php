@@ -14,6 +14,10 @@ $isAccountCur = ($curPath === '/account' || $curPath === '/orders');
         <section class="mdrawer-section" aria-label="Khám phá nhanh">
             <p class="mdrawer-group-title">Khám phá nhanh</p>
             <a class="mdrawer-link" href="/"<?= $isHomeCur ? ' aria-current="page"' : '' ?>><span>🏠 Trang chủ</span></a>
+            <a class="mdrawer-link" href="/toa-nha"<?= $curPath === '/toa-nha' ? ' aria-current="page"' : '' ?>><span>🏛️ Tòa Nhà Sách 6 Tầng (Thực Tế GSAP)</span></a>
+            <a class="mdrawer-link" href="/mo-hinh"<?= $curPath === '/mo-hinh' ? ' aria-current="page"' : '' ?>><span>🤖 Khu Mô Hình Anime &amp; Gundam (45 Mẫu)</span></a>
+            <a class="mdrawer-link" href="/danh-muc/van-phong-pham"<?= $curPath === '/danh-muc/van-phong-pham' ? ' aria-current="page"' : '' ?>><span>✏️ Khu Bán Dụng Cụ Học Tập</span></a>
+            <a class="mdrawer-link" href="/cafe"<?= $curPath === '/cafe' ? ' aria-current="page"' : '' ?>><span>☕ Thực Đơn Café, Trà Sữa &amp; Bánh Ngọt (27 Món)</span></a>
             <a class="mdrawer-link" href="/hoi-sach-online?fhs_campaign=homepageicon"<?= $curPath === '/hoi-sach-online' ? ' aria-current="page"' : '' ?>><span>🎪 Hội Sách Online &amp; Vòng Quay</span></a>
             <a class="mdrawer-link" href="/manga"<?= str_starts_with($curPath, '/manga') || $curPath === '/anime-lab' ? ' aria-current="page"' : '' ?>><span>⚡ Vũ Trụ Manga · Anime Lab (9 Thế Giới)</span></a>
             <a class="mdrawer-link" href="/manga/conan"><span>🔍 Thám Tử Lừng Danh Conan</span></a>

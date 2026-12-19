@@ -1,21 +1,25 @@
 <?php
 $scenes = $animeScenes ?? [];
-$books = $animeBooks ?? [];
-$counts = ['all' => count($scenes)];
-foreach ($scenes as $sc) {
-    $k = (string) ($sc['seriesKey'] ?? 'other');
-    $counts[$k] = ($counts[$k] ?? 0) + 1;
+$seriesShelves = $animeSeriesShelves ?? [];
+$otherBooks = $animeOtherBooks ?? [];
+$totalMangaCount = count($animeBooks ?? []);
+
+$shelfBookCounts = [];
+foreach ($seriesShelves as $sh) {
+    $shelfBookCounts[$sh['key']] = count($sh['books']);
 }
+
 $filters = [
-    ['key' => 'all', 'label' => 'Tất cả', 'count' => $counts['all']],
-    ['key' => 'conan', 'label' => 'Thám Tử Conan', 'count' => $counts['conan'] ?? 1],
-    ['key' => 'doraemon', 'label' => 'Doraemon', 'count' => $counts['doraemon'] ?? 1],
-    ['key' => 'dragon-ball', 'label' => '7 Viên Ngọc Rồng', 'count' => $counts['dragon-ball'] ?? 1],
-    ['key' => 'one-piece', 'label' => 'One Piece', 'count' => $counts['one-piece'] ?? 1],
-    ['key' => 'naruto', 'label' => 'Naruto', 'count' => $counts['naruto'] ?? 1],
-    ['key' => 'shingeki', 'label' => 'Đại Chiến Titan', 'count' => $counts['shingeki'] ?? 1],
-    ['key' => 'arena', 'label' => 'Đấu Trường', 'count' => $counts['arena'] ?? 1],
-    ['key' => 'jjk-ds', 'label' => 'Chú Thuật & Tử Thần', 'count' => $counts['jjk-ds'] ?? 2],
+    ['key' => 'all', 'label' => 'Tất cả bộ truyện', 'count' => count($seriesShelves)],
+    ['key' => 'conan', 'label' => 'Thám Tử Conan', 'count' => $shelfBookCounts['conan'] ?? 5],
+    ['key' => 'doraemon', 'label' => 'Doraemon', 'count' => $shelfBookCounts['doraemon'] ?? 6],
+    ['key' => 'dragon-ball', 'label' => '7 Viên Ngọc Rồng', 'count' => $shelfBookCounts['dragon-ball'] ?? 4],
+    ['key' => 'one-piece', 'label' => 'One Piece', 'count' => $shelfBookCounts['one-piece'] ?? 4],
+    ['key' => 'naruto', 'label' => 'Naruto', 'count' => $shelfBookCounts['naruto'] ?? 4],
+    ['key' => 'shingeki', 'label' => 'Đại Chiến Titan', 'count' => $shelfBookCounts['shingeki'] ?? 4],
+    ['key' => 'jujutsu', 'label' => 'Chú Thuật Hồi Chiến', 'count' => $shelfBookCounts['jujutsu'] ?? 4],
+    ['key' => 'demon-slayer', 'label' => 'Thanh Gươm Diệt Quỷ', 'count' => $shelfBookCounts['demon-slayer'] ?? 4],
+    ['key' => 'arena', 'label' => 'Đấu Trường', 'count' => 1],
 ];
 ?>
 <div class="alhub-shell">
@@ -25,7 +29,8 @@ $filters = [
         <div class="alhub-container alhub-top-row">
             <a href="/" class="alhub-back-store">← Nhà sách Phúc Thịnh</a>
             <div class="alhub-top-actions">
-                <a href="/danh-muc/manga-comic" class="alhub-top-link">Tủ sách Manga NXB</a>
+                <a href="#tu-truyen-theo-bo" class="alhub-top-link">Kệ truyện theo từng bộ</a>
+                <a href="/danh-muc/manga-comic" class="alhub-top-link">Tủ sách Manga (<?= $totalMangaCount ?>)</a>
                 <a href="/cart" class="alhub-cart-pill">Giỏ hàng <span data-hub-cart-count><?= (int) ($cartCount ?? 0) ?></span></a>
             </div>
         </div>
@@ -33,11 +38,11 @@ $filters = [
 
     <main class="alhub-container">
         <section class="alhub-hero">
-            <p class="alhub-kicker">PHÚC THỊNH INTERACTIVE ARCHIVE · 9 THẾ GIỚI SỐNG</p>
-            <h1 class="alhub-title">ANIME LAB</h1>
-            <p class="alhub-sub">Chín không gian truyện tranh tương tác sắc nét: phá án phòng kín cùng Conan, mở Cánh Cửa Thần Kỳ Doraemon, dò 7 Viên Ngọc Rồng triệu hồi Shenron, căng buồm One Piece, Naruto Tiên Nhân Thuật và Đại Chiến Titan.</p>
+            <p class="alhub-kicker">PHÚC THỊNH MANGA SHOWCASE · PHÂN KHU RIÊNG TỪNG BỘ TRUYỆN</p>
+            <h1 class="alhub-title">VŨ TRỤ MANGA</h1>
+            <p class="alhub-sub">Chọn đúng bộ truyện yêu thích để thưởng thức không gian video 4K/1080p toàn màn hình và lướt xuống mua thẳng trọn bộ truyện giấy chính hãng — mỗi bộ truyện được xếp kệ riêng biệt, không pha trộn lẫn lộn.</p>
 
-            <nav class="alhub-filters" aria-label="Bộ lọc bộ truyện">
+            <nav class="alhub-filters" aria-label="Chọn bộ truyện">
                 <?php foreach ($filters as $idx => $f): ?>
                 <button
                     type="button"
@@ -52,7 +57,7 @@ $filters = [
             </nav>
         </section>
 
-        <section id="scenes" class="alhub-bento" aria-label="Danh sách không gian tương tác">
+        <section id="scenes" class="alhub-bento" aria-label="Không gian hình ảnh theo từng bộ truyện">
             <?php foreach ($scenes as $idx => $sc): ?>
             <a
                 href="<?= $e($sc['url']) ?>"
@@ -94,58 +99,106 @@ $filters = [
                         <h2><?= $e($sc['title']) ?></h2>
                         <p><?= $e($sc['subtitle']) ?></p>
                     </div>
-                    <span class="alhub-enter-cta">Bước vào <span>→</span></span>
+                    <span class="alhub-enter-cta">Xem &amp; Mua bộ này <span>→</span></span>
                 </div>
             </a>
             <?php endforeach; ?>
         </section>
 
-        <section class="alhub-shelf" aria-label="Ấn bản Manga chính hãng đang có sẵn">
-            <div class="alhub-shelf-head">
-                <div>
-                    <span class="alhub-kicker">ẤN BẢN GIẤY NXB KIM ĐỒNG &amp; NXB TRẺ</span>
-                    <h2>Sưu Tầm Tập Truyện Thật Từ Các Thế Giới</h2>
+        <div id="tu-truyen-theo-bo" class="alhub-series-groups">
+            <?php foreach ($seriesShelves as $sh): ?>
+            <section class="alhub-shelf" data-shelf-series="<?= $e($sh['key']) ?>" aria-label="<?= $e($sh['title']) ?>">
+                <div class="alhub-shelf-head">
+                    <div>
+                        <span class="alhub-kicker"><?= $e($sh['publisher']) ?> · <?= count($sh['books']) ?> TẬP SẴN KHO</span>
+                        <h2><?= $e($sh['title']) ?></h2>
+                    </div>
+                    <a href="<?= $e($sh['worldUrl']) ?>" class="alhub-view-all">Vào trang riêng bộ này →</a>
                 </div>
-                <a href="/danh-muc/manga-comic" class="alhub-view-all">Xem trọn bộ 63 tập Manga →</a>
-            </div>
 
-            <div class="alhub-book-grid">
-                <?php foreach (array_slice($books, 0, 12) as $b): ?>
-                <article class="alhub-book-card">
-                    <a href="<?= $e($b['url']) ?>" class="alhub-book-thumb">
-                        <img src="<?= $e($b['cover']) ?>" alt="<?= $e($b['title']) ?>" loading="lazy">
-                        <?php if ($b['discount'] > 0): ?>
-                        <span class="alhub-sale-tag">-<?= (int) $b['discount'] ?>%</span>
-                        <?php endif; ?>
-                    </a>
-                    <div class="alhub-book-info">
-                        <span class="alhub-book-pub"><?= $e($b['publisher']) ?></span>
-                        <a href="<?= $e($b['url']) ?>" class="alhub-book-name"><?= $e($b['title']) ?></a>
-                        <div class="alhub-book-bottom">
-                            <div>
-                                <strong class="alhub-book-price"><?= $e($b['priceFormatted']) ?></strong>
-                                <?php if ($b['originalFormatted'] !== ''): ?>
-                                <del class="alhub-book-orig"><?= $e($b['originalFormatted']) ?></del>
+                <div class="alhub-book-grid">
+                    <?php foreach ($sh['books'] as $b): ?>
+                    <article class="alhub-book-card">
+                        <a href="<?= $e($b['url']) ?>" class="alhub-book-thumb">
+                            <img src="<?= $e($b['cover']) ?>" alt="<?= $e($b['title']) ?>" loading="lazy" referrerpolicy="no-referrer">
+                            <?php if ($b['discount'] > 0): ?>
+                            <span class="alhub-sale-tag">-<?= (int) $b['discount'] ?>%</span>
+                            <?php endif; ?>
+                        </a>
+                        <div class="alhub-book-info">
+                            <span class="alhub-book-pub"><?= $e($b['publisher']) ?></span>
+                            <a href="<?= $e($b['url']) ?>" class="alhub-book-name"><?= $e($b['title']) ?></a>
+                            <div class="alhub-book-bottom">
+                                <div>
+                                    <strong class="alhub-book-price"><?= $e($b['priceFormatted']) ?></strong>
+                                    <?php if ($b['originalFormatted'] !== ''): ?>
+                                    <del class="alhub-book-orig"><?= $e($b['originalFormatted']) ?></del>
+                                    <?php endif; ?>
+                                </div>
+                                <?php if ($b['inStock']): ?>
+                                <button
+                                    type="button"
+                                    class="alhub-add-btn"
+                                    data-hub-buy="<?= $e($b['id']) ?>"
+                                >+ Giỏ</button>
                                 <?php endif; ?>
                             </div>
-                            <?php if ($b['inStock']): ?>
-                            <button
-                                type="button"
-                                class="alhub-add-btn"
-                                data-hub-buy="<?= $e($b['id']) ?>"
-                            >+ Giỏ</button>
-                            <?php endif; ?>
                         </div>
+                    </article>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+            <?php endforeach; ?>
+
+            <?php if ($otherBooks !== []): ?>
+            <section class="alhub-shelf" data-shelf-series="other" aria-label="Các bộ Manga bản quyền khác">
+                <div class="alhub-shelf-head">
+                    <div>
+                        <span class="alhub-kicker">TUYỂN TẬP MANGA BẢN QUYỀN KHÁC · SẮP XẾP THEO TÊN BỘ</span>
+                        <h2>Spy x Family · Slam Dunk · Chainsaw Man · Blue Lock &amp; Bộ Khác</h2>
                     </div>
-                </article>
-                <?php endforeach; ?>
-            </div>
-        </section>
+                    <a href="/danh-muc/manga-comic" class="alhub-view-all">Xem toàn bộ danh mục Manga →</a>
+                </div>
+
+                <div class="alhub-book-grid">
+                    <?php foreach (array_slice($otherBooks, 0, 18) as $b): ?>
+                    <article class="alhub-book-card">
+                        <a href="<?= $e($b['url']) ?>" class="alhub-book-thumb">
+                            <img src="<?= $e($b['cover']) ?>" alt="<?= $e($b['title']) ?>" loading="lazy" referrerpolicy="no-referrer">
+                            <?php if ($b['discount'] > 0): ?>
+                            <span class="alhub-sale-tag">-<?= (int) $b['discount'] ?>%</span>
+                            <?php endif; ?>
+                        </a>
+                        <div class="alhub-book-info">
+                            <span class="alhub-book-pub"><?= $e($b['publisher']) ?></span>
+                            <a href="<?= $e($b['url']) ?>" class="alhub-book-name"><?= $e($b['title']) ?></a>
+                            <div class="alhub-book-bottom">
+                                <div>
+                                    <strong class="alhub-book-price"><?= $e($b['priceFormatted']) ?></strong>
+                                    <?php if ($b['originalFormatted'] !== ''): ?>
+                                    <del class="alhub-book-orig"><?= $e($b['originalFormatted']) ?></del>
+                                    <?php endif; ?>
+                                </div>
+                                <?php if ($b['inStock']): ?>
+                                <button
+                                    type="button"
+                                    class="alhub-add-btn"
+                                    data-hub-buy="<?= $e($b['id']) ?>"
+                                >+ Giỏ</button>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </article>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+            <?php endif; ?>
+        </div>
     </main>
 
     <footer class="alhub-footer">
         <div class="alhub-container alhub-footer-row">
-            <span>Anime Lab · Vũ Trụ Manga Tương Tác Nhà Sách Phúc Thịnh</span>
+            <span>Vũ Trụ Manga · Phân Khu Riêng Theo Từng Bộ Truyện · Nhà Sách Phúc Thịnh</span>
             <div>
                 <a href="/">Trang chủ Nhà sách</a>
                 <span>·</span>

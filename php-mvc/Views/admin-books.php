@@ -57,6 +57,7 @@ $inventoryStates = [
         <button type="button" class="btn-mini-edit" id="inventoryBulkCategory">Đổi danh mục</button>
         <button type="button" class="btn-mini-edit" id="inventoryHide">Ẩn</button>
         <button type="button" class="btn-mini-edit" id="inventoryRestore">Khôi phục</button>
+        <button type="button" class="btn-mini-delete" id="inventoryDelete">Xóa đã chọn</button>
         <button type="button" class="btn-mini-edit" id="inventoryClear">Bỏ chọn</button>
     </div>
     <div class="inventory-list">
@@ -102,6 +103,7 @@ $inventoryStates = [
             <td><div class="inventory-actions">
                 <button type="button" class="btn-mini-edit"></button>
                 <button type="button" class="btn-mini-delete"></button>
+                <button type="button" class="btn-mini-delete btn-mini-hard-delete" hidden></button>
             </div></td>
         </tr>
     </template>

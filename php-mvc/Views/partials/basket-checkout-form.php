@@ -33,6 +33,46 @@ $defaultWard = $purchase['input']['ward'] ?? ($customerWard ?? 'Phước Tân');
             </div>
         </div>
 
+        <?php if (!empty($hasCafeItems)):
+            $currCafeMode = ($purchase['input']['cafeServiceMode'] ?? 'dine_in_6f') === 'takeaway' ? 'takeaway' : 'dine_in_6f';
+            $currCafeTable = (string) ($purchase['input']['cafeTableNumber'] ?? '');
+        ?>
+        <!-- THẺ CAFÉ TẦNG 6: PHỤC VỤ TẠI TẦNG 6 HOẶC MANG ĐI -->
+        <div class="form-section-card cafe-checkout-card" id="checkout-cafe-service-card" data-cafe-service-card data-only-cafe="<?= !empty($onlyCafeItems) ? '1' : '0' ?>">
+            <div class="fsec-header">
+                <span class="fsec-num cafe-fsec-num">☕</span>
+                <div>
+                    <h2>Hình Thức Phục Vụ Thực Đơn Café Tầng 6</h2>
+                    <p class="cafe-fsec-sub">Đơn hàng có bánh ngọt / đồ uống từ Vườn Kính &amp; Café Sách (6F)</p>
+                </div>
+            </div>
+            <div class="payment-methods-grid cafe-service-grid">
+                <label class="payment-radio-card cafe-service-radio <?= $currCafeMode === 'dine_in_6f' ? 'selected' : '' ?>">
+                    <input type="radio" name="cafeServiceMode" value="dine_in_6f" <?= $currCafeMode === 'dine_in_6f' ? 'checked' : '' ?>>
+                    <div class="pradio-icon" aria-hidden="true">☕</div>
+                    <div class="pradio-content">
+                        <strong class="pradio-title">Phục vụ tại tầng 6 (Vườn Kính &amp; Café Sách)</strong>
+                        <p class="pradio-desc">Barista mang đồ uống &amp; bánh ngọt tới tận bàn đọc sách cạnh vách kính sân thượng (Miễn phí phục vụ).</p>
+                    </div>
+                    <span class="pradio-check">✓</span>
+                </label>
+                <label class="payment-radio-card cafe-service-radio <?= $currCafeMode === 'takeaway' ? 'selected' : '' ?>">
+                    <input type="radio" name="cafeServiceMode" value="takeaway" <?= $currCafeMode === 'takeaway' ? 'checked' : '' ?>>
+                    <div class="pradio-icon" aria-hidden="true">🥤</div>
+                    <div class="pradio-content">
+                        <strong class="pradio-title">Mang đi (Takeaway)</strong>
+                        <p class="pradio-desc">Đóng ly giữ nhiệt chống tràn &amp; hộp bánh giấy kraft kèm túi mang đi tiện lợi.</p>
+                    </div>
+                    <span class="pradio-check">✓</span>
+                </label>
+            </div>
+            <div class="form-field cafe-table-field" id="cafe-table-field-wrap"<?= $currCafeMode === 'takeaway' ? ' hidden' : '' ?>>
+                <label for="co-cafe-table">Số bàn tại Tầng 6 (tùy chọn)</label>
+                <input id="co-cafe-table" name="cafeTableNumber" maxlength="40" value="<?= $e($currCafeTable) ?>" placeholder="Ví dụ: Bàn K5 cạnh cửa kính, Bàn G2 kệ sách...">
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- THẺ 2: ĐỊA CHỈ GIAO HÀNG -->
         <div class="form-section-card" id="checkout-address-section">
             <div class="fsec-header">
