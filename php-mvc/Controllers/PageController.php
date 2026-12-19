@@ -426,7 +426,7 @@ final class PageController
 
         $styles = [
             ['href' => '/css/tokens.css?v=5'],
-            ['href' => '/css/base.css?v=8'],
+            ['href' => '/css/base.css?v=9'],
             ['href' => '/css/components.css?v=8'],
         ];
         $scripts = ['/js/core.js?v=8'];
