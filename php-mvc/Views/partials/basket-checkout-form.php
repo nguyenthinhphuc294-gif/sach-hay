@@ -82,7 +82,10 @@ $defaultWard = $purchase['input']['ward'] ?? ($customerWard ?? 'Phước Tân');
             <div class="form-row-3">
                 <div class="form-field">
                     <label for="co-prov">Tỉnh / Thành phố <span class="required">*</span></label>
-                    <input id="co-prov" name="province" required maxlength="150" autocomplete="address-level1" value="<?= $e($defaultProv ?: 'Đồng Nai') ?>" placeholder="Tỉnh / Thành phố">
+                    <input id="co-prov" name="province" list="vn-provinces-list" required maxlength="150" autocomplete="address-level1" value="<?= $e($defaultProv ?: 'Đồng Nai') ?>" placeholder="Tỉnh / Thành phố">
+                    <datalist id="vn-provinces-list">
+                        <option value="Đồng Nai"><option value="TP. Hồ Chí Minh"><option value="Hà Nội"><option value="Bình Dương"><option value="Đà Nẵng"><option value="Cần Thơ"><option value="Hải Phòng"><option value="Bà Rịa - Vũng Tàu"><option value="Long An"><option value="Khánh Hòa"><option value="Lâm Đồng"><option value="Huế">
+                    </datalist>
                 </div>
                 <div class="form-field">
                     <label for="co-dist">Quận / Huyện <span class="required">*</span></label>

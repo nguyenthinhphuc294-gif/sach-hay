@@ -99,7 +99,7 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                 <div class="freeship-booster-head">
                     <div>
                         <strong>💡 Thêm 1 cuốn vừa vặn để nhận Freeship 250k</strong>
-                        <span>Còn thiếu <b><?= $money($freeshipRemaining) ?></b> — gợi ý sách sẵn kho phù hợp:</span>
+                        <span>Còn thiếu <b><?= $money($freeshipRemaining) ?></b> — gợi ý sản phẩm sẵn kho phù hợp:</span>
                     </div>
                     <a href="/books?collection=under-50k" class="freeship-booster-more">Xem thêm giá tốt →</a>
                 </div>

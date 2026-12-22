@@ -88,7 +88,7 @@ $weekdayNames = [
 ];
 $todayLabel = ($weekdayNames[(int) $nowVn->format('N')] ?? '') . ', ngày ' . $nowVn->format('d/m/Y');
 
-// 4. Chuỗi 7 ngày / 30 ngày & so sánh kỳ trước từ dữ liệu thực
+// 4. Chuỗi 7 ngày / 30 ngày & so sánh kỳ trước từ dữ liệu thực (tính đủ theo ngày Việt Nam)
 $dailyMap = [];
 foreach ($revenueDaily as $rd) {
     $dKey = (string) ($rd['day'] ?? '');
@@ -107,33 +107,13 @@ $todayYmd = $nowVn->format('Y-m-d');
 $cut7Ymd = $nowVn->modify('-6 days')->format('Y-m-d');
 $cut14Ymd = $nowVn->modify('-13 days')->format('Y-m-d');
 
-$perDayFromOrders = [];
-foreach ($revenueOrders as $ro) {
-    $rawDay = substr((string) ($ro['created_at'] ?? ''), 0, 10);
-    if ($rawDay === '') {
-        continue;
-    }
-    $pOrd = json_decode((string) ($ro['payload'] ?? ''), true)['order'] ?? [];
-    $stOrd = $pOrd['status'] ?? 'pending';
-    $revAdd = ($stOrd === 'completed') ? (int) ($ro['total'] ?? 0) : 0;
-
-    if (!isset($perDayFromOrders[$rawDay])) {
-        $perDayFromOrders[$rawDay] = ['revenue' => 0, 'orders' => 0];
-    }
-    $perDayFromOrders[$rawDay]['revenue'] += $revAdd;
-    $perDayFromOrders[$rawDay]['orders'] += 1;
-
-    if ($rawDay >= $cut7Ymd && $rawDay <= $todayYmd) {
-        $revCurrent7 += $revAdd;
-        $ordCurrent7 += 1;
-    } elseif ($rawDay >= $cut14Ymd && $rawDay < $cut7Ymd) {
-        $revPrev7 += $revAdd;
-        $ordPrev7 += 1;
-    }
-}
-foreach ($perDayFromOrders as $dKey => $vals) {
-    if (!isset($dailyMap[$dKey])) {
-        $dailyMap[$dKey] = $vals;
+foreach ($dailyMap as $dKey => $vals) {
+    if ($dKey >= $cut7Ymd && $dKey <= $todayYmd) {
+        $revCurrent7 += (int) ($vals['revenue'] ?? 0);
+        $ordCurrent7 += (int) ($vals['orders'] ?? 0);
+    } elseif ($dKey >= $cut14Ymd && $dKey < $cut7Ymd) {
+        $revPrev7 += (int) ($vals['revenue'] ?? 0);
+        $ordPrev7 += (int) ($vals['orders'] ?? 0);
     }
 }
 
@@ -416,13 +396,17 @@ $serverUrl = Http::configuredAppUrl();
                 </div>
 
                 <div class="form-group-field">
-                    <label for="inputCategory">Danh mục <span style="color: #c92127;">*</span></label>
+                    <div class="adm-desc-label-row">
+                        <label for="inputCategory">Danh mục <span style="color: #c92127;">*</span></label>
+                        <button type="button" class="adm-ai-write-btn" id="btnAiSuggestCat" data-admin-action="ai-suggest-cat">✨ Gợi ý danh mục</button>
+                    </div>
                     <input list="catDatalistOptions" id="inputCategory" name="categoryName" required maxlength="160" placeholder="Chọn hoặc nhập danh mục">
                     <datalist id="catDatalistOptions">
                         <?php foreach ($categoriesList as $c): ?>
                             <option value="<?= $e($c) ?>"></option>
                         <?php endforeach; ?>
                     </datalist>
+                    <div id="aiCategoryHint" class="adm-ai-cat-hint" hidden aria-live="polite"></div>
                 </div>
                 <div class="form-group-field">
                     <label for="inputIsbn">Mã ISBN <span style="color: #c92127;">*</span></label>

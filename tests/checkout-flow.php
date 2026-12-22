@@ -142,6 +142,7 @@ assertCheckout((int) $bookAfter['stock'] === 8 && (int) $bookAfter['sold_count']
 // 5. Kiểm tra xem trang hoàn tất findByCodeForViewer() & tra cứu công khai lookupPublic()
 $viewerRecord = $orders->findByCodeForViewer($orderCode, $customerId, 'wrong-owner');
 assertCheckout($viewerRecord !== null && $viewerRecord['order']['orderCode'] === $orderCode, 'Chủ tài khoản phải xem được đơn trên /checkout/success.');
+assertCheckout($orders->findByCodeForViewer($orderCode, 'other-user', $ownerKey) === null, 'Không dùng owner_key để xem đơn tài khoản khác.');
 $strangerRecord = $orders->findByCodeForViewer($orderCode, 'other-user', 'wrong-owner');
 assertCheckout($strangerRecord === null, 'Người lạ không được xem chi tiết đơn trên /checkout/success.');
 

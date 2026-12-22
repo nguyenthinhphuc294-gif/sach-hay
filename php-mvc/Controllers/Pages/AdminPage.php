@@ -33,6 +33,7 @@ final class AdminPage
         }
 
         $ordersResult = $this->orders->adminOrdersFiltered($orderFilters, $page, 20);
+        $revenueWindow = self::aggregateRevenueWindow($this->db);
 
         $this->controller->renderView('admin', 'Quản trị Sách Hay', $ordersResult + [
             'inventory' => $this->catalog->listForAdmin(),
@@ -46,10 +47,7 @@ final class AdminPage
                 SUM(CASE WHEN json_extract(payload,'$.order.status')='completed' AND payment_method='BANK_TRANSFER' THEN total ELSE 0 END) AS bankRevenue,
                 SUM(CASE WHEN json_extract(payload,'$.order.status')='completed' AND payment_method='STORE_PICKUP' THEN total ELSE 0 END) AS storeRevenue,
                 SUM(CASE WHEN json_extract(payload,'$.order.status')='completed' THEN 1 ELSE 0 END) AS completedCount FROM orders"),
-            'revenueDaily' => $this->db->run("SELECT substr(created_at, 1, 10) as day,
-                SUM(CASE WHEN json_extract(payload,'$.order.status')='completed' THEN total ELSE 0 END) as revenue,
-                COUNT(*) as orderCount
-                FROM orders GROUP BY substr(created_at, 1, 10) ORDER BY day ASC LIMIT 30")->fetchAll(),
+            'revenueDaily' => $revenueWindow['revenueDaily'],
             'revenueOrders' => $this->db->run("SELECT id, order_code, payment_method, total, payload, payment_status, paid_at, created_at
                 FROM orders ORDER BY created_at DESC LIMIT 100")->fetchAll(),
             'contacts' => $this->db->run('SELECT name,email,message,created_at FROM contacts ORDER BY created_at DESC LIMIT 20')->fetchAll(),
@@ -57,6 +55,57 @@ final class AdminPage
             'cafeItems' => CafeMenuStore::listForAdmin($this->db),
             'cafeGroups' => CafeMenuStore::GROUPS,
         ]);
+    }
+
+    /**
+     * Tổng hợp doanh thu & số đơn theo đúng ngày giờ Việt Nam (+07:00) cho 30 ngày gần nhất,
+     * không bị cắt bởi LIMIT 100 hay lấy nhầm 30 ngày cũ nhất.
+     */
+    public static function aggregateRevenueWindow(Database $db, ?DateTimeImmutable $nowVn = null): array
+    {
+        $tzVn = new DateTimeZone('Asia/Ho_Chi_Minh');
+        $tzUtc = new DateTimeZone('UTC');
+        $refVn = ($nowVn ?? new DateTimeImmutable('now', $tzVn))->setTimezone($tzVn);
+        $startVn = $refVn->modify('-29 days')->setTime(0, 0, 0);
+        $startYmd = $startVn->format('Y-m-d');
+        $endYmd = $refVn->format('Y-m-d');
+        // Trừ thêm 1 ngày khi lọc SQL thô để không bỏ sót chuỗi thời gian lệch định dạng trước khi chuẩn hóa về +07:00
+        $sqlCutoff = $startVn->modify('-1 day')->setTimezone($tzUtc)->format('Y-m-d');
+
+        $rows = $db->run(
+            "SELECT total, json_extract(payload, '$.order.status') AS status, created_at
+             FROM orders
+             WHERE created_at >= ?
+             ORDER BY created_at DESC",
+            [$sqlCutoff]
+        )->fetchAll();
+
+        $daily = [];
+        foreach ($rows as $row) {
+            $rawTs = trim((string) ($row['created_at'] ?? ''));
+            if ($rawTs === '') {
+                continue;
+            }
+            try {
+                $dt = new DateTimeImmutable($rawTs, $tzUtc);
+                $vnYmd = $dt->setTimezone($tzVn)->format('Y-m-d');
+            } catch (Throwable) {
+                $vnYmd = substr($rawTs, 0, 10);
+            }
+            if ($vnYmd < $startYmd || $vnYmd > $endYmd) {
+                continue;
+            }
+            if (!isset($daily[$vnYmd])) {
+                $daily[$vnYmd] = ['day' => $vnYmd, 'revenue' => 0, 'orderCount' => 0];
+            }
+            $daily[$vnYmd]['orderCount']++;
+            if (($row['status'] ?? 'pending') === 'completed') {
+                $daily[$vnYmd]['revenue'] += (int) ($row['total'] ?? 0);
+            }
+        }
+        ksort($daily);
+
+        return ['revenueDaily' => array_values($daily)];
     }
 
     public function exportCsv(): never

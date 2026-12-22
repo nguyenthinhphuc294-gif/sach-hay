@@ -233,10 +233,22 @@
         });
     }
 
+    let quoteSeq = 0;
+    let quoteController = null;
+    let isQuoteReady = true;
+
     async function refreshLiveCheckoutQuote(explicitVoucher = null) {
         if (!checkoutForm) return;
+        const seq = ++quoteSeq;
+        quoteController?.abort();
+        quoteController = null;
+        isQuoteReady = false;
         const items = getCheckoutItemsPayload();
-        if (!items.length) return;
+        if (!items.length) {
+            summaryCard?.classList.remove('is-quoting');
+            showBasketAlert('Không có sản phẩm để tính tổng đơn hàng.');
+            return;
+        }
 
         const method = checkoutForm.querySelector('input[name="paymentMethod"]:checked')?.value || 'COD';
         const voucherInput = document.getElementById('summary-voucher-input');
@@ -253,15 +265,19 @@
         }
         if (rawCode !== '') payload.voucherCode = rawCode;
 
+        quoteController = new AbortController();
         summaryCard?.classList.add('is-quoting');
         clearBasketAlert();
         try {
             const res = await fetch('/api/checkout/quote', {
+                signal: quoteController.signal,
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-SachHay-Request': '1' },
                 body: JSON.stringify(payload)
             });
+            if (seq !== quoteSeq) return;
             const data = await res.json();
+            if (seq !== quoteSeq) return;
             if (!res.ok) {
                 const isLoginErr = data.code === 'VOUCHER_LOGIN_REQUIRED' || res.status === 401;
                 if (rawCode !== '') {
@@ -276,6 +292,10 @@
                 return;
             }
 
+            if (data.total == null || !Number.isFinite(Number(data.total)) || Number(data.total) < 0) {
+                showBasketAlert('Tổng đơn hàng không hợp lệ. Vui lòng tải lại trang.');
+                return;
+            }
             if (hiddenVoucher) hiddenVoucher.value = data.voucherCode || '';
             if (voucherInput && data.voucherCode) voucherInput.value = data.voucherCode;
 
@@ -308,10 +328,15 @@
             if (explicitVoucher !== null && data.voucherCode) {
                 window.showToast?.('Đã áp dụng mã ưu đãi ' + data.voucherCode + '!');
             }
-        } catch {
-            showBasketAlert('Không kết nối được máy chủ để kiểm tra mã ưu đãi.');
+            isQuoteReady = true;
+        } catch (err) {
+            if (seq !== quoteSeq || err?.name === 'AbortError') return;
+            showBasketAlert('Không thể cập nhật tổng đơn hàng. Vui lòng tải lại trang.');
         } finally {
-            summaryCard?.classList.remove('is-quoting');
+            if (seq === quoteSeq) {
+                quoteController = null;
+                summaryCard?.classList.remove('is-quoting');
+            }
         }
     }
 
@@ -386,14 +411,41 @@
                 applyCouponCode();
             }
         } else if (action === 'submit-checkout') {
+            e.preventDefault();
             if (!checkoutForm) return;
             if (!checkoutForm.reportValidity()) return;
             checkoutForm.requestSubmit();
         }
     });
 
-    checkoutForm?.addEventListener('submit', () => {
+    let pendingSubmit = null;
+
+    function resetSubmit() {
+        if (!pendingSubmit) return;
+        pendingSubmit.forEach(({ btn, disabled, nodes }) => {
+            btn.disabled = disabled;
+            btn.replaceChildren(...nodes);
+        });
+        pendingSubmit = null;
+    }
+
+    window.addEventListener('pageshow', resetSubmit);
+    checkoutForm?.addEventListener('submit', e => {
+        if (e.defaultPrevented) return;
+        if (pendingSubmit || !isQuoteReady || quoteController) {
+            e.preventDefault();
+            if (!pendingSubmit) {
+                showBasketAlert(quoteController
+                    ? 'Đang cập nhật tổng đơn hàng. Vui lòng đợi rồi đặt hàng lại.'
+                    : 'Tổng đơn hàng chưa hợp lệ. Vui lòng kiểm tra mã ưu đãi hoặc tải lại trang.');
+            }
+            return;
+        }
         const submitBtns = document.querySelectorAll('[data-action="submit-checkout"], #checkout-submit-btn');
+        pendingSubmit = Array.from(submitBtns, btn => ({ btn, disabled: btn.disabled, nodes: Array.from(btn.childNodes) }));
+        setTimeout(() => {
+            if (e.defaultPrevented) resetSubmit();
+        }, 0);
         submitBtns.forEach(btn => {
             btn.disabled = true;
             btn.textContent = 'Đang xử lý đơn hàng...';

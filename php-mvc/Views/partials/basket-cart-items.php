@@ -108,6 +108,6 @@
     </div>
 
     <div class="cart-table-footer">
-        <span class="cart-total-badge" style="margin-left: auto;"><?= $totalItems ?> cuốn sách trong giỏ</span>
+        <span class="cart-total-badge" style="margin-left: auto;"><?= $totalItems ?> sản phẩm trong giỏ</span>
     </div>
 </div>

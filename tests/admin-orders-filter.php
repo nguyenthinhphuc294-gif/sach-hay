@@ -125,4 +125,35 @@ try {
 }
 assertAdminTest($rolledBack && (int) $catalog->book('bulk-b1')['stock'] === 0, 'Lô bulkUpdateInventory lỗi phải rollback nguyên tử.');
 
-echo "OK — kiểm tra lọc/tìm kiếm 45 đơn phía server, chống CSV Formula Injection & cập nhật kho theo lô.\n";
+// 6. Kiểm tra tổng hợp doanh thu 30 ngày gần nhất theo giờ Việt Nam (+07:00) & > 100 đơn
+require_once __DIR__ . '/../php-mvc/Controllers/Pages/AdminPage.php';
+$refVn = new DateTimeImmutable('2026-12-20 12:00:00', new DateTimeZone('Asia/Ho_Chi_Minh'));
+// Chèn 140 đơn gần đây (35 ngày * 4 đơn/ngày = 140 đơn > LIMIT 100 & > 30 ngày)
+for ($d = 0; $d < 35; $d++) {
+    $vnDate = $refVn->modify("-{$d} days")->format('Y-m-d');
+    // UTC 18:00 ngày hôm trước == 01:00 sáng +07:00 của $vnDate
+    $utcIso = (new DateTimeImmutable("{$vnDate} 01:00:00", new DateTimeZone('Asia/Ho_Chi_Minh')))
+        ->setTimezone(new DateTimeZone('UTC'))
+        ->format(DATE_ATOM);
+    for ($k = 1; $k <= 4; $k++) {
+        $idx = $d * 10 + $k;
+        $p = json_encode([
+            'order' => ['orderCode' => "SH-WIN-$idx", 'status' => 'completed', 'total' => 50000, 'createdAt' => $utcIso],
+        ], JSON_THROW_ON_ERROR);
+        $db->run(
+            'INSERT INTO orders(id,request_key,request_hash,owner_key,order_code,payment_method,total,payload,created_at) VALUES(?,?,?,?,?,?,?,?,?)',
+            ["win-$idx", "rk-w-$idx", "rh-w-$idx", "ow-w-$idx", "SH-WIN-$idx", 'COD', 50000, $p, $utcIso]
+        );
+    }
+}
+$win = AdminPage::aggregateRevenueWindow($db, $refVn);
+$byDay = [];
+foreach ($win['revenueDaily'] as $entry) {
+    $byDay[$entry['day']] = $entry;
+}
+assertAdminTest(count($byDay) === 30, 'Cửa sổ doanh thu phải đủ đúng 30 ngày gần nhất (không lấy 30 ngày cũ nhất).');
+assertAdminTest(($byDay['2026-12-20']['revenue'] ?? 0) === 200000, 'Đơn 01:00 sáng giờ VN (18:00 UTC hôm trước) phải được tính đúng vào ngày 2026-12-20.');
+assertAdminTest(($byDay['2026-11-21']['revenue'] ?? 0) === 200000, 'Ngày thứ 30 gần nhất phải có mặt kể cả khi tổng số đơn > 100.');
+assertAdminTest(!isset($byDay['2026-11-18']), 'Đơn cũ hơn 30 ngày không được lọt vào cửa sổ 30 ngày gần nhất.');
+
+echo "OK — kiểm tra lọc/tìm kiếm 45 đơn phía server, chống CSV Formula Injection, doanh thu 30 ngày VN & cập nhật kho theo lô.\n";

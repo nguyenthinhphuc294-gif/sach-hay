@@ -35,6 +35,7 @@ $suites = [
     'storefront-queries.php',
     'checkout-flow.php',
     'admin-orders-filter.php',
+    'admin-assist.php',
     'cafe-6f.php',
     'csp-security-audit.php',
 ];

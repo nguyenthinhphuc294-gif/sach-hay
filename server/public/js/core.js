@@ -6,6 +6,35 @@
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     const isAuthenticated = document.body?.dataset?.authenticated === '1';
+    const THEME_KEY = 'sachhay-theme';
+
+    function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        if (isDark) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+        const btn = document.getElementById('themeToggleBtn');
+        if (btn) {
+            btn.textContent = isDark ? '☀️' : '🌙';
+            btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        }
+    }
+
+    try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') applyTheme('dark');
+    } catch {
+    }
+
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    if (backToTopBtn) {
+        const syncBackToTop = () => {
+            backToTopBtn.hidden = window.scrollY < 420;
+        };
+        syncBackToTop();
+        window.addEventListener('scroll', syncBackToTop, { passive: true });
+    }
 
     function showToast(text, variant = 'success') {
         let toast = document.getElementById('sachhay-toast');
@@ -122,8 +151,16 @@
         let abortCtrl = null;
         let activeIndex = -1;
         let currentItems = [];
+        let currentQuery = '';
+        let dismissed = false;
 
         function closeSuggest() {
+            dismissed = true;
+            clearTimeout(debounceTimer);
+            if (abortCtrl) {
+                abortCtrl.abort();
+                abortCtrl = null;
+            }
             dropdown.hidden = true;
             input.setAttribute('aria-expanded', 'false');
             activeIndex = -1;
@@ -192,6 +229,7 @@
 
         function renderSuggestions(items, query) {
             currentItems = items;
+            currentQuery = query.trim();
             listEl.textContent = '';
             activeIndex = -1;
 
@@ -264,7 +302,7 @@
                 });
                 if (!res.ok) return;
                 const data = await res.json();
-                if (Array.isArray(data) && input.value.trim() === q) {
+                if (Array.isArray(data) && !dismissed && document.activeElement === input && input.value.trim() === q) {
                     renderSuggestions(data, q);
                 }
             } catch (err) {
@@ -273,6 +311,7 @@
         }
 
         input.addEventListener('input', () => {
+            dismissed = false;
             const q = input.value.trim();
             clearTimeout(debounceTimer);
             if (q.length < 2) {
@@ -284,7 +323,9 @@
 
         input.addEventListener('focus', () => {
             const q = input.value.trim();
-            if (q.length >= 2 && currentItems.length > 0) {
+            if (q.length < 2) return;
+            dismissed = false;
+            if (currentItems.length > 0 && currentQuery === q) {
                 dropdown.hidden = false;
                 input.setAttribute('aria-expanded', 'true');
             }
@@ -465,6 +506,15 @@
         } else if (action === 'toggle-hint') {
             const hint = document.getElementById(actionEl.getAttribute('data-target') || '');
             if (hint) hint.hidden = !hint.hidden;
+        } else if (action === 'toggle-theme') {
+            const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(nextTheme);
+            try {
+                localStorage.setItem(THEME_KEY, nextTheme);
+            } catch {
+            }
+        } else if (action === 'scroll-top') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (action === 'close-mobile-drawer') {
             closeMobileDrawer();
         } else if (action === 'focus-header-search') {

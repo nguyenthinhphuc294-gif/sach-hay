@@ -106,6 +106,7 @@ $docTitle = ($isStandaloneView && !$isAdminView) ? $title : ($title . ' | Sách 
         </div>
 
         <nav class="quick-links" aria-label="Mua hàng">
+            <button type="button" class="theme-toggle" id="themeToggleBtn" data-action="toggle-theme" aria-label="Đổi giao diện Sáng/Tối" aria-pressed="false" title="Giao diện Sáng / Tối">🌙</button>
             <?php require __DIR__ . '/partials/header-notifications.php'; ?>
             <a href="/cart" class="cart-link" aria-label="Giỏ hàng">
                 <span class="quick-icon cart-icon-wrap">
@@ -116,7 +117,7 @@ $docTitle = ($isStandaloneView && !$isAdminView) ? $title : ($title . ' | Sách 
             </a>
             <a href="/account" aria-label="Tài khoản">
                 <span class="account-icon"><?php $icon = 'user'; require __DIR__ . '/store-icon.php'; ?></span>
-                <span>Tài khoản<?php if ($email): ?><strong>Của tôi</strong><?php endif; ?></span>
+                <span class="account-label">Tài khoản<?php if ($email): ?><strong>Của tôi</strong><?php endif; ?></span>
             </a>
         </nav>
     </div>
@@ -169,6 +170,7 @@ $docTitle = ($isStandaloneView && !$isAdminView) ? $title : ($title . ' | Sách 
 
 <?php if (in_array($view, ['books', 'about'], true) && empty($home)) require __DIR__ . '/side-promo.php'; ?>
 <?php if (!in_array($view, ['admin-login', 'basket', 'checkout-success'], true)) require __DIR__ . '/chatbox.php'; ?>
+<button type="button" id="backToTopBtn" class="back-to-top" data-action="scroll-top" aria-label="Cuộn lên đầu trang" title="Lên đầu trang" hidden>↑</button>
 <?php require __DIR__ . '/footer.php'; ?>
 <?php endif; ?>
 </body>

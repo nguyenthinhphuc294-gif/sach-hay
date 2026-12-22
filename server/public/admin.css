@@ -2367,8 +2367,37 @@ body.admin-app-body [tabindex]:focus-visible {
     font-weight: 800;
     letter-spacing: 0.04em;
 }
+.adm-ai-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
 .adm-ai-run-btn {
     white-space: nowrap;
+}
+.adm-ai-anomaly-summary {
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+}
+.adm-ai-anomaly-list {
+    margin: 0.35rem 0 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.3rem;
+}
+.adm-ai-cat-hint {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--adm-slate-text);
+    background: var(--adm-surface-subtle);
+    border: 1px solid var(--adm-border);
+    border-radius: 6px;
+    padding: 0.35rem 0.55rem;
+}
+.adm-ai-cat-hint[hidden] {
+    display: none !important;
 }
 .adm-ai-brief-body {
     margin-top: 0.9rem;

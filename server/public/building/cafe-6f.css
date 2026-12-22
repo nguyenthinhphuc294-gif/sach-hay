@@ -126,6 +126,8 @@
 .ptb-cf-pbtn {
   width: 32px;
   height: 32px;
+  padding: 0;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid #ebd4c7;
   background: #fff9f5;
@@ -135,6 +137,13 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.18s ease;
+}
+
+.ptb-cf-pbtn svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  display: block;
 }
 
 .ptb-cf-pbtn:hover {
@@ -1392,6 +1401,7 @@
 
 .cf-cat-hero__shot {
   position: relative;
+  margin: 0;
   border-radius: 16px;
   overflow: hidden;
   aspect-ratio: 16 / 10;
