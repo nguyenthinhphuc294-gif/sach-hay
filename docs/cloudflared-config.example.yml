@@ -2,7 +2,7 @@
 # FILE CẤU HÌNH MẪU CLOUDFLARED NAMED TUNNEL (CHẾ ĐỘ TÊN MIỀN CỐ ĐỊNH)
 # =============================================================================
 # HƯỚNG DẪN SỬ DỤNG:
-# 1. Sao chép file này thành "cloudflared-config.yml" (đã có trong .gitignore,
+# 1. Sao chép file này ra thư mục gốc bên cạnh start-online.bat và đổi tên thành "cloudflared-config.yml" (đã có trong .gitignore,
 #    không bị đưa lên Git) hoặc đặt tại C:\Users\<TEN_USER_WINDOWS>\.cloudflared\config.yml
 # 2. Thay <TUNNEL_ID>, <TEN_USER_WINDOWS> và <TEN_MIEN_CUA_BAN> bằng thông tin thật của bạn.
 # 3. KHÔNG chia sẻ file credentials-file (.json) cho bất kỳ ai.

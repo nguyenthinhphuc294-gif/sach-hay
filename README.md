@@ -1,5 +1,56 @@
 # Sách Hay
 
-Nhà sách trực tuyến viết bằng PHP MVC. Controller tạo HTML từ các view PHP. Model làm việc với SQLite qua PDO. CSS và JavaScript thuần phục vụ giao diện, video và cập nhật trạng thái VietQR.
+Nhà sách trực tuyến viết bằng PHP MVC và SQLite. Khách có thể tìm sách, xem thông tin từng cuốn, thêm vào giỏ và đặt hàng. Quản trị viên quản lý sách, tồn kho và đơn hàng tại trang quản trị.
 
-Xem [cách chạy thử và triển khai trên Linux](php-mvc/README.md).
+**[Tải bản mới nhất cho Windows (.zip)](https://github.com/nguyenthinhphuc294-gif/sach-hay/archive/refs/heads/ui/storefront-mobile.zip)** · [Xem mã nguồn mới nhất](https://github.com/nguyenthinhphuc294-gif/sach-hay/tree/ui/storefront-mobile)
+
+## Mở web trên Windows
+
+1. Tải bản ZIP ở trên và giải nén toàn bộ. Mở thư mục có tệp [setup.bat](setup.bat).
+2. Nhấp đúp vào **setup.bat**. Lần đầu cần Internet để tải PHP nếu máy chưa có bộ chạy của dự án.
+3. Trình duyệt sẽ mở trang chủ. Giữ cửa sổ lệnh trong lúc xem và đóng cửa sổ đó khi muốn tắt web.
+
+Trình cài đặt tự chọn cổng trống. Nếu trình duyệt chưa mở, sao chép địa chỉ hiện sau chữ **Sach Hay** trong cửa sổ lệnh. Địa chỉ này chỉ dùng trên máy đang chạy web.
+
+### Vào trang quản trị
+
+Bạn có thể xem cửa hàng mà không cần tài khoản quản trị. Để thử quản lý sách và đơn hàng, hãy làm theo hai bước sau.
+
+1. Sau khi chạy setup, mở [set-admin-password.bat](set-admin-password.bat) và đặt mật khẩu riêng gồm 12–72 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.
+2. Thêm đường dẫn **/admin** vào địa chỉ trang chủ, giữ nguyên cổng. Đăng nhập bằng tài khoản **admin** và mật khẩu vừa đặt.
+
+Nếu quên mật khẩu, chạy lại tệp đặt mật khẩu trên máy đang lưu dữ liệu. Kho mã nguồn không kèm mật khẩu quản trị.
+
+## Chạy bằng dòng lệnh
+
+Cài Git và PHP 8.3 trở lên với PDO SQLite, mbstring, session và GD hỗ trợ JPEG, PNG, WebP. Kiểm tra các phần mở rộng bằng lệnh `php -m`.
+
+~~~sh
+git clone --branch ui/storefront-mobile https://github.com/nguyenthinhphuc294-gif/sach-hay.git
+cd sach-hay
+php scripts/set-admin-password.php
+php -S 127.0.0.1:8787 -t server/public php-mvc/dev-router.php
+~~~
+
+Mở [trang chủ](http://127.0.0.1:8787/) hoặc [trang quản trị](http://127.0.0.1:8787/admin). Nhấn Ctrl+C để dừng máy chủ. Nếu cổng 8787 đang bận, đổi cổng trong lệnh và địa chỉ trình duyệt.
+
+## Tìm mã nguồn và dữ liệu
+
+| Thư mục | Nội dung |
+| --- | --- |
+| [php-mvc/Controllers](php-mvc/Controllers) | Xử lý yêu cầu và điều phối trang |
+| [php-mvc/Models](php-mvc/Models) | Truy vấn dữ liệu, xử lý giỏ hàng và đơn hàng |
+| [php-mvc/Views](php-mvc/Views) | Giao diện cửa hàng và quản trị |
+| [server/public](server/public) | Thư mục web công khai, gồm CSS, JavaScript, ảnh và API |
+| [scripts](scripts) | Công cụ thiết lập và quản lý dữ liệu |
+| [docs](docs) | Hướng dẫn vận hành và cấu hình mẫu |
+
+Khi mở web lần đầu, ứng dụng tạo cơ sở dữ liệu tại **php-mvc/storage/sachhay.sqlite**. Sao lưu thư mục **php-mvc/storage/** trước khi thay bản cài đặt. Giữ riêng tệp **.env**, **.sachhay-admin.hash** và dữ liệu đơn hàng.
+
+## Triển khai
+
+- [Chạy trên Linux hoặc cPanel](php-mvc/README.md)
+- [Chia sẻ bản demo qua Cloudflare Tunnel](docs/HUONG_DAN_ONLINE.md)
+- [Mẫu cấu hình tên miền cố định](docs/cloudflared-config.example.yml)
+
+Chỉ dùng các tệp **start-online.bat** và **stop-online.bat** khi muốn bật hoặc tắt chia sẻ qua Internet. Để xem trên máy cá nhân, chỉ cần **setup.bat**.

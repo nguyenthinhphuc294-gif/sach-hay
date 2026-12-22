@@ -80,7 +80,7 @@ cloudflared tunnel route dns sach-hay sachhay.<TEN_MIEN_CUA_BAN>
 ```
 
 ### Bước 4: Tạo file cấu hình `cloudflared-config.yml` và cập nhật `APP_URL`
-1. Sao chép file mẫu `cloudflared-config.example.yml` thành **`cloudflared-config.yml`** ngay trong thư mục `sach-hay`.
+1. Sao chép [tệp mẫu trong thư mục docs](cloudflared-config.example.yml) thành **`cloudflared-config.yml`** ở thư mục gốc, bên cạnh `start-online.bat`.
 2. Mở `cloudflared-config.yml` và điền `<TUNNEL_ID>`, `<TEN_USER_WINDOWS>`, `sachhay.<TEN_MIEN_CUA_BAN>`.
 3. Mở file `.env` trong thư mục `sach-hay` và điền:
    ```env
