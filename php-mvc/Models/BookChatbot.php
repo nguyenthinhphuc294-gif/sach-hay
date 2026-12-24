@@ -1472,7 +1472,7 @@ PROMPT;
                 . "Tuy vậy, ngay lúc này mình vẫn có thể hỗ trợ bạn ngay:\n"
                 . "• **Tìm & tư vấn {$snap['totalItems']} đầu sách** theo tên, tác giả, thể loại hoặc ngân sách (vd: *\"sách tâm lý dưới 100k\"*, *\"One Piece còn hàng không\"*)\n"
                 . "• **Xem Flash Sale & {$snap['onSaleCount']} sách đang giảm giá** tại /books?sort=sale\n"
-                . "• **Tra 43 mã Voucher & Freeship** tại /account#vouchers, **hướng dẫn đặt hàng** hoặc **địa chỉ liên hệ** tại /about\n"
+                . "• **Tra 6 mã Voucher & Freeship** tại /account#vouchers, **hướng dẫn đặt hàng** hoặc **địa chỉ liên hệ** tại /about\n"
                 . 'Bạn muốn mình tìm thử chủ đề sách hoặc thông tin nào của Sách Hay nhé?';
         }
 
@@ -2231,6 +2231,10 @@ PROMPT;
             'messages' => $messages,
             'max_tokens' => $maxTokens,
         ];
+        // Reserve the short token budget for the visible answer.
+        if ($endpoint === 'https://api.deepseek.com/chat/completions' && str_starts_with($model, 'deepseek-v4-')) {
+            $payload['thinking'] = ['type' => 'disabled'];
+        }
         if ($temperature !== null) {
             $payload['temperature'] = $temperature;
         }

@@ -42,6 +42,25 @@ final class BookSearchIndex
 
     public function __construct(private Database $db) {}
 
+    // Correct only unambiguous single-word typos in actual catalog titles.
+    public static function correctedTitle(array $index, string $query): ?string
+    {
+        $word = self::normalize($query);
+        if (!preg_match('/^[a-z]{5,28}$/D', $word)) return null;
+        $matches = [];
+        foreach ($index as $book) {
+            foreach (preg_split('/[^\p{L}]+/u', $book['title'] ?? '') as $token) {
+                $key = self::normalize($token);
+                if ($key === $word) return null;
+                if (abs(strlen($key) - strlen($word)) <= 1 && levenshtein($word, $key) === 1) {
+                    $matches[$key] = $token;
+                    if (count($matches) > 1) return null;
+                }
+            }
+        }
+        return $matches ? reset($matches) : null;
+    }
+
     public static function normalize(string $s): string
     {
         if ($s === '') {
@@ -210,6 +229,9 @@ final class BookSearchIndex
     {
         $trimmed = mb_substr(trim($query), 0, 100, 'UTF-8');
         $q = self::normalize($trimmed);
+        if (preg_match('/^[a-z]{5,28}$/D', $q) && !array_filter($index, static fn($b) => str_contains($b['_t'], $q))) {
+            $q = self::normalize(self::correctedTitle($index, $trimmed) ?? $trimmed);
+        }
         if ($q === '') {
             return [];
         }

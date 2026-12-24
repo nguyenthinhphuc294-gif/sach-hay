@@ -260,14 +260,14 @@ $noelGlints = [
             </div>
 
             <div class="sh-noel__promo-vouchers" role="group" aria-label="Mã giảm giá nhanh">
-                <button type="button" class="sh-noel__voucher-btn" data-noel-copy="SACHHAY20K">
-                    SACHHAY20K <small>Giảm 20k</small>
+                <button type="button" class="sh-noel__voucher-btn" data-noel-copy="SACH10K">
+                    SACH10K <small>Giảm 10k</small>
                 </button>
-                <button type="button" class="sh-noel__voucher-btn" data-noel-copy="GIAM15">
-                    GIAM15 <small>Giảm 15%</small>
+                <button type="button" class="sh-noel__voucher-btn" data-noel-copy="BANMOI10">
+                    BANMOI10 <small>Giảm 10%</small>
                 </button>
-                <button type="button" class="sh-noel__voucher-btn" data-noel-copy="FREESHIP">
-                    FREESHIP <small>Ship 25k</small>
+                <button type="button" class="sh-noel__voucher-btn" data-noel-copy="FREESHIP0D">
+                    FREESHIP0D <small>Ship 25k</small>
                 </button>
             </div>
 

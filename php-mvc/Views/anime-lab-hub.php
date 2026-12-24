@@ -1,24 +1,29 @@
 <?php
 $scenes = $animeScenes ?? [];
 $seriesShelves = $animeSeriesShelves ?? [];
-$otherBooks = $animeOtherBooks ?? [];
+
 $totalMangaCount = count($animeBooks ?? []);
 
+$clips = array_column($scenes, 'previewVideo', 'seriesKey');
+$clips['dragon-ball-super'] = '/anime-lab/worlds/dragonball/hero-2.mp4';
+$clips['doraemon-long'] = '/anime-lab/worlds/doraemon/hero-2.mp4';
+$trailers = require __DIR__.'/../Models/manga-trailers.php';
 $shelfBookCounts = [];
 foreach ($seriesShelves as $sh) {
-    $shelfBookCounts[$sh['key']] = count($sh['books']);
+    $family = ['dragon-ball-super'=>'dragon-ball','doraemon-long'=>'doraemon'][$sh['key']] ?? $sh['key'];
+    $shelfBookCounts[$family] = ($shelfBookCounts[$family] ?? 0) + count($sh['books']);
 }
 
 $filters = [
     ['key' => 'all', 'label' => 'Tất cả bộ truyện', 'count' => count($seriesShelves)],
-    ['key' => 'conan', 'label' => 'Thám Tử Conan', 'count' => $shelfBookCounts['conan'] ?? 5],
-    ['key' => 'doraemon', 'label' => 'Doraemon', 'count' => $shelfBookCounts['doraemon'] ?? 6],
-    ['key' => 'dragon-ball', 'label' => '7 Viên Ngọc Rồng', 'count' => $shelfBookCounts['dragon-ball'] ?? 4],
-    ['key' => 'one-piece', 'label' => 'One Piece', 'count' => $shelfBookCounts['one-piece'] ?? 4],
-    ['key' => 'naruto', 'label' => 'Naruto', 'count' => $shelfBookCounts['naruto'] ?? 4],
-    ['key' => 'shingeki', 'label' => 'Đại Chiến Titan', 'count' => $shelfBookCounts['shingeki'] ?? 4],
-    ['key' => 'jujutsu', 'label' => 'Chú Thuật Hồi Chiến', 'count' => $shelfBookCounts['jujutsu'] ?? 4],
-    ['key' => 'demon-slayer', 'label' => 'Thanh Gươm Diệt Quỷ', 'count' => $shelfBookCounts['demon-slayer'] ?? 4],
+    ['key' => 'conan', 'label' => 'Thám Tử Conan', 'count' => $shelfBookCounts['conan'] ?? 0],
+    ['key' => 'doraemon', 'label' => 'Doraemon', 'count' => $shelfBookCounts['doraemon'] ?? 0],
+    ['key' => 'dragon-ball', 'label' => '7 Viên Ngọc Rồng', 'count' => $shelfBookCounts['dragon-ball'] ?? 0],
+    ['key' => 'one-piece', 'label' => 'One Piece', 'count' => $shelfBookCounts['one-piece'] ?? 0],
+    ['key' => 'naruto', 'label' => 'Naruto', 'count' => $shelfBookCounts['naruto'] ?? 0],
+    ['key' => 'shingeki', 'label' => 'Đại Chiến Titan', 'count' => $shelfBookCounts['shingeki'] ?? 0],
+    ['key' => 'jujutsu', 'label' => 'Chú Thuật Hồi Chiến', 'count' => $shelfBookCounts['jujutsu'] ?? 0],
+    ['key' => 'demon-slayer', 'label' => 'Thanh Gươm Diệt Quỷ', 'count' => $shelfBookCounts['demon-slayer'] ?? 0],
     ['key' => 'arena', 'label' => 'Đấu Trường', 'count' => 1],
 ];
 ?>
@@ -40,8 +45,17 @@ $filters = [
         <section class="alhub-hero">
             <p class="alhub-kicker">PHÚC THỊNH MANGA SHOWCASE · PHÂN KHU RIÊNG TỪNG BỘ TRUYỆN</p>
             <h1 class="alhub-title">VŨ TRỤ MANGA</h1>
-            <p class="alhub-sub">Chọn đúng bộ truyện yêu thích để thưởng thức không gian video 4K/1080p toàn màn hình và lướt xuống mua thẳng trọn bộ truyện giấy chính hãng — mỗi bộ truyện được xếp kệ riêng biệt, không pha trộn lẫn lộn.</p>
+            <p class="alhub-sub"><?= count($seriesShelves) ?> bộ truyện · <?= $totalMangaCount ?> tập. Tìm theo tên bộ, tác giả hoặc chọn một thế giới bên dưới.</p>
 
+            <div class="series-picker">
+                <input type="search" id="findSeries" aria-label="Tìm bộ truyện hoặc tác giả" placeholder="Tìm bộ truyện hoặc tác giả…">
+                <select id="pickSeries" aria-label="Chọn kệ truyện">
+                    <option value="all">Tất cả <?= count($seriesShelves) ?> bộ truyện</option>
+                    <?php foreach ($seriesShelves as $sh): ?>
+                    <option value="<?= $e($sh['key']) ?>"><?= $e(str_replace('Tủ Truyện ', '', $sh['title'])) ?> (<?= count($sh['books']) ?>)</option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
             <nav class="alhub-filters" aria-label="Chọn bộ truyện">
                 <?php foreach ($filters as $idx => $f): ?>
                 <button
@@ -105,17 +119,30 @@ $filters = [
             <?php endforeach; ?>
         </section>
 
+        <p id="noSeries" role="status" hidden>Không tìm thấy bộ truyện phù hợp.</p>
         <div id="tu-truyen-theo-bo" class="alhub-series-groups">
             <?php foreach ($seriesShelves as $sh): ?>
             <section class="alhub-shelf" data-shelf-series="<?= $e($sh['key']) ?>" aria-label="<?= $e($sh['title']) ?>">
                 <div class="alhub-shelf-head">
                     <div>
-                        <span class="alhub-kicker"><?= $e($sh['publisher']) ?> · <?= count($sh['books']) ?> TẬP SẴN KHO</span>
+                        <span class="alhub-kicker"><?= $e($sh['publisher']) ?> · <?= count($sh['books']) ?> TẬP</span>
                         <h2><?= $e($sh['title']) ?></h2>
                     </div>
-                    <a href="<?= $e($sh['worldUrl']) ?>" class="alhub-view-all">Vào trang riêng bộ này →</a>
+                    <?php if ($sh['worldUrl']): ?><a href="<?= $e($sh['worldUrl']) ?>" class="alhub-view-all">Vào trang riêng bộ này →</a><?php endif; ?>
                 </div>
 
+                <?php $clip = $clips[$sh['key']] ?? ''; $yt = $trailers[$sh['key']] ?? ''; ?>
+                <?php if ($clip || $yt): ?>
+                <div class="shelf-cinema" data-clip="<?= $e($clip) ?>" data-yt="<?= $e($yt) ?>" data-name="<?= $e($sh['title']) ?>">
+                    <div class="shelf-screen">
+                        <img loading="lazy" alt="" src="<?= $e($yt ? "https://i.ytimg.com/vi/$yt/hqdefault.jpg" : $sh['books'][0]['cover']) ?>">
+                    </div>
+                    <div class="shelf-actions">
+                        <button type="button">Phát video</button>
+                        <?php if ($yt): ?><a href="https://www.youtube.com/watch?v=<?= $e($yt) ?>" target="_blank" rel="noopener">Mở YouTube ↗</a><?php endif; ?>
+                    </div>
+                </div>
+                <?php endif; ?>
                 <div class="alhub-book-grid">
                     <?php foreach ($sh['books'] as $b): ?>
                     <article class="alhub-book-card">
@@ -150,49 +177,6 @@ $filters = [
             </section>
             <?php endforeach; ?>
 
-            <?php if ($otherBooks !== []): ?>
-            <section class="alhub-shelf" data-shelf-series="other" aria-label="Các bộ Manga bản quyền khác">
-                <div class="alhub-shelf-head">
-                    <div>
-                        <span class="alhub-kicker">TUYỂN TẬP MANGA BẢN QUYỀN KHÁC · SẮP XẾP THEO TÊN BỘ</span>
-                        <h2>Spy x Family · Slam Dunk · Chainsaw Man · Blue Lock &amp; Bộ Khác</h2>
-                    </div>
-                    <a href="/danh-muc/manga-comic" class="alhub-view-all">Xem toàn bộ danh mục Manga →</a>
-                </div>
-
-                <div class="alhub-book-grid">
-                    <?php foreach (array_slice($otherBooks, 0, 18) as $b): ?>
-                    <article class="alhub-book-card">
-                        <a href="<?= $e($b['url']) ?>" class="alhub-book-thumb">
-                            <img src="<?= $e($b['cover']) ?>" alt="<?= $e($b['title']) ?>" loading="lazy" referrerpolicy="no-referrer">
-                            <?php if ($b['discount'] > 0): ?>
-                            <span class="alhub-sale-tag">-<?= (int) $b['discount'] ?>%</span>
-                            <?php endif; ?>
-                        </a>
-                        <div class="alhub-book-info">
-                            <span class="alhub-book-pub"><?= $e($b['publisher']) ?></span>
-                            <a href="<?= $e($b['url']) ?>" class="alhub-book-name"><?= $e($b['title']) ?></a>
-                            <div class="alhub-book-bottom">
-                                <div>
-                                    <strong class="alhub-book-price"><?= $e($b['priceFormatted']) ?></strong>
-                                    <?php if ($b['originalFormatted'] !== ''): ?>
-                                    <del class="alhub-book-orig"><?= $e($b['originalFormatted']) ?></del>
-                                    <?php endif; ?>
-                                </div>
-                                <?php if ($b['inStock']): ?>
-                                <button
-                                    type="button"
-                                    class="alhub-add-btn"
-                                    data-hub-buy="<?= $e($b['id']) ?>"
-                                >+ Giỏ</button>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </article>
-                    <?php endforeach; ?>
-                </div>
-            </section>
-            <?php endif; ?>
         </div>
     </main>
 

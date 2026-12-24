@@ -59,7 +59,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                 <?php elseif ($stock <= 15): ?>
                     <span class="pdp-badge-status low">Sắp hết · Còn <?= $stock ?></span>
                 <?php elseif ($sold >= 2500): ?>
-                    <span class="pdp-badge-status hot">🔥 Bán chạy</span>
+                    <span class="pdp-badge-status hot">Bán chạy</span>
                 <?php endif; ?>
             </div>
 
@@ -72,26 +72,10 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                     <?php if ($pdpCoverWebp): ?><source type="image/webp" srcset="<?= $e($pdpCoverWebp) ?>"><?php endif; ?>
                     <img src="<?= $e($book['cover_path']) ?>" alt="<?= $isNonBook ? 'Hình sản phẩm ' : 'Bìa ' ?><?= $e($book['title']) ?>" width="<?= $pdpCoverW ?>" height="<?= $pdpCoverH ?>" fetchpriority="high" decoding="async">
                 </picture>
-                <span class="pdp-zoom-hint">🔍 <?= $isNonBook ? 'Phóng to ảnh' : 'Phóng to bìa' ?></span>
+                <span class="pdp-zoom-hint"><?= $isNonBook ? 'Phóng to ảnh' : 'Phóng to bìa' ?></span>
             </button>
         </div>
 
-        <div class="pdp-gallery-perks">
-            <div class="pdp-perk-pill">
-                <span>🛡️</span>
-                <div>
-                    <strong>100% Chính hãng</strong>
-                    <small><?= $isNonBook ? 'Tem mác & hộp nguyên seal' : 'Nhập trực tiếp từ NXB' ?></small>
-                </div>
-            </div>
-            <div class="pdp-perk-pill">
-                <span>📦</span>
-                <div>
-                    <strong>Đóng gói kỹ lưỡng</strong>
-                    <small>Bọc chống sốc 3 lớp</small>
-                </div>
-            </div>
-        </div>
     </div>
 
     <div class="pdp-buybox-col">
@@ -99,12 +83,11 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
             <?php if ($category !== ''): ?>
                 <a href="<?= $e(Catalog::categoryUrl($category)) ?>" class="pdp-cat-pill"><?= $e($category) ?></a>
             <?php endif; ?>
-            <span class="pdp-sku-pill">Mã SP: <code><?= $e($book['id']) ?></code></span>
             <span class="pdp-sold-pill">Đã bán <strong><?= number_format($sold, 0, ',', '.') ?></strong></span>
             <?php if ($stock > 0): ?>
-                <span class="pdp-stock-pill in-stock">● Còn <?= number_format($stock, 0, ',', '.') ?> <?= $unitWord ?></span>
+                <span class="pdp-stock-pill in-stock">Còn <?= number_format($stock, 0, ',', '.') ?> <?= $unitWord ?></span>
             <?php else: ?>
-                <span class="pdp-stock-pill out-stock">● Tạm hết hàng</span>
+                <span class="pdp-stock-pill out-stock">Tạm hết hàng</span>
             <?php endif; ?>
             <?php if (!empty($reviewsData['count']) && (int) $reviewsData['count'] > 0): ?>
                 <a href="#pdpReviewsSection" class="pdp-rating-pill">★ <?= $e(number_format((float) $reviewsData['average'], 1)) ?> (<?= (int) $reviewsData['count'] ?>)</a>
@@ -141,7 +124,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
         <div class="pdp-price-card<?= $hasDiscount ? ' is-sale' : '' ?>">
             <?php if ($hasDiscount): ?>
                 <div class="pdp-price-banner">
-                    <span>⚡ GIÁ ƯU ĐÃI TẠI SÁCH HAY</span>
+                    <span>GIÁ ƯU ĐÃI TẠI SÁCH HAY</span>
                     <strong>Giảm <?= $discountPct ?>%</strong>
                 </div>
             <?php endif; ?>
@@ -151,53 +134,6 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                     <del class="pdp-price-orig"><?= $money($originalPrice) ?></del>
                     <span class="pdp-price-save">Tiết kiệm <?= $money($savings) ?></span>
                 <?php endif; ?>
-            </div>
-        </div>
-
-        <?php if (!empty($promoVouchers)): ?>
-            <div class="pdp-voucher-box">
-                <div class="pdp-voucher-head">🎟️ Mã ưu đãi thành viên (bấm để sao chép):</div>
-                <div class="pdp-voucher-list">
-                    <?php foreach ($promoVouchers as $v):
-                        $vDesc = match ($v['kind']) {
-                            'shipping' => 'Freeship ' . $money((int) $v['value']),
-                            'percentage' => 'Giảm ' . (int) $v['value'] . '%',
-                            default => 'Giảm ' . $money((int) $v['value']),
-                        };
-                        if ((int) $v['minimum'] > 0) {
-                            $vDesc .= ' · Đơn ' . ((int) $v['minimum'] >= 1000 ? ((int) ($v['minimum'] / 1000)) . 'k' : $money((int) $v['minimum']));
-                        }
-                    ?>
-                        <button type="button" class="pdp-voucher-chip" data-action="copy-pdp-voucher" data-voucher-code="<?= $e($v['code']) ?>" title="Sao chép mã <?= $e($v['code']) ?>">
-                            <span class="v-code"><?= $e($v['code']) ?></span>
-                            <span class="v-desc"><?= $e($vDesc) ?></span>
-                        </button>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        <?php endif; ?>
-
-        <div class="pdp-delivery-box">
-            <div class="pdp-delivery-row">
-                <span class="pdp-del-icon">🚚</span>
-                <div>
-                    <strong>Giao hàng nhanh toàn quốc</strong>
-                    <span>Miễn phí vận chuyển tự động cho đơn hàng từ 250.000 ₫</span>
-                </div>
-            </div>
-            <div class="pdp-delivery-row">
-                <span class="pdp-del-icon">💳</span>
-                <div>
-                    <strong>Thanh toán linh hoạt</strong>
-                    <span>Hỗ trợ COD kiểm tra sách khi nhận &amp; quét mã VietQR</span>
-                </div>
-            </div>
-            <div class="pdp-delivery-row">
-                <span class="pdp-del-icon">🔄</span>
-                <div>
-                    <strong>Đổi trả trong 7 ngày</strong>
-                    <span>Hoàn đổi miễn phí nếu sản phẩm bị lỗi in ấn hoặc hư hỏng vận chuyển</span>
-                </div>
             </div>
         </div>
 
@@ -221,10 +157,10 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                     <div class="pdp-cta-row">
                         <button type="submit" class="pdp-btn-cart">
                             <?php $icon = 'cart'; require __DIR__ . '/store-icon.php'; ?>
-                            <span>Thêm vào giỏ hàng</span>
+                            <span>Thêm vào giỏ</span>
                         </button>
                         <button type="button" class="pdp-btn-buynow" id="pdpBuyNowBtn" data-action="pdp-buy-now">
-                            ⚡ Mua ngay
+                            Mua ngay
                         </button>
                     </div>
                 </form>
@@ -250,26 +186,71 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                         data-wishlist-title="<?= $e($book['title']) ?>"
                         aria-pressed="false">♡ Yêu thích</button>
                 <button type="button" class="pdp-btn-sample" data-action="open-sample-reader">
-                    <?= $isNonBook ? '📦 Thông tin &amp; thông số' : '📖 Đọc thử &amp; Tóm tắt' ?>
+                    <?= $isNonBook ? 'Thông tin &amp; thông số' : 'Đọc thử' ?>
                 </button>
             </div>
         </div>
+        <?php if (!empty($promoVouchers)): ?>
+            <details class="pdp-voucher-box">
+                <summary>Mã giảm giá thành viên</summary>
+                <div class="pdp-voucher-list">
+                    <?php foreach ($promoVouchers as $v):
+                        $vDesc = match ($v['kind']) {
+                            'shipping' => 'Freeship ' . $money((int) $v['value']),
+                            'percentage' => 'Giảm ' . (int) $v['value'] . '%',
+                            default => 'Giảm ' . $money((int) $v['value']),
+                        };
+                        if ((int) $v['minimum'] > 0) {
+                            $vDesc .= ' · Đơn ' . ((int) $v['minimum'] >= 1000 ? ((int) ($v['minimum'] / 1000)) . 'k' : $money((int) $v['minimum']));
+                        }
+                    ?>
+                        <button type="button" class="pdp-voucher-chip" data-action="copy-pdp-voucher" data-voucher-code="<?= $e($v['code']) ?>" title="Sao chép mã <?= $e($v['code']) ?>">
+                            <span class="v-code"><?= $e($v['code']) ?></span>
+                            <span class="v-desc"><?= $e($vDesc) ?></span>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            </details>
+        <?php endif; ?>
+
+        <div class="shelf-service">Miễn phí vận chuyển cho đơn từ 250.000 ₫</div>
     </div>
 </section>
 
 <section class="pdp-details-layout">
     <div class="pdp-left-stack">
-        <article class="pdp-card pdp-ai-panel" id="pdpAiPanel" data-book-id="<?= $e($book['id']) ?>">
-            <div class="pdp-ai-head">
-                <div>
-                    <span class="pdp-ai-badge">✨ TRỢ LÝ AI THÔNG MINH</span>
-                    <h2>Phân tích nhanh &amp; Hỏi đáp riêng về <?= $isNonBook ? 'sản phẩm' : 'cuốn sách' ?> này</h2>
-                </div>
+        <article class="pdp-card pdp-desc-panel">
+            <div class="pdp-section-head">
+                <h2>Giới thiệu</h2>
             </div>
+            <div class="pdp-desc-body" id="pdpDescBody">
+                <?php if ($description !== ''): ?>
+                    <p><?= nl2br($e($description)) ?></p>
+                <?php else: ?>
+                    <p><strong><?= $e($book['title']) ?></strong> là ấn phẩm chính hãng được tuyển chọn kỹ lưỡng tại Nhà sách Sách Hay<?= $author !== '' ? ', tác giả ' . $e($author) : '' ?><?= $publisher !== '' ? ', do ' . $e($publisher) . ' phát hành' : '' ?>.</p>
+                    <p>Sách được in sắc nét trên giấy chuẩn chất lượng cao, đóng gói chống sốc nhiều lớp trước khi giao tận tay bạn đọc trên toàn quốc.</p>
+                <?php endif; ?>
+
+                <?php if ($accessoriesList !== []): ?>
+                    <div class="pdp-collector-acc-box">
+                        <h3>Chi tiết &amp; Phụ kiện đi kèm trong hộp Collector</h3>
+                        <ul>
+                            <?php foreach ($accessoriesList as $accLine): ?>
+                                <li><?= $e($accLine) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+            </div>
+            <button type="button" id="pdpDescToggle" class="pdp-desc-toggle" aria-expanded="false" hidden>Xem thêm nội dung ▾</button>
+        </article>
+
+        <details class="pdp-card pdp-ai-panel" id="pdpAiPanel" data-book-id="<?= $e($book['id']) ?>">
+            <summary>Hỏi AI về sản phẩm</summary>
             <div class="pdp-ai-chips" role="group" aria-label="Chế độ phân tích AI">
-                <button type="button" class="pdp-ai-chip" data-action="pdp-ai-mode" data-ai-mode="summary">⚡ Tóm tắt cốt lõi 30s</button>
-                <button type="button" class="pdp-ai-chip" data-action="pdp-ai-mode" data-ai-mode="audience">🎯 Hợp với ai &amp; tặng quà</button>
-                <button type="button" class="pdp-ai-chip" data-action="pdp-ai-mode" data-ai-mode="pairings">🔗 Gợi ý <?= $isNonBook ? 'mua kèm' : 'đọc kèm' ?></button>
+                <button type="button" class="pdp-ai-chip" data-action="pdp-ai-mode" data-ai-mode="summary">Tóm tắt</button>
+                <button type="button" class="pdp-ai-chip" data-action="pdp-ai-mode" data-ai-mode="audience">Phù hợp với ai?</button>
+                <button type="button" class="pdp-ai-chip" data-action="pdp-ai-mode" data-ai-mode="pairings">Gợi ý <?= $isNonBook ? 'mua kèm' : 'đọc kèm' ?></button>
             </div>
             <form class="pdp-ai-form" id="pdpAiAskForm" novalidate>
                 <input
@@ -287,52 +268,17 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                 <div class="pdp-ai-text" id="pdpAiText"></div>
                 <div class="pdp-ai-books" id="pdpAiBooks" hidden></div>
             </div>
-        </article>
+        </details>
 
-        <article class="pdp-card pdp-desc-panel">
-            <div class="pdp-section-head">
-                <h2>📖 Giới thiệu nội dung</h2>
-            </div>
-            <div class="pdp-desc-body" id="pdpDescBody">
-                <?php if ($description !== ''): ?>
-                    <p><?= nl2br($e($description)) ?></p>
-                <?php else: ?>
-                    <p><strong><?= $e($book['title']) ?></strong> là ấn phẩm chính hãng được tuyển chọn kỹ lưỡng tại Nhà sách Sách Hay<?= $author !== '' ? ', tác giả ' . $e($author) : '' ?><?= $publisher !== '' ? ', do ' . $e($publisher) . ' phát hành' : '' ?>.</p>
-                    <p>Sách được in sắc nét trên giấy chuẩn chất lượng cao, đóng gói chống sốc nhiều lớp trước khi giao tận tay bạn đọc trên toàn quốc.</p>
-                <?php endif; ?>
-
-                <?php if ($accessoriesList !== []): ?>
-                    <div class="pdp-collector-acc-box">
-                        <h3>✨ Chi tiết &amp; Phụ kiện đi kèm trong hộp Collector</h3>
-                        <ul>
-                            <?php foreach ($accessoriesList as $accLine): ?>
-                                <li><?= $e($accLine) ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
-                <?php endif; ?>
-            </div>
-            <button type="button" id="pdpDescToggle" class="pdp-desc-toggle" aria-expanded="false" hidden>Xem thêm nội dung ▾</button>
-        </article>
-
-        <div class="pdp-card pdp-trust-card">
-            <h3>Cam kết từ Sách Hay</h3>
-            <ul>
-                <li><span>✓</span> <?= $isNonBook ? 'Kiểm tra ngoại quan hộp và sản phẩm trước khi thanh toán COD.' : 'Kiểm tra ngoại quan sách trước khi thanh toán COD.' ?></li>
-                <li><span>✓</span> Đổi trả miễn phí 100% trong vòng 7 ngày nếu có lỗi.</li>
-                <li><span>✓</span> Hỗ trợ xuất hóa đơn điện tử khi đặt hàng.</li>
-            </ul>
-        </div>
     </div>
 
     <aside class="pdp-side-stack">
         <div class="pdp-card pdp-specs-panel">
             <div class="pdp-section-head">
-                <h2>📋 Thông tin chi tiết</h2>
+                <h2>Thông tin chi tiết</h2>
             </div>
             <table class="pdp-specs-table">
                 <tbody>
-                    <tr><th>Mã hàng</th><td><code><?= $e($book['id']) ?></code></td></tr>
                     <?php if ($author !== ''): ?>
                         <tr><th><?= $creatorLabel ?></th><td><a href="/books?author=<?= urlencode($author) ?>"><?= $e($author) ?></a></td></tr>
                     <?php endif; ?>
@@ -379,7 +325,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
     <section class="pdp-card pdp-related-section pdp-series-section">
         <div class="pdp-related-head">
             <div>
-                <h2><?= $isNonBook ? '🧩 Cùng bộ sưu tập' : '📚 Các tập trong bộ' ?> “<?= $e($seriesTitle ?: $book['title']) ?>”</h2>
+                <h2><?= $isNonBook ? '🧩 Cùng bộ sưu tập' : 'Các tập trong bộ' ?> “<?= $e($seriesTitle ?: $book['title']) ?>”</h2>
                 <p><?= $isNonBook ? 'Đặt lẻ từng mẫu hoặc thêm nhanh trọn bộ đang sẵn hàng vào giỏ' : 'Đặt lẻ từng tập hoặc thêm nhanh trọn bộ đang sẵn hàng vào giỏ' ?></p>
             </div>
             <?php if (count($seriesBatchIds) > 1): ?>
@@ -389,7 +335,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
                     <?php foreach ($seriesBatchIds as $sBid): ?>
                         <input type="hidden" name="books[]" value="<?= $e($sBid) ?>">
                     <?php endforeach; ?>
-                    <button type="submit" class="pdp-btn-series-batch">🛒 Mua trọn bộ (<?= count($seriesBatchIds) ?> <?= $unitWord ?>)</button>
+                    <button type="submit" class="pdp-btn-series-batch">Mua trọn bộ (<?= count($seriesBatchIds) ?> <?= $unitWord ?>)</button>
                 </form>
             <?php endif; ?>
         </div>
@@ -411,7 +357,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
     <section class="pdp-card pdp-related-section">
         <div class="pdp-related-head">
             <div>
-                <h2>📚 Sản phẩm cùng danh mục</h2>
+                <h2>Sản phẩm cùng danh mục</h2>
                 <?php if ($category !== ''): ?>
                     <p>Gợi ý những tựa sách nổi bật trong chuyên mục <strong><?= $e($category) ?></strong></p>
                 <?php endif; ?>
@@ -437,7 +383,7 @@ $unitWord = $isNonBook ? 'sản phẩm' : 'cuốn';
 <section id="pdp-recent-section" class="pdp-card pdp-related-section" data-current-book="<?= $e($book['id']) ?>" hidden>
     <div class="pdp-related-head">
         <div>
-            <h2>🕒 Sách bạn vừa xem gần đây</h2>
+            <h2>Đã xem gần đây</h2>
             <p>Xem lại nhanh những tựa sách bạn vừa lướt qua</p>
         </div>
     </div>
@@ -452,7 +398,7 @@ $revItems = $reviewsData['items'] ?? [];
 ?>
 <section id="pdpReviewsSection" class="pdp-card pdp-reviews-section" aria-labelledby="pdpReviewsHeading">
     <div class="pdp-section-head">
-        <h2 id="pdpReviewsHeading">⭐ Đánh giá &amp; Nhận xét từ bạn đọc (<span id="pdpRevTotalCount"><?= $revCount ?></span>)</h2>
+        <h2 id="pdpReviewsHeading">Đánh giá (<span id="pdpRevTotalCount"><?= $revCount ?></span>)</h2>
     </div>
     <div class="pdp-reviews-layout">
         <div class="pdp-reviews-summary">
@@ -534,7 +480,7 @@ $revItems = $reviewsData['items'] ?? [];
     <div class="pdp-sample-sheet">
         <div class="pdp-sample-head">
             <div>
-                <span class="pdp-sample-eyebrow"><?= $isNonBook ? '📦 THÔNG TIN &amp; CHI TIẾT SẢN PHẨM' : '📖 ĐỌC THỬ &amp; THÔNG TIN ẤN PHẨM' ?></span>
+                <span class="pdp-sample-eyebrow"><?= $isNonBook ? 'THÔNG TIN &amp; CHI TIẾT SẢN PHẨM' : 'ĐỌC THỬ &amp; THÔNG TIN ẤN PHẨM' ?></span>
                 <h2 id="sampleReaderTitle"><?= $e($book['title']) ?></h2>
                 <p class="muted"><?= $e(implode(' · ', array_filter([$author, $publisher, $category]))) ?></p>
             </div>
@@ -562,7 +508,7 @@ $revItems = $reviewsData['items'] ?? [];
         <div class="pdp-sample-foot">
             <button type="button" class="secondary" data-action="close-sample-reader">Đóng lại</button>
             <?php if ($stock > 0): ?>
-                <button type="button" class="pdp-btn-cart" data-action="sample-add-cart">🛒 Thêm vào giỏ hàng</button>
+                <button type="button" class="pdp-btn-cart" data-action="sample-add-cart">Thêm vào giỏ</button>
             <?php endif; ?>
         </div>
     </div>

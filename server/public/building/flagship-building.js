@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TÒA NHÀ FLAGSHIP 6 TẦNG NHÀ SÁCH PHÚC THỊNH — 144FPS BUTTER GSAP + LENIS ENGINE
+   TÒA NHÀ FLAGSHIP 5 TẦNG NHÀ SÁCH PHÚC THỊNH — 144FPS BUTTER GSAP + LENIS ENGINE
    Synchronizes Darkroom Engineering Lenis (v1.1+) with GSAP ScrollTrigger (v3.12+)
    GPU ImageBitmap + Viewport-Clipped Concentric 4K->8K Portal Zoom (0.15ms/frame)
    ========================================================================== */
@@ -17,8 +17,7 @@
   }
 
   const floors = Array.isArray(payload.floors) ? payload.floors : [];
-  const cafePairings = Array.isArray(payload.cafePairings) ? payload.cafePairings : [];
-  const maxElevMeters = Number(payload.maxElevationMeters) || 22.5;
+  const maxElevMeters = Number(payload.maxElevationMeters) || 18.0;
   const csrfToken = String(payload.csrf || document.querySelector('meta[name="csrf-token"]')?.content || '');
 
   const floorMap = new Map();
@@ -46,7 +45,6 @@
       (sub.books || []).forEach(registerItem);
     });
   });
-  cafePairings.forEach((p) => (p.books || []).forEach(registerItem));
 
   const appEl = document.querySelector('[data-ptb-app]');
   const activeCodeEl = document.querySelector('[data-ptb-active-code]');
@@ -371,7 +369,7 @@
       }
     }
 
-    // 3B. Global Elevator Shaft Cabin & Continuous Meter (+0.0m -> +22.5m)
+    // 3B. Global Elevator Shaft Cabin & Continuous Meter (+0.0m -> +18.0m)
     ScrollTrigger.create({
       start: 0,
       end: 'max',
@@ -387,7 +385,7 @@
       },
     });
 
-    // 3C. Per-Floor Parallax Windows, Travertine Slabs & Active Floor Sync (1F -> 6F)
+    // 3C. Per-Floor Parallax Windows, Travertine Slabs & Active Floor Sync (1F -> 5F)
     document.querySelectorAll('[data-ptb-floor]').forEach((floorEl) => {
       const num = Number(floorEl.getAttribute('data-ptb-floor'));
       const code = floorEl.getAttribute('data-floor-code') || (num + 'F');
@@ -540,9 +538,6 @@
     if (labelEl) labelEl.textContent = hotspot.label || '';
     if (noteEl) noteEl.textContent = hotspot.note || '';
 
-    if (listEl && window.SachHayCafe6F && window.SachHayCafe6F.renderHotspotPanel(hotspot, listEl)) {
-      return;
-    }
 
     if (listEl && Array.isArray(hotspot.books)) {
       listEl.innerHTML = hotspot.books
@@ -616,47 +611,7 @@
     }
   }
 
-  // 5. 6F ROOFTOP BARISTA BOOK & COFFEE PAIRING
-  let activePairing = cafePairings[0] || null;
-  function selectCafePairing(pairId) {
-    const pair = cafePairings.find((p) => p.id === pairId);
-    if (!pair) return;
-    activePairing = pair;
-
-    document.querySelectorAll('[data-ptb-cafe-tab]').forEach((tab) => {
-      tab.classList.toggle('is-active', tab.getAttribute('data-ptb-cafe-tab') === pairId);
-    });
-
-    const drinkEl = document.querySelector('[data-ptb-cafe-drink]');
-    const aromaEl = document.querySelector('[data-ptb-cafe-aroma]');
-    const booksEl = document.querySelector('[data-ptb-cafe-books]');
-
-    if (drinkEl) drinkEl.textContent = pair.drink || '';
-    if (aromaEl) aromaEl.textContent = pair.aroma || '';
-    if (booksEl && Array.isArray(pair.books)) {
-      booksEl.innerHTML = pair.books
-        .map(
-          (cb) => `
-          <article class="ptb-cafe-book">
-            <a href="${escapeHtml(cb.url)}" class="ptb-cafe-book__img">
-              <img src="${escapeHtml(cb.cover)}" alt="${escapeHtml(cb.title)}" width="92" height="130" loading="lazy" decoding="async">
-            </a>
-            <div class="ptb-cafe-book__body">
-              <span>${escapeHtml(cb.categoryName)} · ${escapeHtml(cb.publisher)}</span>
-              <a href="${escapeHtml(cb.url)}">${escapeHtml(cb.title)}</a>
-              <p>${escapeHtml(cb.author)}</p>
-              <div class="ptb-cafe-book__row">
-                <strong>${escapeHtml(formatVnd(cb.price))}</strong>
-                <button type="button" class="ptb-buy-btn" data-ptb-add-cart="${escapeHtml(cb.id)}">+ Thêm giỏ</button>
-              </div>
-            </div>
-          </article>`
-        )
-        .join('');
-    }
-  }
-
-  // 6. ARCHITECTURAL 6-STORY CUTAWAY MODAL
+  // 6. ARCHITECTURAL 5-STORY CUTAWAY MODAL
   const modalEl = document.querySelector('[data-ptb-modal]');
   function openCutawayModal() {
     if (!modalEl) return;
@@ -722,8 +677,8 @@
     {
       key: 'facade',
       badge: '4K UHD · MẶT TIỀN',
-      short: 'G · Mặt Tiền 6 Tầng',
-      title: 'Quảng Trường & Mặt Tiền Kính Khung Đồng 6 Tầng (3840×2160)',
+      short: 'G · Mặt Tiền 5 Tầng',
+      title: 'Quảng Trường & Mặt Tiền Kính Khung Đồng 5 Tầng (3840×2160)',
       src: String(payload.facadePlate || '/building/plates/facade.webp?v=8'),
     },
     ...floors.flatMap((fl) => {
@@ -751,8 +706,8 @@
     {
       key: 'cutaway',
       badge: '4K UHD · MẶT CẮT',
-      short: 'Mặt Cắt 6 Tầng',
-      title: 'Sơ Đồ Mặt Cắt Kiến Trúc Đứng 6 Tầng Nhà Sách Phúc Thịnh',
+      short: 'Mặt Cắt 5 Tầng',
+      title: 'Sơ Đồ Mặt Cắt Kiến Trúc Đứng 5 Tầng Nhà Sách Phúc Thịnh',
       src: String(payload.cutawayPlate || '/building/plates/cutaway.webp?v=8'),
     },
   ];
@@ -1116,30 +1071,6 @@
       return;
     }
 
-    const cafeTab = target.closest('[data-ptb-cafe-tab]');
-    if (cafeTab) {
-      selectCafePairing(cafeTab.getAttribute('data-ptb-cafe-tab') || '');
-      return;
-    }
-
-    const comboBtn = target.closest('[data-ptb-add-combo]');
-    if (comboBtn && activePairing && Array.isArray(activePairing.books)) {
-      comboBtn.disabled = true;
-      const origTxt = comboBtn.textContent;
-      comboBtn.textContent = 'Đang thêm bộ đôi...';
-      try {
-        for (const b of activePairing.books) {
-          await addBookToCart(b.id, 1);
-        }
-        showToast('Đã thêm trọn bộ đôi tầng thượng vào giỏ hàng!');
-      } catch (_) {
-        showToast('Không thể thêm vào giỏ, thử lại ngay.');
-      } finally {
-        comboBtn.disabled = false;
-        comboBtn.textContent = origTxt;
-      }
-      return;
-    }
 
     const buyBtn = target.closest('[data-ptb-add-cart]');
     if (buyBtn) {
@@ -1169,7 +1100,7 @@
     });
   });
 
-  // Keyboard shortcuts: Escape closes lightbox/modal; +/-/0 zooms; arrows switch room; keys 1..6 ride elevator
+  // Keyboard shortcuts: Escape closes lightbox/modal; +/-/0 zooms; arrows switch room; keys 1..5 ride elevator
   document.addEventListener('keydown', (ev) => {
     if (zboxEl && !zboxEl.hidden) {
       if (ev.key === 'Escape') {
@@ -1196,7 +1127,7 @@
       return;
     }
     if (modalEl && !modalEl.hidden) return;
-    if (ev.key >= '1' && ev.key <= '6') {
+    if (ev.key >= '1' && ev.key <= '5') {
       scrollToTarget('#ptb-floor-' + ev.key);
     } else if (ev.key === '0') {
       scrollToTarget('#ptb-facade');

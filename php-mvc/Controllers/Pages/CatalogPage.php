@@ -78,9 +78,20 @@ final class CatalogPage
             'excludeCategory' => $excludeToysFromBooks ? Catalog::TOY_CATEGORY : '',
         ];
         $result = $this->catalog->browse($query, $category, $sort, $this->controller->pageParam(), $extra);
+        $correctedQuery = null;
+        if ($result['total'] === 0 && $query !== '') {
+            $candidate = BookSearchIndex::correctedTitle((new BookSearchIndex($this->db))->getIndexedBooks(), $query);
+            if ($candidate !== null) {
+                $retry = $this->catalog->browse($candidate, $category, $sort, $this->controller->pageParam(), $extra);
+                if ($retry['total'] > 0) {
+                    $correctedQuery = $candidate;
+                    $result = $retry;
+                }
+            }
+        }
         $categories = $this->catalog->categories(true);
         $categoryCounts = $this->catalog->categoryCounts(true);
-        $catalogSummary = $this->catalog->catalogSummary($category, $query, $extra);
+        $catalogSummary = $this->catalog->catalogSummary($category, $correctedQuery ?? $query, $extra);
         $ratingMap = $this->catalog->ratingMap(array_column($result['books'], 'id'));
         $showcase3dItems = ($isModelSection || $category === 'Manga - Comic')
             ? $this->catalog->animeShowcaseItems($franchise, 12)
@@ -117,6 +128,7 @@ final class CatalogPage
                 'ranking',
                 'categoryCounts',
                 'catalogSummary',
+                'correctedQuery',
                 'priceRange',
                 'minPrice',
                 'maxPrice',

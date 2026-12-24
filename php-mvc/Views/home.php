@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/partials/welcome.php';
 $slides = [
     ['img-business-3.webp', 'Hội Sách Khuyến Mãi 2026', 'Khám phá các đầu sách văn học và sách kỹ năng tuyển chọn.', ['sort' => 'sale']],
     ['hero-manga.jpg', 'Tuần Lễ Manga & Light Novel Nhật Bản', 'Tìm những bộ truyện tranh đang có tại Sách Hay.', ['category' => 'Manga - Comic']],
@@ -44,11 +45,11 @@ $campaignQuickIcons = [
     ],
     [
         'key'       => 'coupon-buffet',
-        'label'     => 'Buffet Coupon',
+        'label'     => 'Mã giảm giá',
         'href'      => '/hoi-sach-online#buffet-coupon',
-        'badge'     => '43 MÃ',
+        'badge'     => '6 MÃ',
         'badgeType' => 'count',
-        'aria'      => 'Buffet Coupon — Sẵn 43 mã giảm giá toàn sàn',
+        'aria'      => 'Mã giảm giá — Sẵn 6 mã giảm giá toàn sàn',
     ],
     [
         'key'       => 'manga-universe',
@@ -60,11 +61,11 @@ $campaignQuickIcons = [
     ],
     [
         'key'       => 'flagship-bldg',
-        'label'     => 'Tòa Nhà 6 Tầng',
+        'label'     => 'Tòa Nhà 5 Tầng',
         'href'      => '/toa-nha',
         'badge'     => '4K THẬT',
         'badgeType' => 'count',
-        'aria'      => 'Tham quan Tòa Nhà Nhà Sách 6 Tầng — Không gian 4K chân thực',
+        'aria'      => 'Tham quan Tòa Nhà Nhà Sách 5 Tầng — Không gian 4K chân thực',
     ],
     [
         'key'       => 'figure-zone',
@@ -161,6 +162,18 @@ $catBentoPublicDir = __DIR__ . '/../../server/public';
 </section>
 
 <!-- 2. DẢI 10 ICON DANH MỤC & CHIẾN DỊCH NỔI BẬT (INLINE SVG 48x48 ĐỒNG BỘ) -->
+<style>
+.fhs-quick-icons .fhs-qicon .fhs-qicon__orb {
+    width: 66px; height: 66px; margin-top: 6px; background: white; border: 0; box-shadow: none;
+}
+.fhs-qicon__orb .quick-product {
+    width: 100%; height: 100%; object-fit: contain; border-radius: 10px;
+}
+.fhs-quick-icons .fhs-qicon__tag { top: -16px; right: -9px; }
+@media (max-width: 760px) {
+    .fhs-quick-icons .fhs-qicon .fhs-qicon__orb { width: 53px; height: 53px; }
+}
+</style>
 <nav class="fhs-quick-icons" data-quick-icons aria-label="Danh mục nhanh &amp; Chiến dịch nổi bật">
     <?php foreach ($campaignQuickIcons as $qItem):
         $qKey       = $qItem['key'];
@@ -172,7 +185,7 @@ $catBentoPublicDir = __DIR__ . '/../../server/public';
            data-qicon-item
            aria-label="<?= $e($qItem['aria']) ?>">
             <span class="fhs-qicon__orb">
-                <?= fhsQuickCategoryIcon($qKey) ?>
+                <img class="quick-product" src="/images/quick-fair/<?= $e($qKey) ?>.jpg" width="192" height="192" alt="">
                 <?php if ($qBadge !== ''): ?>
                     <em class="fhs-qicon__tag fhs-qicon__tag--<?= $e($qBadgeType) ?>" aria-hidden="true"><?php if ($qBadgeType === 'live'): ?><i class="fhs-qicon__live-dot"></i><?php endif; ?><?= $e($qBadge) ?></em>
                 <?php endif; ?>
@@ -230,26 +243,25 @@ if (!empty($primaryShelves[0]) && $primaryShelves[0]['style'] === 'sale') {
     </section>
 <?php endif; ?>
 
-<!-- 6A. TÒA NHÀ SÁCH PHÚC THỊNH 6 TẦNG KIẾN TRÚC THỰC TẾ (GSAP SCROLLTRIGGER + LENIS) -->
+<!-- 6A. TÒA NHÀ SÁCH PHÚC THỊNH 5 TẦNG KIẾN TRÚC THỰC TẾ (GSAP SCROLLTRIGGER + LENIS) -->
 <section class="fhs-flagship-bldg" aria-labelledby="home-flagship-bldg-title">
     <div class="fhs-flagship-bldg__copy">
-        <span class="fhs-flagship-bldg__kicker">🏛️ KIẾN TRÚC THỰC TẾ 6 TẦNG 4K · CUỘN MƯỢT NHƯ BƠ GSAP &amp; LENIS</span>
-        <h2 id="home-flagship-bldg-title">Tham Quan Tòa Nhà Sách Phúc Thịnh 6 Tầng Như Ngoài Đời Thật</h2>
-        <p>Cuộn chuột bước xuyên qua đại sảnh kính khung đồng, đi thang máy toàn cảnh qua 6 tầng chuyên biệt: Văn học, Kinh tế, Manga, Tủ kính Mô Hình Gundam &amp; Anime, Khu Dụng Cụ Học Tập Pegboard và Vườn Kính Café Sách.</p>
+        <span class="fhs-flagship-bldg__kicker">KHÔNG GIAN NHÀ SÁCH</span>
+        <h2 id="home-flagship-bldg-title">Khám phá nhà sách 5 tầng</h2>
+        <p>Chọn tầng để xem sách văn học, kinh tế, manga, mô hình và dụng cụ học tập.</p>
         <div class="fhs-flagship-bldg__floors">
             <a href="/toa-nha#ptb-floor-1"><b>1F</b> Đại Sảnh Văn Học</a>
             <a href="/toa-nha#ptb-floor-2"><b>2F</b> Kinh Tế &amp; Kỹ Năng</a>
             <a href="/toa-nha#ptb-floor-3"><b>3F</b> Không Gian Manga</a>
             <a href="/toa-nha#ptb-floor-4"><b>4F</b> Khu Mô Hình (45)</a>
             <a href="/toa-nha#ptb-floor-5"><b>5F</b> Dụng Cụ Học Tập</a>
-            <a href="/toa-nha#ptb-floor-6"><b>6F</b> Vườn Kính &amp; Café</a>
         </div>
         <div class="fhs-flagship-bldg__actions">
-            <a href="/toa-nha" class="fhs-flagship-bldg__cta">🏛️ Bước Vào Tòa Nhà 6 Tầng Ngay →</a>
+            <a href="/toa-nha" class="fhs-flagship-bldg__cta">🏛️ Bước Vào Tòa Nhà 5 Tầng Ngay →</a>
         </div>
     </div>
-    <a href="/toa-nha" class="fhs-flagship-bldg__visual" aria-label="Mở Tòa nhà Sách Phúc Thịnh 6 tầng">
-        <img src="/building/plates/facade.webp?v=8" alt="Mặt tiền kính 6 tầng Nhà sách Phúc Thịnh" width="960" height="540" loading="lazy" decoding="async" class="fhs-flagship-bldg__img-main">
+    <a href="/toa-nha" class="fhs-flagship-bldg__visual" aria-label="Mở Tòa nhà Sách Phúc Thịnh 5 tầng">
+        <img src="/building/plates/facade.webp?v=8" alt="Mặt tiền kính 5 tầng Nhà sách Phúc Thịnh" width="960" height="540" loading="lazy" decoding="async" class="fhs-flagship-bldg__img-main">
         <span class="fhs-flagship-bldg__badge">✨ Cuộn mượt 144fps · 18 kệ sách, mô hình &amp; học cụ thật</span>
     </a>
 </section>

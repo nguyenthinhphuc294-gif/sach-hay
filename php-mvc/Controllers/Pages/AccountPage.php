@@ -36,8 +36,15 @@ final class AccountPage
         }
 
         $orders = $this->orders->customerOrders($customerId, (string) $_SESSION['owner_key']);
+        $now = time();
         $vouchers = $this->db->run(
-            "SELECT code, kind, value, minimum, cap, valid_until FROM vouchers WHERE active = 1 ORDER BY CASE WHEN kind = 'shipping' THEN 1 WHEN kind = 'percentage' THEN 2 ELSE 3 END, value DESC"
+            "SELECT v.code, v.kind, v.value, v.minimum, v.cap, v.valid_until
+             FROM vouchers v LEFT JOIN voucher_uses u ON u.code=v.code AND u.customer_id=?
+             WHERE v.active=1 AND v.valid_from<=? AND v.valid_until>?
+               AND (v.max_uses IS NULL OR v.used<v.max_uses)
+               AND COALESCE(u.used,0)<v.max_per_user
+             ORDER BY ROW_NUMBER() OVER (PARTITION BY v.kind ORDER BY v.minimum, v.value DESC, v.code), v.minimum, v.code",
+            [$customerId, $now, $now]
         )->fetchAll();
 
         $totalSpent = 0;

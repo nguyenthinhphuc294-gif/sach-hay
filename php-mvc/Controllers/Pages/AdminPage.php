@@ -32,9 +32,16 @@ final class AdminPage
             $orderFilters['status'] = '';
         }
 
-        $ordersResult = $this->orders->adminOrdersFiltered($orderFilters, $page, 20);
+        $mode = $this->controller->queryParam('demo', 16);
+        $demo = $mode === 'revenue'
+            || ($mode === '' && !$this->db->one('SELECT 1 FROM orders LIMIT 1'));
+        $report = $demo ? require dirname(__DIR__, 2) . '/Models/demo-revenue.php' : [];
+        $ordersResult = $demo
+            ? $this->demoPage($report['demoOrders'], $orderFilters, $page)
+            : $this->orders->adminOrdersFiltered($orderFilters, $page, 20);
 
-        $this->controller->renderView('admin', 'Quản trị Sách Hay', $ordersResult + [
+        $this->controller->renderView('admin', 'Quản trị Sách Hay', $report + $ordersResult + [
+            'demoRevenue' => $demo,
             'inventory' => $this->catalog->listForAdmin(),
             'page' => $ordersResult['orderPage'],
             'orderFilters' => $orderFilters,
@@ -54,9 +61,29 @@ final class AdminPage
                 FROM orders ORDER BY created_at DESC LIMIT 100")->fetchAll(),
             'contacts' => $this->db->run('SELECT name,email,message,created_at FROM contacts ORDER BY created_at DESC LIMIT 20')->fetchAll(),
             'vouchers' => $this->db->run("SELECT code, value, kind, used, max_uses, valid_until, minimum, cap, active FROM vouchers ORDER BY CASE WHEN kind='shipping' THEN 1 WHEN kind='percentage' THEN 2 ELSE 3 END, value DESC")->fetchAll(),
-            'cafeItems' => CafeMenuStore::listForAdmin($this->db),
-            'cafeGroups' => CafeMenuStore::GROUPS,
         ]);
+    }
+
+    private function demoPage(array $rows, array $filters, int $page): array
+    {
+        $query = trim($filters['q'], " #");
+        $matches = array_filter($rows, static function (array $row) use ($filters, $query): bool {
+            $day = substr($row['created_at'], 0, 10);
+            $text = implode(' ', [$row['orderCode'], $row['customerName'], $row['phone']]);
+            return (!$filters['status'] || $row['status'] === $filters['status'])
+                && (!$filters['paymentMethod'] || $row['paymentMethod'] === $filters['paymentMethod'])
+                && (!$filters['dateFrom'] || $day >= $filters['dateFrom'])
+                && (!$filters['dateTo'] || $day <= $filters['dateTo'])
+                && ($query === '' || mb_stripos($text, $query) !== false);
+        });
+        $total = count($matches);
+        $pages = max(1, (int)ceil($total / 20));
+        $page = min($pages, max(1, $page));
+        return [
+            'orders'=>array_slice($matches, ($page - 1) * 20, 20),
+            'totalOrdersFiltered'=>$total, 'orderPage'=>$page, 'orderPages'=>$pages,
+            'hasNext'=>$page < $pages, 'hasPrev'=>$page > 1,
+        ];
     }
 
     public function exportCsv(): never
@@ -263,20 +290,6 @@ final class AdminPage
             if (!is_array($ids)) Http::invalid();
             $deleted = $this->catalog->bulkDeleteProducts($ids);
             $this->controller->redirectTo('/admin#books', "Đã xóa vĩnh viễn {$deleted} sản phẩm đã chọn.");
-        }
-        if ($action === 'save_cafe_item') {
-            CafeMenuStore::saveFromAdmin($this->db, $data, $_FILES['cafe_image'] ?? null);
-            $this->controller->redirectTo('/admin#cafe', 'Đã lưu món vào Thực đơn Café Tầng 6!');
-        }
-        if ($action === 'toggle_cafe_stock') {
-            $cafeId = Http::text($data['cafe_id'] ?? null, 80);
-            $inStock = CafeMenuStore::toggleStock($this->db, $cafeId);
-            $this->controller->redirectTo('/admin#cafe', $inStock ? 'Đã mở bán lại món Café Tầng 6.' : 'Đã đánh dấu Hết hàng cho món Café Tầng 6.');
-        }
-        if ($action === 'delete_cafe_item') {
-            $cafeId = Http::text($data['cafe_id'] ?? null, 80);
-            CafeMenuStore::deleteItem($this->db, $cafeId);
-            $this->controller->redirectTo('/admin#cafe', 'Đã xóa món khỏi Thực đơn Café Tầng 6.');
         }
         if ($action === 'bulk') {
             $operation = Http::text($data['operation'] ?? null, 16);

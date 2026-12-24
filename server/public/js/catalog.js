@@ -345,9 +345,15 @@
             finderBusy = false;
             if (aiBtn) {
                 aiBtn.disabled = false;
-                aiBtn.textContent = '✨ AI Chọn Sách';
+                aiBtn.textContent = 'Gợi ý sách';
             }
         }
+    }
+
+    // Only after a submitted search misses. Never send individual keystrokes.
+    const search = aiFinder?.dataset.search?.trim();
+    if (search && search.length >= 3 && !/@|https?:|sk-|(?:\d[ .-]*){8}/i.test(search)) {
+        runCatalogAiFinder(search);
     }
 
     aiForm?.addEventListener('submit', e => {

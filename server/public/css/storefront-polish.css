@@ -1,0 +1,76 @@
+/* Sách Hay - storefront polish. Presentation only; existing features remain intact. */
+:root{--sh-wine:#a91f2c;--sh-wine-deep:#791b28;--sh-cream:#f7f4ee;--sh-border:#e5dfd7;--sh-ink:#282321}
+body:has(.storefront-banners,.catalog-layout-pro){background:var(--sh-cream)}
+.site-header{background:var(--sh-wine-deep);box-shadow:0 3px 14px #38212515}
+.site-header .header-brand em{color:#f6d58e}
+.site-header .search{background:#fff;border:1px solid #eadbd3;border-radius:12px;padding:4px}
+.site-header .search button{background:var(--sh-wine);border-radius:8px}
+.site-header .search button:hover{background:var(--sh-wine-deep)}
+.site-header .nav-bar{background:#fff;border-bottom:1px solid var(--sh-border)}
+.nav-links a{font-weight:600;font-size:.78rem}
+.nav-links a[aria-current]{color:var(--sh-wine);border-color:var(--sh-wine)}
+.main-content:has(.storefront-banners,.catalog-layout-pro){padding-top:1.35rem}
+.storefront-banners{gap:1rem;margin-bottom:1.25rem}
+.storefront-slider,.side-banners{height:clamp(15rem,30vw,25rem)}
+.storefront-slider,.side-banners a{border-radius:16px;box-shadow:0 5px 18px #382a2012}
+.side-banners{gap:1rem}
+.banner-copy{background:linear-gradient(90deg,#251811e6 0%,#261a12a3 44%,#241a1322 82%),linear-gradient(0deg,#1e14186b,transparent 60%);justify-content:center;padding:clamp(1.5rem,4vw,3.25rem)}
+.banner-copy h1,.banner-copy h2{font-size:clamp(1.6rem,3vw,2.6rem);max-width:19ch;font-weight:700;line-height:1.17;letter-spacing:-.035em;margin:.35rem 0 .75rem}
+.banner-copy p:not(.eyebrow){max-width:38ch;line-height:1.65;font-size:.94rem;color:#fff7ea}
+.banner-copy .eyebrow,.side-banners small{color:#ffdfa1;letter-spacing:.1em;font-size:.69rem}
+.banner-copy .button{background:#fff3dc;color:#791b28;min-height:44px;border-radius:8px;padding-inline:1.25rem;font-weight:700;margin-top:.25rem}
+.banner-copy .button:hover{background:#ffffff;color:#791b28}
+.slide-arrow{width:34px;height:34px;opacity:.88}
+.side-banners span{background:linear-gradient(0deg,#211a17e8,transparent 90%);padding:1rem 1.25rem;font-size:1rem}
+.fhs-quick-icons{border:1px solid var(--sh-border);box-shadow:none;border-radius:14px;padding:1.2rem .75rem;margin-bottom:1rem}
+.fhs-qicon__txt{font-size:.75rem;color:var(--sh-ink);line-height:1.35}
+.fhs-qicon__tag{box-shadow:none;font-size:.61rem}
+.home-trust-strip{gap:0;background:#fff;border:1px solid var(--sh-border);border-radius:12px;margin-bottom:1.25rem;overflow:hidden}
+.home-trust-item{border:0;border-radius:0;padding:1rem;border-right:1px solid var(--sh-border)}
+.home-trust-item:last-child{border:0}
+.home-trust-item strong{font-weight:700;font-size:.82rem}
+.home-trust-item small{font-size:.71rem;line-height:1.4}
+.cat-bento-section,.shelf,.flash-sale{border:1px solid var(--sh-border);border-radius:14px;box-shadow:none}
+.flash-header{background:linear-gradient(110deg,#791b28,#ad2634);padding:1rem 1.25rem}
+.flash-title h2{font-style:normal;letter-spacing:-.015em;font-size:1.35rem}
+.flash-title h2 span{color:#f8d695;text-shadow:none}
+.flash-products{background:#fff}
+.book-card{border-color:var(--sh-border);box-shadow:none;border-radius:12px;padding:.7rem;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.book-card:hover{border-color:#d7b7a2;box-shadow:0 8px 24px #382a2014;transform:translateY(-2px)}
+.book-card .book-cover-wrap{background:#f6f3ee;border-radius:8px}
+.book-card .book-cover-wrap .book-cover-link{padding:.7rem}
+.book-card .book-card-body h3{font-size:.9rem;line-height:1.48;font-weight:650;margin:.4rem 0}
+.book-card .book-byline{color:#6b6259;font-size:.72rem}
+.book-prices{font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+.book-card-foot .price{font-size:1.06rem;color:var(--sh-wine-deep)}
+.book-card .discount{background:var(--sh-wine);border-radius:5px;padding:.18rem .42rem}
+.book-card .book-card-actions button.secondary:not(.added){border:1px solid #b83b46;color:var(--sh-wine-deep);background:#fff6f4;border-radius:8px;min-height:44px;font-weight:700}
+.book-card .book-card-actions button.secondary:not(.added):hover{background:var(--sh-wine);color:#fff}
+.catalog-toolbar,.catalog-sidebar-pro,.catalog-pagination{border-color:var(--sh-border);border-radius:12px;box-shadow:none}
+.catalog-banner-compact:not(.catalog-banner-flash){background:linear-gradient(115deg,#791b28,#ad2634);border:0;box-shadow:none}
+.catalog-grid:not(.is-list-view){gap:1rem}
+:where(a,button,input,select):focus-visible{outline:2px solid #ab3340;outline-offset:3px}
+@media(max-width:900px){.main-content:has(.storefront-banners,.catalog-layout-pro){padding-top:.85rem}.home-trust-item{border-bottom:1px solid var(--sh-border)}}
+@media(max-width:760px){.site-header .header-row{padding-block:8px}.storefront-slider{height:clamp(230px,60vw,310px)}.storefront-banners{margin-bottom:.9rem}.banner-copy{padding:1.4rem 2.6rem;justify-content:flex-end;padding-bottom:2.1rem}.banner-copy h1,.banner-copy h2{font-size:clamp(1.25rem,5vw,1.7rem)}.banner-copy p:not(.eyebrow){font-size:.77rem;line-height:1.4}.banner-copy .button{min-height:42px;padding-inline:1rem}.slide-dots{bottom:.3rem}.fhs-quick-icons{padding:.8rem .65rem}.book-card{padding:.55rem}.book-card .book-cover-wrap .book-cover-link{padding:.4rem}.book-card-foot .price{font-size:.95rem}.book-card .book-card-body h3{font-size:.83rem}.book-card .book-card-actions button.secondary:not(.added){min-height:44px;font-size:.73rem;gap:.25rem}.catalog-grid:not(.is-list-view){gap:.65rem}}
+@media(prefers-reduced-motion:reduce){.book-card,.fhs-qicon{transition:none!important}.book-card:hover{transform:none}}
+
+/* Compact the catalog so discovering books takes priority over the seasonal ad. */
+.catalog-editorial-header{background:#fffdf8;border:1px solid var(--sh-border);box-shadow:none;padding:1.15rem 1.3rem;gap:1rem;margin-bottom:1rem}
+.catalog-ed-left{min-width:0}
+.catalog-ed-title-row h1{letter-spacing:-.035em;color:var(--sh-ink)}
+.catalog-ed-icon-orb,.catalog-ed-stat{box-shadow:none;border-color:#e8ded2}
+.catalog-ed-photo-card{box-shadow:none}
+@media(max-width:900px){.catalog-editorial-header{padding:1rem}}
+@media(max-width:760px){
+ .catalog-editorial-header{display:block;padding:.85rem 1rem;border-radius:12px}
+ .catalog-ed-visual{display:none}
+ .catalog-ed-crumb{margin-bottom:.35rem}
+ .catalog-ed-kicker-row{gap:.3rem;margin-bottom:.4rem}
+ .catalog-ed-title-row{gap:.4rem;margin-bottom:.35rem}
+ .catalog-ed-title-row h1{font-size:1.35rem}
+ .catalog-ed-desc{font-size:.81rem;line-height:1.45;margin:.4rem 0 .6rem}
+ .catalog-ed-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+ .catalog-ed-stat{padding:.4rem .55rem;min-width:0;min-height:0}
+ .catalog-ed-stat strong{font-size:.85rem}
+ .catalog-ed-stat small{font-size:.65rem}
+}

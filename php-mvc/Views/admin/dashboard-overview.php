@@ -8,6 +8,14 @@
      PANE 1: BẢNG ĐIỀU KHIỂN TỔNG QUAN
      ============================================================= -->
 <section class="admin-view-pane active" id="pane-dashboard">
+    <div class="adm-demo-switch" role="note">
+        <?php if ($demoRevenue): ?>
+            <strong>DEMO · Doanh thu và đơn minh họa trong 30 ngày</strong>
+            <a href="/admin?demo=off#dashboard">Xem số liệu thật</a>
+        <?php else: ?>
+            <a href="/admin?demo=revenue#dashboard">Xem doanh thu mẫu 30 ngày</a>
+        <?php endif; ?>
+    </div>
     <div class="adm-today-header">
         <div>
             <h2 class="adm-greeting-title"><?= $e($greetingText) ?></h2>
@@ -125,7 +133,7 @@
             <button type="button" class="adm-text-link" data-admin-action="select-section" data-section="orders">Mở quản lý đơn hàng</button>
         </div>
 
-        <?php if (empty($orders)): ?>
+        <?php if (empty($demoOrders ?? $orders)): ?>
             <div class="adm-compact-empty">
                 <div class="adm-compact-empty-left">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -149,7 +157,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach (array_slice($orders, 0, 6) as $ord):
+                        <?php foreach (array_slice($demoOrders ?? $orders, 0, 6) as $ord):
                             $stKey = $ord['status'] ?? 'pending';
                             $timeStr = !empty($ord['created_at']) ? date('d/m/Y H:i', strtotime((string) $ord['created_at'])) : 'Vừa đặt';
                         ?>
@@ -285,6 +293,14 @@
      PANE 2: BÁO CÁO DOANH THU
      ============================================================= -->
 <section class="admin-view-pane" id="pane-revenue">
+    <div class="adm-demo-switch" role="note">
+        <?php if ($demoRevenue): ?>
+            <strong>DEMO · Doanh thu và đơn minh họa trong 30 ngày</strong>
+            <a href="/admin?demo=off#revenue">Xem số liệu thật</a>
+        <?php else: ?>
+            <a href="/admin?demo=revenue#revenue">Xem doanh thu mẫu 30 ngày</a>
+        <?php endif; ?>
+    </div>
     <div class="adm-pane-header">
         <div>
             <h2>Báo cáo doanh thu &amp; dòng tiền</h2>
@@ -295,10 +311,9 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                 <span>In báo cáo</span>
             </button>
-            <a href="/admin/export?type=orders" class="btn-primary-red" style="text-decoration:none;">
+            <?php if (!$demoRevenue): ?><a href="/admin/export?type=orders" class="btn-primary-red" style="text-decoration:none;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Xuất CSV toàn bộ đơn</span>
-            </a>
+                <span>Xuất CSV toàn bộ đơn</span></a><?php endif; ?>
         </div>
     </div>
 
@@ -500,7 +515,9 @@
                                 <td><strong style="font-variant-numeric: tabular-nums;"><?= $money($rOrder['total']) ?></strong></td>
                                 <td><span class="status-pill <?= $e($ordStatus) ?>"><?= $e($statusNames[$ordStatus] ?? $ordStatus) ?></span></td>
                                 <td>
-                                    <?php if ($rOrder['payment_status'] === 'paid' || $ordStatus === 'completed'): ?>
+                                    <?php if ($ordStatus === 'cancelled'): ?>
+                                        <span class="status-pill cancelled">Đã hủy</span>
+                                    <?php elseif ($rOrder['payment_status'] === 'paid' || $ordStatus === 'completed'): ?>
                                         <span class="status-pill good">Đã thu tiền</span>
                                     <?php else: ?>
                                         <span class="status-pill warn">Chờ thu tiền</span>

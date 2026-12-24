@@ -147,7 +147,7 @@ try {
             $rows = $db->run("SELECT id, created_at FROM books WHERE active=1 ORDER BY created_at DESC, id DESC LIMIT 5000")->fetchAll();
             $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
             $xml .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-            foreach ([['/', '1.0', 'daily'], ['/hoi-sach-online', '0.98', 'daily'], ['/toa-nha', '0.96', 'weekly'], ['/cafe', '0.95', 'daily'], ['/mo-hinh', '0.94', 'weekly'], ['/giang-sinh', '0.95', 'daily'], ['/manga', '0.95', 'weekly'], ['/books', '0.9', 'daily'], ['/about', '0.7', 'monthly']] as [$locPath, $prio, $freq]) {
+            foreach ([['/', '1.0', 'daily'], ['/hoi-sach-online', '0.98', 'daily'], ['/toa-nha', '0.96', 'weekly'], ['/mo-hinh', '0.94', 'weekly'], ['/giang-sinh', '0.95', 'daily'], ['/manga', '0.95', 'weekly'], ['/books', '0.9', 'daily'], ['/about', '0.7', 'monthly']] as [$locPath, $prio, $freq]) {
                 $xml .= "  <url>\n";
                 $xml .= "    <loc>" . htmlspecialchars(Http::url($locPath), ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</loc>\n";
                 $xml .= "    <changefreq>$freq</changefreq>\n";

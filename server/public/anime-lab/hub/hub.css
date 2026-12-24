@@ -676,3 +676,27 @@ body.alab-hub-body {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+.series-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.series-picker input,.series-picker select{min-width:0;width:100%;box-sizing:border-box;border:1px solid #e5b9b9;background:white;color:#482128;font:inherit;font-size:16px;padding:13px 16px;border-radius:13px}
+.series-picker :focus{outline:3px solid #ed9c9c;outline-offset:2px}
+#scenes[hidden],.alhub-book-thumb img[hidden]{display:none!important}
+#tu-truyen-theo-bo{scroll-margin-top:95px}
+.series-cover-text{display:grid;place-items:center;text-align:center;position:absolute;inset:5%;padding:10%;background:linear-gradient(145deg,#722239,#201729);color:#fff3db;font-weight:800;line-height:1.35;border:4px double #e8c480;border-radius:5px}
+@media(max-width:700px){.series-picker{grid-template-columns:minmax(0,1fr)}}
+
+.shelf-cinema{background:#12131b;border-radius:16px;overflow:hidden;margin-bottom:20px}
+.shelf-screen{position:relative;aspect-ratio:16/9;min-height:200px;max-width:850px;margin:auto}
+.shelf-screen>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.shelf-screen img{opacity:.8}
+.shelf-actions{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;gap:8px}
+.shelf-actions button,.shelf-actions a{font-size:13px;font-weight:600;color:white;background:none;border:0;cursor:pointer;padding:6px}
+.shelf-actions button{background:#bb172d;border-radius:20px;padding:7px 14px}
+@media(min-width:960px){
+.alhub-shelf:has(.shelf-cinema:not([data-yt=""])){display:grid;grid-template-columns:1.25fr 1fr;column-gap:22px}
+.alhub-shelf .alhub-shelf-head{grid-column:1/-1}
+.alhub-shelf .shelf-cinema:not([data-yt=""]){align-self:start;margin:0}
+.shelf-cinema:not([data-yt=""])+.alhub-book-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+}
+.shelf-screen{width:100%}.shelf-cinema{min-width:0}.alhub-shelf[hidden]{display:none!important}
+.alhub-shelf{min-width:0}.shelf-screen{contain:inline-size}.alhub-series-groups{grid-template-columns:minmax(0,1fr)}

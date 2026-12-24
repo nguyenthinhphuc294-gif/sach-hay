@@ -42,6 +42,14 @@ final class PageController
         }
         $this->admin = Accounts::adminAuthorized();
         Accounts::checkoutSession();
+        foreach (array_keys($_SESSION['cart'] ?? []) as $cartId) {
+            if (CafeMenuStore::isCafeCartKey((string) $cartId)) {
+                unset($_SESSION['cart'][$cartId], $_SESSION['purchase']);
+                if (isset($_SESSION['selected_items'])) {
+                    $_SESSION['selected_items'] = array_values(array_diff($_SESSION['selected_items'], [$cartId]));
+                }
+            }
+        }
         if (($_SESSION['expires'] ?? 0) <= time()) {
             unset($_SESSION['customer_id'], $_SESSION['customer_email'], $_SESSION['expires']);
         }
@@ -70,8 +78,6 @@ final class PageController
                 : ($path === '/contact' ? '/about' : '/');
             if ($path === '/admin' && $this->admin && in_array($_POST['action'] ?? null, ['remove', 'restore', 'purge', 'delete_product', 'bulk', 'bulk_delete', 'bulk_inventory'], true)) {
                 $back = '/admin#books';
-            } elseif ($path === '/admin' && $this->admin && in_array($_POST['action'] ?? null, ['save_cafe_item', 'toggle_cafe_stock', 'delete_cafe_item'], true)) {
-                $back = '/admin#cafe';
             }
             $this->renderView('message', 'Sách Hay', ['message' => $error->getMessage(), 'back' => $back]);
         }
@@ -119,10 +125,6 @@ final class PageController
         if ($path === '/admin/export') {
             (new AdminPage($this->db, $this->catalog, $this->orders, $this))->exportCsv();
         }
-        if ($path === '/admin/menu-images') {
-            (new AdminPage($this->db, $this->catalog, $this->orders, $this))->showMenuImagesReview();
-            return;
-        }
         if (preg_match('~^/admin/orders/([a-zA-Z0-9_-]{4,64})/print$~D', $path, $m)) {
             (new AdminPage($this->db, $this->catalog, $this->orders, $this))->showOrderPrint($m[1]);
             return;
@@ -140,7 +142,7 @@ final class PageController
                 $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
                 $this->renderView(
                     'flagship-building',
-                    'Tòa Nhà Sách Phúc Thịnh 6 Tầng — Sách, Manga, Mô Hình, Dụng Cụ Học Tập & Café Sách 4K',
+                    'Tòa nhà sách Phúc Thịnh 5 tầng — Sách, manga, mô hình và học cụ',
                     FlagshipBuildingStore::build($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''))
                 );
                 return;
@@ -148,15 +150,7 @@ final class PageController
             case '/thuc-don-cafe':
             case '/cafe-sach':
             case '/danh-muc/cafe-banh-ngot':
-                require_once dirname(__DIR__) . '/Models/FlagshipBuildingStore.php';
-                $cartCount = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
-                $initGroup = $this->queryParam('group', 32) ?: 'all';
-                $this->renderView(
-                    'cafe-category',
-                    'Thực Đơn Café, Trà Sữa & Bánh Ngọt — Nhà Sách Phúc Thịnh',
-                    FlagshipBuildingStore::buildCafeCategory($this->db, $cartCount, (string) ($_SESSION['csrf'] ?? ''), $initGroup)
-                );
-                return;
+                $this->abortNotFound();
             case '/manga':
             case '/anime-lab':
             case '/vu-tru-manga':
@@ -262,8 +256,6 @@ final class PageController
                 (new CatalogPage($this->db, $this->catalog, $this))->submitContact($data);
             case '/admin':
                 (new AdminPage($this->db, $this->catalog, $this->orders, $this))->submit($data);
-            case '/admin/menu-images':
-                (new AdminPage($this->db, $this->catalog, $this->orders, $this))->submitMenuImagesReview($data);
             default:
                 $this->abortNotFound();
         }
@@ -309,15 +301,13 @@ final class PageController
             return [
                 'styles' => [
                     ['href' => '/building/flagship-building.css?v=10'],
-                    ['href' => '/building/cafe-6f.css?v=7'],
                     ['href' => '/support/chatbox.css?v=10'],
                 ],
                 'scripts' => [
                     '/building/lib/gsap.min.js?v=3.12.5',
                     '/building/lib/ScrollTrigger.min.js?v=3.12.5',
                     '/building/lib/lenis.min.js?v=1.1.20',
-                    '/building/cafe-6f.js?v=2',
-                    '/building/flagship-building.js?v=11',
+                    '/building/flagship-building.js?v=12',
                     '/support/chatbox.js?v=6',
                 ],
             ];
@@ -340,11 +330,11 @@ final class PageController
         if ($view === 'anime-lab-hub') {
             return [
                 'styles' => [
-                    ['href' => '/anime-lab/hub/hub.css?v=3'],
+                    ['href' => '/anime-lab/hub/hub.css?v=5'],
                     ['href' => '/support/chatbox.css?v=10'],
                 ],
                 'scripts' => [
-                    '/anime-lab/hub/hub.js?v=2',
+                    '/anime-lab/hub/hub.js?v=4',
                     '/support/chatbox.js?v=6',
                 ],
             ];
@@ -431,6 +421,10 @@ final class PageController
         ];
         $scripts = ['/js/core.js?v=8'];
 
+        if (in_array($view, ['checkout-success', 'account'], true)) {
+            $styles[] = ['href' => '/css/order-receipt.css?v=1'];
+        }
+        if (!$isHome && in_array($view, ['books','book'], true)) $styles[] = ['href'=>'/css/shelf.css?v=1'];
         if ($isHome) {
             $styles[] = ['href' => '/css/home.css?v=16'];
             $styles[] = ['href' => '/css/fahasa-festival.css?v=3'];
@@ -440,20 +434,19 @@ final class PageController
         } elseif ($view === 'books' || $view === 'wishlist') {
             $styles[] = ['href' => '/css/catalog.css?v=15'];
             if ($view === 'books') {
-                $scripts[] = '/js/catalog.js?v=5';
+                $scripts[] = '/js/catalog.js?v=7';
             }
         } elseif ($view === 'book') {
             $styles[] = ['href' => '/css/pdp.css?v=8'];
             $scripts[] = '/js/pdp.js?v=5';
         } elseif ($view === 'basket' || $view === 'checkout-success') {
             $styles[] = ['href' => '/css/checkout.css?v=5'];
-            $scripts[] = '/js/checkout.js?v=5';
+            if ($view === 'basket') $styles[] = ['href' => '/css/basket-clean.css?v=1'];
+            $scripts[] = '/js/checkout.js?v=6';
         } elseif ($view === 'account' || $view === 'admin-login') {
             $styles[] = ['href' => '/css/account.css?v=4'];
-            $scripts[] = '/js/account.js?v=4';
-        } elseif ($view === 'cafe-category') {
-            $styles[] = ['href' => '/building/cafe-6f.css?v=7'];
-            $scripts[] = '/building/cafe-6f.js?v=2';
+            if ($view === 'account') $styles[] = ['href' => '/css/customer.css?v=1'];
+            $scripts[] = '/js/account.js?v=6';
         } elseif ($view === 'about') {
             $styles[] = ['href' => '/about.css?v=8'];
             $styles[] = ['href' => '/about-leadership-3d.css?v=8'];
@@ -537,7 +530,7 @@ final class PageController
             'iconClass' => 'promo',
             'title' => !empty($_SESSION['customer_email'])
                 ? 'Kho mã ưu đãi thành viên của bạn đang sẵn sàng'
-                : 'Đăng nhập thành viên để mở kho 43 mã ưu đãi',
+                : 'Đăng nhập thành viên để mở kho 6 mã ưu đãi',
             'desc' => 'Tích điểm Sách Xu 2% giá trị đơn và lưu địa chỉ giao sách cho các lần mua sau.',
             'meta' => 'Hội viên Sách Hay',
             'href' => !empty($_SESSION['customer_email']) ? '/account#vouchers' : '/account',
@@ -694,17 +687,13 @@ final class PageController
             $allowSpeculationRules = true;
             $ogImage = Http::url('/onepiece/img/about.jpg');
         } elseif ($view === 'hoi-sach-online') {
-            $description = 'Hội Sách Online & Lễ Hội Giáng Sinh Phúc Thịnh: Không gian trang trí Noel ấm áp, Vòng Quay May Mắn 100% trúng voucher đến 100.000đ, Buffet Coupon và Flash Sale 4 khung giờ.';
+            $description = 'Hội Sách Online & Lễ Hội Giáng Sinh Phúc Thịnh: Không gian trang trí Noel ấm áp, Vòng Quay May Mắn 100% trúng voucher đến 100.000đ, Mã giảm giá và Flash Sale 4 khung giờ.';
             $allowSpeculationRules = true;
             $ogImage = Http::url('/media/hero-hoisach.webp');
         } elseif ($view === 'giang-sinh') {
             $description = 'Không gian Giáng Sinh An Lành Cùng Phúc Thịnh 2026: Gợi ý trang trí góc nhà Before & After, đồ chơi lắp ráp Giáng sinh JAKI-LK005, văn phòng phẩm gói quà, sách thiếu nhi & ngoại văn ưu đãi thật tới 25%.';
             $allowSpeculationRules = true;
             $ogImage = Http::url('/christmas/noel-banner.jpg');
-        } elseif ($view === 'cafe-category') {
-            $description = 'Thực đơn Café, Trà Sữa, Sinh Tố & Bánh Ngọt Nhà sách Phúc Thịnh: 27 món tươi mới, tùy chỉnh Size S/M/L, độ ngọt, mức đá, topping, phục vụ tận bàn Vườn Kính Tầng 6 hoặc mang đi.';
-            $allowSpeculationRules = true;
-            $ogImage = Http::url('/building/plates/floor-6-pastry.webp');
         } elseif ($view === 'about') {
             $description = 'Giới thiệu Nhà sách Sách Hay tại Phước Tân, Biên Hòa, Đồng Nai — không gian sách thật, hỗ trợ đặt hàng online, đổi trả 7 ngày và liên hệ trực tiếp.';
             $allowSpeculationRules = true;

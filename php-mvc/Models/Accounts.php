@@ -16,33 +16,44 @@ final class Accounts
         if ($hash === '') return false;
 
         $previousActive = session_status() === PHP_SESSION_ACTIVE;
-        $previousName = $previousActive ? session_name() : '';
+        $previousName = session_name();
+        $previousId = session_id();
         if ($previousActive) {
             session_write_close();
         }
 
-        session_name('SachHayAdmin');
-        if (!@session_start(['read_and_close'=>true, 'use_strict_mode'=>true, 'use_only_cookies'=>true])) {
-            if ($previousActive) {
-                session_name($previousName);
-                @session_start(['use_strict_mode'=>true, 'use_only_cookies'=>true, 'cookie_httponly'=>true, 'cookie_secure'=>Http::secure(), 'cookie_samesite'=>'Lax']);
+        // PHP keeps the last session ID even after read_and_close and session_name().
+        // Never reuse the admin ID for a customer session (or the reverse).
+        try {
+            self::selectSessionCookie('SachHayAdmin');
+            session_name('SachHayAdmin');
+            if (!session_start(['read_and_close'=>true, 'use_strict_mode'=>true, 'use_only_cookies'=>true,
+                'cookie_httponly'=>true, 'cookie_secure'=>Http::secure(), 'cookie_samesite'=>'Lax', 'cookie_path'=>'/'])) {
+                return false;
             }
-            return false;
-        }
-
-        $authorized = ($_SESSION['admin_until'] ?? 0) > time()
-            && hash_equals(hash('sha256', $hash), (string) ($_SESSION['admin_config'] ?? ''));
-
-        if ($previousActive) {
+            return ($_SESSION['admin_until'] ?? 0) > time()
+                && hash_equals(hash('sha256', $hash), (string) ($_SESSION['admin_config'] ?? ''));
+        } finally {
+            $_SESSION = [];
             session_name($previousName);
-            @session_start(['use_strict_mode'=>true, 'use_only_cookies'=>true, 'cookie_httponly'=>true, 'cookie_secure'=>Http::secure(), 'cookie_samesite'=>'Lax']);
+            session_id($previousId);
+            if ($previousActive) {
+                if (!session_start(['use_strict_mode'=>true, 'use_only_cookies'=>true, 'cookie_httponly'=>true, 'cookie_secure'=>Http::secure(), 'cookie_samesite'=>'Lax'])) {
+                    throw new RuntimeException('Cannot resume customer session');
+                }
+            }
         }
+    }
 
-        return $authorized;
+    private static function selectSessionCookie(string $name): void
+    {
+        $id = $_COOKIE[$name] ?? '';
+        session_id(is_string($id) && preg_match('/^[a-zA-Z0-9,-]{16,128}$/D', $id) ? $id : '');
     }
 
     public static function checkoutSession(): void
     {
+        self::selectSessionCookie('SachHayCheckoutPhp');
         session_name('SachHayCheckoutPhp');
         if (!session_start(['use_strict_mode'=>true, 'use_only_cookies'=>true, 'cookie_httponly'=>true,
             'cookie_secure'=>Http::secure(), 'cookie_samesite'=>'Lax', 'cookie_path'=>'/', 'gc_maxlifetime'=>7200])) {

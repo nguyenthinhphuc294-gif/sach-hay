@@ -94,7 +94,7 @@
             shipWrap.textContent = '';
             const st = document.createElement('strong');
             st.className = estShipping === 0 ? 's-value freeship-tag' : 's-value s-value-shipping';
-            st.textContent = estShipping === 0 ? 'Miễn phí (Freeship)' : formatVND(estShipping);
+            st.textContent = estShipping === 0 ? 'Miễn phí' : formatVND(estShipping);
             shipWrap.appendChild(st);
         }
 
@@ -123,13 +123,13 @@
                 const b1 = document.createElement('strong');
                 b1.textContent = formatVND(remaining);
                 const b2 = document.createElement('strong');
-                b2.textContent = 'MIỄN PHÍ GIAO HÀNG';
-                textEl.append('Mua thêm ', b1, ' để được ', b2, ' toàn quốc!');
+                b2.textContent = 'miễn phí vận chuyển';
+                textEl.append('Mua thêm ', b1, ' để được ', b2, '.');
             } else {
                 iconEl.className = 'freeship-icon success';
                 iconEl.textContent = '🎉';
                 textEl.className = 'freeship-text success';
-                textEl.textContent = 'Chúc mừng! Đơn hàng đã đủ điều kiện MIỄN PHÍ GIAO HÀNG TOÀN QUỐC (Freeship 250k)!';
+                textEl.textContent = 'Đơn hàng được miễn phí vận chuyển.';
                 addBtn?.remove();
             }
         }
@@ -287,7 +287,7 @@
                 shipWrap.textContent = '';
                 const st = document.createElement('strong');
                 st.className = data.shippingFee === 0 ? 's-value freeship-tag' : 's-value s-value-shipping';
-                st.textContent = data.shippingFee === 0 ? 'Miễn phí (Freeship)' : formatVND(data.shippingFee);
+                st.textContent = data.shippingFee === 0 ? 'Miễn phí' : formatVND(data.shippingFee);
                 shipWrap.appendChild(st);
             }
 

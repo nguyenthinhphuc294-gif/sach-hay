@@ -7,11 +7,11 @@
                 <span class="sr-only">Chọn tất cả sản phẩm</span>
             </label>
         </div>
-        <span class="col-head-product">Tựa Sách &amp; Chi Tiết (<?= count($lines) ?> tựa)</span>
-        <span class="col-head-price">Đơn Giá</span>
-        <span class="col-head-qty">Số Lượng</span>
-        <span class="col-head-total">Thành Tiền</span>
-        <span class="col-head-action">Thao Tác</span>
+        <span class="col-head-product">Sản phẩm (<?= count($lines) ?> mục)</span>
+        <span class="col-head-price">Đơn giá</span>
+        <span class="col-head-qty">Số lượng</span>
+        <span class="col-head-total">Thành tiền</span>
+        <span class="col-head-action"></span>
     </div>
 
     <div class="cart-items-list">
@@ -61,7 +61,7 @@
                             <?php else: ?>
                                 <a href="<?= $lineHref ?>" class="item-title"><?= $e($book['title']) ?></a>
                                 <div class="item-tags">
-                                    <span class="in-stock-tag">✓ Còn hàng</span>
+                                    <span class="in-stock-tag">Còn hàng</span>
                                     <span class="stock-limit-note">Kho: <?= min(99, (int) $book['stock']) ?></span>
                                 </div>
                             <?php endif; ?>
@@ -99,7 +99,7 @@
                         <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                         <input type="hidden" name="book" value="<?= $e($line['bookId']) ?>">
                         <button type="submit" class="btn-remove-item" name="action" value="remove" title="Xóa cuốn sách này">
-                            🗑️ <span class="remove-text">Xóa</span>
+                            <span class="remove-text">Xóa</span>
                         </button>
                     </form>
                 </div>
@@ -108,6 +108,6 @@
     </div>
 
     <div class="cart-table-footer">
-        <span class="cart-total-badge" style="margin-left: auto;"><?= $totalItems ?> cuốn sách trong giỏ</span>
+        <span class="cart-total-badge" style="margin-left: auto;"><?= $totalItems ?> sản phẩm</span>
     </div>
 </div>

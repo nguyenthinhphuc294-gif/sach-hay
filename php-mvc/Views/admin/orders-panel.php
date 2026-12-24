@@ -12,9 +12,10 @@ $fTo = (string) ($f['dateTo'] ?? '');
 
 $hasActiveOrderFilter = ($fQ !== '' || $fStatus !== '' || $fPm !== '' || $fFrom !== '' || $fTo !== '');
 $totalFiltered = (int) ($totalOrdersFiltered ?? count($orders));
-$totalOrderPagesCount = max(1, (int) ($totalOrderPages ?? 1));
+$totalOrderPagesCount = max(1, (int) ($orderPages ?? 1));
 
 $filterQueryArgs = array_filter([
+    'demo' => $demoRevenue ? 'revenue' : 'off',
     'order_q' => $fQ,
     'order_status' => $fStatus,
     'order_pm' => $fPm,
@@ -34,19 +35,28 @@ $exportOrdersUrl = '/admin/export?' . http_build_query(['type' => 'orders'] + $f
 ?>
 <section class="admin-view-pane" id="pane-orders" data-has-server-filter="<?= $hasActiveOrderFilter ? '1' : '0' ?>">
     <div class="adm-pane-header">
+    <div class="adm-demo-switch">
+        <?php if ($demoRevenue): ?>
+            <strong>DEMO · <?= $totalFiltered ?> / <?= count($demoOrders) ?> đơn minh họa · Chỉ xem</strong>
+            <a href="/admin?demo=off#orders">Xem đơn thật</a>
+        <?php else: ?>
+            <a href="/admin?demo=revenue#orders">Xem đơn minh họa</a>
+        <?php endif; ?>
+    </div>
         <div>
             <h2>Quản lý đơn đặt hàng</h2>
-            <p>Tìm kiếm toàn bộ lịch sử đơn theo mã, tên khách, điện thoại, trạng thái hoặc khoảng ngày và in phiếu giao A5.</p>
+            <p>Tìm kiếm toàn bộ lịch sử đơn theo mã, tên khách, điện thoại, trạng thái hoặc khoảng ngày.</p>
         </div>
-        <div class="adm-pane-actions">
+<?php if (!$demoRevenue): ?>        <div class="adm-pane-actions">
             <a href="<?= $e($exportOrdersUrl) ?>" class="btn-secondary-neutral" style="text-decoration:none;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>Xuất CSV đơn hàng (<?= number_format($totalFiltered, 0, ',', '.') ?>)</span>
             </a>
-        </div>
+        </div><?php endif; ?>
     </div>
 
     <form method="get" action="/admin#orders" class="table-filter-bar" id="adminOrdersFilterForm" style="gap: 0.65rem; align-items: center;">
+        <input type="hidden" name="demo" value="<?= $demoRevenue ? 'revenue' : 'off' ?>">
         <div style="display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; flex: 1;">
             <input type="search"
                    name="order_q"
@@ -78,7 +88,7 @@ $exportOrdersUrl = '/admin/export?' . http_build_query(['type' => 'orders'] + $f
 
             <button type="submit" class="btn-primary-red">Lọc đơn</button>
             <?php if ($hasActiveOrderFilter): ?>
-                <a href="/admin#orders" class="btn-secondary-neutral" style="text-decoration:none;">Xóa lọc</a>
+                <a href="/admin?demo=<?= $demoRevenue ? 'revenue' : 'off' ?>#orders"  class="btn-secondary-neutral" style="text-decoration:none;">Xóa lọc</a>
             <?php endif; ?>
         </div>
 
@@ -99,7 +109,7 @@ $exportOrdersUrl = '/admin/export?' . http_build_query(['type' => 'orders'] + $f
                         : 'Hiện chưa có đơn đặt hàng nào. Đơn mới từ khách sẽ hiển thị chi tiết địa chỉ và sản phẩm tại đây.' ?></span>
                 </div>
                 <?php if ($hasActiveOrderFilter): ?>
-                    <a href="/admin#orders" class="btn-secondary-neutral" style="text-decoration:none;">Xem tất cả đơn</a>
+                    <a href="/admin?demo=<?= $demoRevenue ? 'revenue' : 'off' ?>#orders"  class="btn-secondary-neutral" style="text-decoration:none;">Xem tất cả đơn</a>
                 <?php else: ?>
                     <a href="/" target="_blank" rel="noopener" class="btn-secondary-neutral">Xem cửa hàng</a>
                 <?php endif; ?>
@@ -129,27 +139,28 @@ $exportOrdersUrl = '/admin/export?' . http_build_query(['type' => 'orders'] + $f
                             <strong style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.96rem;">#<?= $e($order['orderCode']) ?></strong>
                             <span class="status-pill <?= $e($statusK) ?>"><?= $e($statusNames[$statusK] ?? $statusK) ?></span>
                             <span class="cat-pill"><?= $e($pmLabel) ?></span>
-                            <span class="status-pill <?= $payPaid ? 'good' : 'warn' ?>"><?= $payPaid ? 'Đã thu tiền' : 'Chờ thu tiền' ?></span>
+                            <span class="status-pill <?= $payPaid ? 'good' : 'warn' ?>"><?= $statusK === 'cancelled' ? 'Đã hủy' : ($payPaid ? 'Đã thu tiền' : 'Chờ thu tiền') ?></span>
                             <?php if (!empty($order['cafeServiceLabel'])): ?>
                                 <span class="cat-pill" style="background:#fef3c7;color:#92400e;border-color:#fde68a;">☕ <?= $e($order['cafeServiceLabel']) ?></span>
                             <?php endif; ?>
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.6rem;">
                             <span style="font-size: 0.8rem; color: var(--adm-text-muted);"><?= $e($order['created_at'] ?? 'Gần đây') ?></span>
-                            <a href="/admin/orders/<?= $e($order['id']) ?>/print"
+<?php if (!$demoRevenue): ?>                            <a href="/admin/orders/<?= $e($order['id']) ?>/print"
                                target="_blank"
                                rel="noopener"
                                class="btn-secondary-neutral"
                                style="text-decoration:none; padding: 0.3rem 0.65rem; font-size: 0.78rem;">
                                 In phiếu giao
-                            </a>
+                            </a><?php endif; ?>
                         </div>
                     </div>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; font-size: 0.85rem; margin-bottom: 0.75rem;">
                         <div>
                             <strong><?= $e($order['customerName'] ?: 'Khách hàng') ?></strong>
-                            <div>Điện thoại: <a href="tel:<?= $e($order['phone']) ?>" style="color: inherit;"><?= $e($order['phone']) ?></a></div>
+<?php if ($demoRevenue): ?><div>Điện thoại: <?= $e($order['phone']) ?></div><?php else: ?>                            <div>Điện thoại: <a href="tel:<?= $e($order['phone']) ?>" style="color: inherit;"><?= $e($order['phone']) ?></a></div>
+<?php endif; ?>
                             <?php if (!empty($order['email'])): ?>
                                 <div style="color: var(--adm-text-secondary);"><?= $e($order['email']) ?></div>
                             <?php endif; ?>
@@ -183,7 +194,7 @@ $exportOrdersUrl = '/admin/export?' . http_build_query(['type' => 'orders'] + $f
                             <?php endif; ?>
                         </div>
 
-                        <?php if (!empty($opts)): ?>
+                        <?php if (!$demoRevenue && !empty($opts)): ?>
                             <form method="post" action="/admin" style="display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                                 <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                                 <input type="hidden" name="id" value="<?= $e($order['id']) ?>">

@@ -88,14 +88,17 @@ $browseUrl = static function (array $params = []): string {
     ?>
 
     <?php require __DIR__ . '/partials/catalog-header.php'; ?>
+    <?php if (!empty($correctedQuery)): ?>
+        <p role="status">Đang hiển thị kết quả gần đúng cho <strong><?= $e($correctedQuery) ?></strong> thay cho “<?= $e($q) ?>”.</p>
+    <?php endif; ?>
 
     <?php if (($category ?? '') === 'Manga - Comic'):
         $franchisePills = Catalog::animeFranchisePills(false);
         $activeFranchise = (string) ($franchise ?? '');
     ?>
         <nav class="anime-franchise-hub" aria-label="Chọn nhanh bộ truyện Manga">
-            <span class="anime-hub-label">🎌 Bộ truyện nổi bật:</span>
-            <a href="<?= $e($filterUrl([], ['franchise', 'page'])) ?>" class="franchise-pill<?= $activeFranchise === '' ? ' is-active' : '' ?>">✨ Tất cả</a>
+            <span class="anime-hub-label">Bộ truyện nổi bật:</span>
+            <a href="<?= $e($filterUrl([], ['franchise', 'page'])) ?>" class="franchise-pill<?= $activeFranchise === '' ? ' is-active' : '' ?>">Tất cả</a>
             <?php foreach ($franchisePills as $fp):
                 $isFpActive = ($activeFranchise === $fp['key']);
                 $fpHref = $isFpActive ? $filterUrl([], ['franchise', 'page']) : $filterUrl(['franchise' => $fp['key']], ['page']);
@@ -107,7 +110,7 @@ $browseUrl = static function (array $params = []): string {
 
     <div class="catalog-layout-pro">
         <button type="button" class="mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="catalogSidebar">
-            🎛️ Bộ lọc &amp; Danh mục<?= $activeFilterCount > 0 ? ' (' . $activeFilterCount . ')' : '' ?> <?= $hasActiveFilters ? '<span class="filter-dot"></span>' : '' ?>
+            Bộ lọc<?= $activeFilterCount > 0 ? ' (' . $activeFilterCount . ')' : '' ?> <?= $hasActiveFilters ? '<span class="filter-dot"></span>' : '' ?>
         </button>
 
         <div class="catalog-filter-backdrop" id="catalogFilterBackdrop" aria-hidden="true"></div>
@@ -115,7 +118,7 @@ $browseUrl = static function (array $params = []): string {
         <!-- Sticky Scrollable Filter Sidebar / Mobile Bottom-Sheet -->
         <aside class="catalog-sidebar-pro" id="catalogSidebar" aria-label="Bộ lọc sản phẩm">
             <div class="sidebar-head-row">
-                <h2><?= $isModelView ? 'Bộ Lọc Mô Hình' : 'Bộ Lọc Sản Phẩm' ?></h2>
+                <h2><?= $isModelView ? 'Bộ lọc mô hình' : 'Bộ lọc' ?></h2>
                 <div style="display:flex;align-items:center;gap:.45rem;">
                     <?php if ($hasActiveFilters): ?>
                         <a href="<?= $e($catalogBasePath) ?>" class="btn-reset-filters">Đặt lại</a>
@@ -130,13 +133,13 @@ $browseUrl = static function (array $params = []): string {
                     <ul class="cat-filter-list">
                         <li>
                             <a href="/mo-hinh" class="active">
-                                <span class="cat-label">🤖 Tất cả MÔ HÌNH</span>
+                                <span class="cat-label">Tất cả MÔ HÌNH</span>
                                 <span class="cat-count"><?= number_format($catalogSummary['toyCount'] ?? $totalProducts, 0, ',', '.') ?></span>
                             </a>
                         </li>
                         <li>
                             <a href="/books">
-                                <span class="cat-label">📚 Sang Tất Cả Sách</span>
+                                <span class="cat-label">Tất cả sách</span>
                                 <span class="cat-count"><?= number_format($catalogSummary['totalAll'] ?? 0, 0, ',', '.') ?></span>
                             </a>
                         </li>
@@ -167,8 +170,8 @@ $browseUrl = static function (array $params = []): string {
                 </details>
                 <div class="sidebar-model-box">
                     <a href="/hoi-sach-online?fhs_campaign=homepageicon" class="sidebar-model-link">
-                        <span class="cat-label">🎪 <strong>Hội Sách Online &amp; Vòng Quay</strong></span>
-                        <span class="cat-count">🎁 100K</span>
+                        <span class="cat-label"><strong>Hội Sách Online &amp; Vòng Quay</strong></span>
+                        <span class="cat-count">100K</span>
                     </a>
                 </div>
             <?php endif; ?>
@@ -187,7 +190,7 @@ $browseUrl = static function (array $params = []): string {
                     </a>
                     <a href="<?= $e($discHref) ?>" class="price-preset-item<?= !empty($discountOnly) ? ' active' : '' ?>">
                         <span class="radio-dot"></span>
-                        <span>⚡ Đang giảm giá (<?= number_format($catalogSummary['saleCount'] ?? 0, 0, ',', '.') ?>)</span>
+                        <span>Đang giảm giá (<?= number_format($catalogSummary['saleCount'] ?? 0, 0, ',', '.') ?>)</span>
                     </a>
                 </div>
             </details>
@@ -279,28 +282,34 @@ $browseUrl = static function (array $params = []): string {
 
         <!-- Main Results Area -->
         <section class="catalog-main-panel">
-            <div class="cat-ai-finder" id="catalogAiFinder" data-category="<?= $e($category ?? '') ?>">
+            <?php $autoFind = !$isModelView && !$totalProducts && isset($currentFilters['q'])
+                && !array_diff(array_keys($currentFilters), ['q', 'per_page']); ?>
+            <details class="shelf-finder"<?= $autoFind ? ' open' : '' ?>>
+                <summary>Gợi ý sách theo sở thích và ngân sách</summary>
+            <div class="cat-ai-finder"  id="catalogAiFinder" data-category="<?= $e($category ?? '') ?>"
+                 data-search="<?= $autoFind ? $e($q) : '' ?>">
                 <div class="cat-ai-top">
-                    <span class="cat-ai-badge">✨ GIÁM TUYỂN AI</span>
+                    <span class="cat-ai-badge">Tìm với AI</span>
                     <div class="cat-ai-DynamicChips">
-                        <button type="button" class="cat-ai-chip" data-ai-finder-prompt="Gợi ý sách chữa lành tâm hồn, nhẹ nhàng dễ đọc dưới 100k">🌿 Chữa lành dưới 100K</button>
-                        <button type="button" class="cat-ai-chip" data-ai-finder-prompt="Gợi ý quà tặng và sách Giáng Sinh ấm áp ý nghĩa">🎄 Quà Giáng Sinh</button>
-                        <button type="button" class="cat-ai-chip" data-ai-finder-prompt="Gợi ý truyện Manga hoặc tiểu thuyết phiêu lưu kịch tính bán chạy nhất">🔥 Truyện kịch tính</button>
+                        <button type="button" class="cat-ai-chip" data-ai-finder-prompt="Gợi ý sách chữa lành tâm hồn, nhẹ nhàng dễ đọc dưới 100k">Chữa lành dưới 100K</button>
+                        <button type="button" class="cat-ai-chip" data-ai-finder-prompt="Gợi ý quà tặng và sách Giáng Sinh ấm áp ý nghĩa">Quà Giáng Sinh</button>
+                        <button type="button" class="cat-ai-chip" data-ai-finder-prompt="Gợi ý truyện Manga hoặc tiểu thuyết phiêu lưu kịch tính bán chạy nhất">Truyện kịch tính</button>
                     </div>
                 </div>
                 <form class="cat-ai-form" id="catalogAiFinderForm" novalidate>
-                    <input type="text" id="catalogAiFinderInput" maxlength="240" autocomplete="off" aria-label="Mô tả cuốn sách bạn muốn AI tìm giúp" placeholder="Nhờ AI chọn sách theo gu, độ tuổi, ngân sách (vd: sách tư duy tài chính cho người mới dưới 150k)...">
-                    <button type="submit" id="catalogAiFinderBtn">✨ AI Chọn Sách</button>
+                    <input type="text" id="catalogAiFinderInput" maxlength="240" autocomplete="off" aria-label="Mô tả cuốn sách bạn muốn AI tìm giúp" placeholder="Ví dụ: Truyện trinh thám dưới 150.000đ">
+                    <button type="submit" id="catalogAiFinderBtn">Gợi ý sách</button>
                 </form>
                 <div class="cat-ai-result" id="catalogAiFinderResult" aria-live="polite" hidden>
                     <div class="cat-ai-res-head">
-                        <strong>✨ Đề xuất tuyển chọn từ Trợ lý AI</strong>
+                        <strong>Sách gợi ý</strong>
                         <button type="button" class="cat-ai-close" id="catalogAiFinderClose" aria-label="Đóng gợi ý AI">×</button>
                     </div>
                     <div class="cat-ai-text" id="catalogAiFinderText"></div>
                     <div class="cat-ai-cards" id="catalogAiFinderCards"></div>
                 </div>
             </div>
+            </details>
 
             <div class="catalog-toolbar">
                 <div class="toolbar-top-row">
@@ -310,7 +319,7 @@ $browseUrl = static function (array $params = []): string {
                         ?>
                             <input type="hidden" name="<?= $e($fk) ?>" value="<?= $e($fv) ?>">
                         <?php endforeach; ?>
-                        <input type="search" name="q" value="<?= $e($q) ?>" placeholder="<?= $isModelView ? 'Tìm Gundam, Nendoroid, Keeppley, mã SP...' : 'Tìm nhanh tên sách, tác giả, NXB, ISBN...' ?>" aria-label="Tìm trong danh mục">
+                        <input type="search" name="q" value="<?= $e($q) ?>" placeholder="<?= $isModelView ? 'Tìm Gundam, Nendoroid, Keeppley, mã SP...' : 'Tên sách, tác giả hoặc ISBN' ?>" aria-label="Tìm trong danh mục">
                         <button type="submit">Lọc</button>
                     </form>
 
@@ -334,7 +343,7 @@ $browseUrl = static function (array $params = []): string {
 
                         <div class="view-mode-switch" role="group" aria-label="Chế độ hiển thị">
                             <button type="button" class="view-btn active" data-view-mode="grid" aria-pressed="true" title="Xem dạng lưới">⊞ Lưới</button>
-                            <button type="button" class="view-btn" data-view-mode="list" aria-pressed="false" title="Xem dạng danh sách chi tiết">☰ Chi tiết</button>
+                            <button type="button" class="view-btn" data-view-mode="list" aria-pressed="false" title="Xem dạng danh sách chi tiết">Chi tiết</button>
                         </div>
                     </div>
                 </div>
@@ -346,7 +355,7 @@ $browseUrl = static function (array $params = []): string {
                     $sortOptions = [
                         '' => 'Mới cập nhật',
                         'popular' => 'Bán chạy nhất',
-                        'sale' => '⚡ Flash Sale Giờ Vàng',
+                        'sale' => 'Đang giảm giá',
                         'price' => 'Giá thấp → cao',
                         'price-desc' => 'Giá cao → thấp',
                         'title' => 'Tên A–Z',
@@ -417,7 +426,7 @@ $browseUrl = static function (array $params = []): string {
 
             <?php if (!$books): ?>
                 <div class="catalog-empty-state">
-                    <div class="empty-emoji">📭</div>
+                    <div class="empty-emoji"></div>
                     <h3>Không tìm thấy sản phẩm phù hợp</h3>
                     <p>Hãy thử đổi từ khóa tìm kiếm, mở rộng khoảng giá hoặc xóa bớt bộ lọc đang chọn.</p>
                     <a href="<?= $e($catalogBasePath) ?>" class="button">Xem tất cả <?= number_format($isModelView ? ($catalogSummary['toyCount'] ?? 0) : ($catalogSummary['totalAll'] ?? 0), 0, ',', '.') ?> <?= $isModelView ? 'mẫu MÔ HÌNH' : 'đầu sách' ?></a>

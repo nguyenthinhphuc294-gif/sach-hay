@@ -257,21 +257,6 @@ $serverUrl = Http::configuredAppUrl();
                 </span>
             </button>
 
-            <button type="button" class="sidebar-item-btn" data-nav="cafe" data-admin-action="select-section" data-section="cafe">
-                <span class="sidebar-item-left">
-                    <span class="sidebar-item-icon" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
-                            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
-                            <line x1="6" y1="2" x2="6" y2="4"/>
-                            <line x1="10" y1="2" x2="10" y2="4"/>
-                            <line x1="14" y1="2" x2="14" y2="4"/>
-                        </svg>
-                    </span>
-                    <span>Thực đơn Café 6F</span>
-                </span>
-                <span class="sidebar-badge" style="background:#fbf3e8;color:#8c3b20;border:1px solid #ead4bc;" title="Tổng số món Café Tầng 6"><?= count($cafeItems ?? []) ?></span>
-            </button>
 
             <span class="sidebar-group-label">Khách hàng &amp; ưu đãi</span>
             <button type="button" class="sidebar-item-btn" data-nav="vouchers" data-admin-action="select-section" data-section="vouchers">
@@ -373,7 +358,6 @@ $serverUrl = Http::configuredAppUrl();
 
             <?php require __DIR__ . '/admin/dashboard-overview.php'; ?>
             <?php require __DIR__ . '/admin-books.php'; ?>
-            <?php require __DIR__ . '/admin/cafe-panel.php'; ?>
             <?php require __DIR__ . '/admin/orders-panel.php'; ?>
             <?php require __DIR__ . '/admin/vouchers-contacts.php'; ?>
         </div>
@@ -543,7 +527,6 @@ $serverUrl = Http::configuredAppUrl();
     <input type="hidden" name="code" id="deleteVoucherCodeInput" value="">
 </form>
 
-<?php require __DIR__ . '/admin/cafe-modal.php'; ?>
 
 <div class="voucher-toast" id="voucherToastNotification" role="status" aria-live="polite">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>

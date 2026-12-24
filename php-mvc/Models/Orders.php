@@ -80,28 +80,9 @@ final class Orders
             if ($quantities[$id] > 99) Http::invalid('Mỗi tựa sách chỉ được đặt tối đa 99 cuốn.');
         }
         ksort($quantities, SORT_STRING);
-        $hasCafe = false;
-        $onlyCafe = true;
-        foreach (array_keys($quantities) as $qId) {
-            if (CafeMenuStore::isCafeCartKey((string) $qId)) {
-                $hasCafe = true;
-            } else {
-                $onlyCafe = false;
-            }
-        }
-        $cafeMode = '';
-        $cafeTable = '';
-        $cafeLabel = '';
-        if ($hasCafe) {
-            $rawCafeMode = trim((string) ($data['cafeServiceMode'] ?? 'dine_in_6f'));
-            $cafeMode = in_array($rawCafeMode, ['dine_in_6f', 'takeaway'], true) ? $rawCafeMode : 'dine_in_6f';
-            $rawTable = trim((string) ($data['cafeTableNumber'] ?? ''));
-            $rawTable = preg_replace('/\s+/u', ' ', $rawTable) ?? $rawTable;
-            $cafeTable = mb_substr($rawTable, 0, 40, 'UTF-8');
-            if ($cafeMode === 'dine_in_6f') {
-                $cafeLabel = 'Phục vụ tại tầng 6' . ($cafeTable !== '' ? (' (Số bàn: ' . $cafeTable . ')') : '');
-            } else {
-                $cafeLabel = 'Mang đi';
+        foreach (array_keys($quantities) as $id) {
+            if (CafeMenuStore::isCafeCartKey((string) $id)) {
+                throw new ApiError(410, 'ITEM_REMOVED', 'Sản phẩm đã ngừng bán.');
             }
         }
         $voucher = isset($data['voucherCode']) ? strtoupper(Http::text($data['voucherCode'], 40)) : null;
@@ -110,10 +91,6 @@ final class Orders
             'items' => $quantities,
             'voucherCode' => $voucher,
             'paymentMethod' => $method,
-            'cafeServiceMode' => $cafeMode,
-            'cafeTableNumber' => $cafeTable,
-            'cafeServiceLabel' => $cafeLabel,
-            'onlyCafe' => $onlyCafe,
         ];
         if (!$order) return $input;
         $input['quoteVersion'] = Http::text($data['quoteVersion'] ?? null, 64, 64);
@@ -121,26 +98,11 @@ final class Orders
         $input['phone'] = Http::text($data['phone'] ?? null, 10, 10);
         if (!preg_match('/^0\d{9}$/D', $input['phone'])) Http::invalid('Số điện thoại không hợp lệ.');
         $input['email'] = Http::email($data['email'] ?? null);
-        $skipAddressReq = ($method === 'STORE_PICKUP') || ($onlyCafe && $cafeMode === 'dine_in_6f');
         foreach (['province','district','ward','address'] as $field) {
             $val = trim((string) ($data[$field] ?? ''));
-            if ($val === '' && $onlyCafe && $cafeMode === 'dine_in_6f') {
-                $val = match ($field) {
-                    'province' => 'Đồng Nai',
-                    'district' => 'Biên Hòa',
-                    'ward' => 'Phước Tân',
-                    default => 'Phục vụ tại Tầng 6 — Vườn Kính & Café Sách Phúc Thịnh' . ($cafeTable !== '' ? (' (' . $cafeTable . ')') : ''),
-                };
-            }
-            $input[$field] = Http::text($val, 150, $skipAddressReq ? 0 : 1);
+            $input[$field] = Http::text($val, 150, $method === 'STORE_PICKUP' ? 0 : 1);
         }
-        $rawNotes = Http::text($data['notes'] ?? '', 400, 0);
-        if ($cafeLabel !== '' && !str_contains($rawNotes, 'Café 6F:')) {
-            $prefix = '[Café 6F: ' . $cafeLabel . ']';
-            $rawNotes = $rawNotes !== '' ? ($prefix . ' ' . $rawNotes) : $prefix;
-            $rawNotes = mb_substr($rawNotes, 0, 400, 'UTF-8');
-        }
-        $input['notes'] = $rawNotes;
+        $input['notes'] = Http::text($data['notes'] ?? '', 400, 0);
         return $input;
     }
 
@@ -149,24 +111,7 @@ final class Orders
         $lines = [];
         foreach ($input['items'] as $id => $quantity) {
             if (CafeMenuStore::isCafeCartKey((string) $id)) {
-                $cafeItem = CafeMenuStore::resolveCartVariantAsBookRow($this->db, (string) $id);
-                if (!$cafeItem) {
-                    throw new ApiError(404, 'BOOK_NOT_FOUND', 'Giỏ hàng có món Café chưa được đồng bộ.');
-                }
-                if ((int) $cafeItem['stock'] < 1) {
-                    throw new ApiError(409, 'OUT_OF_STOCK', 'Món “' . $cafeItem['base_title'] . '” hiện tạm hết hàng.');
-                }
-                $lines[] = [
-                    'bookId' => (string) $id,
-                    'quantity' => $quantity,
-                    'title' => $cafeItem['title'],
-                    'coverImage' => $cafeItem['cover_path'],
-                    'price' => (int) $cafeItem['price'],
-                    'total' => (int) $cafeItem['price'] * $quantity,
-                    'isCafe' => true,
-                    'optionSummary' => $cafeItem['option_summary'],
-                ];
-                continue;
+                throw new ApiError(410, 'ITEM_REMOVED', 'Sản phẩm đã ngừng bán.');
             }
             $book = $this->db->one('SELECT title,stock,price,cover_path FROM books WHERE id=? AND active=1', [(string) $id]);
             if (!$book) throw new ApiError(404, 'BOOK_NOT_FOUND', 'Giỏ hàng có sách chưa được đồng bộ.');

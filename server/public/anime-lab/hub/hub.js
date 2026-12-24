@@ -18,28 +18,50 @@
     const tiles = document.querySelectorAll('.alhub-tile[data-series]');
     const shelves = document.querySelectorAll('.alhub-shelf[data-shelf-series]');
 
-    pills.forEach(pill => {
-        pill.addEventListener('click', () => {
-            const key = pill.getAttribute('data-hub-filter') || 'all';
-            pills.forEach(p => {
-                const active = p === pill;
-                p.classList.toggle('is-active', active);
-                p.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-            tiles.forEach(tile => {
-                const match = key === 'all' || tile.getAttribute('data-series') === key;
-                tile.hidden = !match;
-            });
-            shelves.forEach(shelf => {
-                if (key === 'arena') {
-                    shelf.hidden = false;
-                    return;
-                }
-                const match = key === 'all' || shelf.getAttribute('data-shelf-series') === key;
-                shelf.hidden = !match;
-            });
+    const picker = document.querySelector('#pickSeries');
+    const search = document.querySelector('#findSeries');
+    const fold = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g,'d').trim();
+    const family = key => ({'dragon-ball-super':'dragon-ball','doraemon-long':'doraemon'}[key] || key);
+    const index = Array.from(shelves, shelf => ({
+        shelf, key:shelf.dataset.shelfSeries,
+        text:fold(shelf.querySelector('.alhub-shelf-head').textContent)
+    }));
+    function apply(key, query='', grouped=false) {
+        let count=0;
+        pills.forEach(p=>{
+            const active=!query && p.dataset.hubFilter===key;
+            p.classList.toggle('is-active',active);
+            p.setAttribute('aria-pressed',String(active));
         });
+        tiles.forEach(tile=>tile.hidden=!!query || (key!=='all' && tile.dataset.series!==family(key)));
+        document.querySelector('#scenes').hidden=![...tiles].some(t=>!t.hidden);
+        for(const item of index){
+            const match=(key==='all'||key==='arena'||(grouped?family(item.key):item.key)===key) && item.text.includes(query);
+            item.shelf.hidden=!match;
+            if(match) count++;
+        }
+        document.querySelector('#noSeries').hidden=count!==0;
+        for(const opt of picker.options) opt.hidden=opt.value!=='all' && !index.some(i=>i.key===opt.value && i.text.includes(query));
+    }
+    search.addEventListener('input',()=>{picker.value='all';apply('all',fold(search.value))});
+    picker.addEventListener('change',()=>{
+        search.value='';apply(picker.value);
+        if(picker.value!=='all') document.querySelector('#tu-truyen-theo-bo').scrollIntoView({behavior:'smooth'});
     });
+    pills.forEach(p=>p.addEventListener('click',()=>{
+        search.value='';picker.value='all';apply(p.dataset.hubFilter,'',true);
+    }));
+    for(const img of document.querySelectorAll('.alhub-book-thumb img')){
+        const fallback=()=>{
+            if(img.hidden)return;
+            img.hidden=true;
+            const title=document.createElement('span');
+            title.className='series-cover-text';title.textContent=img.alt;
+            img.after(title);
+        };
+        img.addEventListener('error',fallback,{once:true});
+        if(img.complete && !img.naturalWidth)fallback();
+    }
 
     // 2. Hover-to-preview video activation (lazy attaches src on first hover)
     tiles.forEach(tile => {
@@ -110,4 +132,54 @@
             }
         });
     });
+})();
+
+// Mount one shelf player at a time, including after filtering.
+(() => {
+    const panels = [...document.querySelectorAll('.shelf-cinema')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let active, timer;
+    function play(panel) {
+        if (active === panel) return;
+        if (active) {
+            active.querySelector('video,iframe')?.remove();
+            active.querySelector('button').textContent = 'Phát video';
+        }
+        active = panel;
+        if (!panel) return;
+        const {clip, yt, name} = panel.dataset;
+        const media = document.createElement(clip ? 'video' : 'iframe');
+        if (clip) {
+            media.muted = media.loop = media.playsInline = media.controls = true;
+            media.src = clip;
+        } else {
+            media.allow = 'autoplay; fullscreen; encrypted-media';
+            media.title = name;
+            media.referrerPolicy = 'strict-origin-when-cross-origin';
+            media.src = 'https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&mute=1&playsinline=1&loop=1&playlist='+yt+'&rel=0';
+        }
+        panel.querySelector('.shelf-screen').append(media);
+        panel.querySelector('button').textContent = 'Dừng video';
+        if (clip) media.play().catch(() => { if (active === panel) play(null); });
+    }
+    const visible = new Map();
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (entry.intersectionRatio < .45) visible.delete(entry.target);
+            else visible.set(entry.target, entry.intersectionRatio);
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            if (visible.has(active)) return;
+            const next = [...visible].sort((a,b)=>b[1]-a[1])[0]?.[0];
+            play(next && !reduced.matches && !next.dataset.stopped ? next : null);
+        }, 250);
+    }, {threshold:[0,.45,.75,1]});
+    for (const panel of panels) {
+        observer.observe(panel);
+        panel.querySelector('button').onclick = () => {
+            panel.dataset.stopped = active === panel ? '1' : '';
+            play(active === panel ? null : panel);
+        };
+    }
 })();

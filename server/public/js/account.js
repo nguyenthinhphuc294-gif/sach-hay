@@ -79,7 +79,10 @@
         if (emptyBox) emptyBox.hidden = visible > 0;
     }
 
-    function filterVoucherList(kind, btn) {
+    const moreCodes = document.getElementById('more-codes');
+    let voucherLimit = 6;
+    function filterVoucherList(kind, btn, expand = false) {
+        voucherLimit = expand ? voucherLimit + 6 : 6;
         document.querySelectorAll('.voucher-filter-bar .vfilter-chip').forEach(c => {
             const isMatch = c === btn;
             c.classList.toggle('active', isMatch);
@@ -88,11 +91,23 @@
         let visible = 0;
         document.querySelectorAll('.voucher-ticket-card').forEach(card => {
             const show = kind === 'all' || card.getAttribute('data-kind') === kind;
-            card.style.display = show ? 'flex' : 'none';
+            card.style.display = show && visible < voucherLimit ? 'flex' : 'none';
             if (show) visible++;
         });
+        if (moreCodes) {
+            moreCodes.hidden = visible <= voucherLimit;
+            moreCodes.textContent = 'Xem thêm mã (' + Math.max(0, visible - voucherLimit) + ')';
+        }
         const emptyBox = document.getElementById('vouchers-filter-empty');
         if (emptyBox) emptyBox.hidden = visible > 0;
+    }
+
+    if (moreCodes) {
+        filterVoucherList('all', document.querySelector('.voucher-filter-bar [data-voucher-filter="all"]'));
+        moreCodes.addEventListener('click', () => {
+            const active = document.querySelector('.voucher-filter-bar .active');
+            filterVoucherList(active.dataset.voucherFilter, active, true);
+        });
     }
 
     function applyVoucherFromWallet(code, btn) {
@@ -101,7 +116,7 @@
             localStorage.setItem('sachhay_voucher', code);
             sessionStorage.setItem('sachhay_voucher', code);
         } catch {}
-        btn.textContent = 'Đã áp dụng! ✓';
+        btn.textContent = 'Đã chọn';
         btn.style.background = '#15803d';
         btn.style.color = '#fff';
         btn.style.borderColor = '#15803d';
@@ -195,7 +210,7 @@
                 const head = document.createElement('div');
                 head.className = 'lookup-head';
                 const codeStrong = document.createElement('strong');
-                codeStrong.textContent = 'Đơn hàng #' + (data.orderCode || '');
+                codeStrong.textContent = data.orderCode || '';
                 const pill = document.createElement('span');
                 pill.className = 'lookup-status-pill badge-' + (data.status || 'pending');
                 pill.textContent = STATUS_LABELS[data.status] || data.status || 'Chờ xác nhận';
@@ -203,7 +218,19 @@
 
                 const meta = document.createElement('p');
                 meta.className = 'lookup-meta';
-                meta.textContent = `${data.customerLabel || ''} · ${data.deliveryArea || ''} · Thanh toán: ${data.paymentMethod || 'COD'}`;
+                const methods = {COD:'Trả khi nhận hàng', BANK_TRANSFER:'Chuyển khoản VietQR', STORE_PICKUP:'Nhận tại nhà sách'};
+                meta.textContent = [data.customerLabel, data.deliveryArea, methods[data.paymentMethod]].filter(Boolean).join(' · ');
+                const history = document.createElement('ol');
+                history.className = 'receipt-history';
+                for (const entry of [...(data.statusHistory || [])].reverse()) {
+                    const row = document.createElement('li');
+                    const date = document.createElement('time');
+                    date.textContent = new Date(entry.timestamp).toLocaleString('vi-VN', {
+                        timeZone:'Asia/Ho_Chi_Minh', hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'
+                    });
+                    row.append(STATUS_LABELS[entry.status] || entry.status, date);
+                    history.append(row);
+                }
 
                 const ul = document.createElement('ul');
                 ul.className = 'lookup-items-list';
@@ -220,14 +247,19 @@
                 const totRow = document.createElement('div');
                 totRow.className = 'lookup-total-row';
                 const tLbl = document.createElement('span');
-                tLbl.textContent = 'Tổng thanh toán:';
+                tLbl.textContent = 'Tổng giá trị đơn';
                 const tVal = document.createElement('strong');
                 tVal.textContent = Number(data.total || 0).toLocaleString('vi-VN') + ' ₫';
                 totRow.append(tLbl, tVal);
 
-                card.append(head, meta, ul, totRow);
+                const fees = document.createElement('div');
+                fees.className = 'lookup-meta';
+                fees.textContent = 'Phí vận chuyển: ' + Number(data.shippingFee).toLocaleString('vi-VN') + ' ₫'
+                    + (data.discount ? ' · Giảm giá: ' + Number(data.discount).toLocaleString('vi-VN') + ' ₫' : '');
+                card.append(head, meta, history, ul, fees, totRow);
                 resultBox.appendChild(card);
                 resultBox.hidden = false;
+                resultBox.scrollIntoView({block:'nearest'});
             }
         } catch (err) {
             if (alertEl) {

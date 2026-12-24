@@ -1,0 +1,54 @@
+.receipt,#order-lookup {--ink:#24272e;--line:#e4e3df;--accent:#ae2027;--muted:#616975;color:var(--ink)}
+.receipt {max-width:1030px;margin:26px auto 62px;overflow-wrap:anywhere;font-size:15px;line-height:1.55}
+.receipt-head,.receipt-code,.receipt-row,.receipt-total,.receipt-history li,#order-lookup .lookup-head {
+    display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.receipt-head,.receipt-code,#order-lookup .lookup-head {flex-wrap:wrap}
+.receipt-head {margin-bottom:20px}
+.receipt-caption,.receipt small,.receipt-history time,.receipt dt,.receipt-method {display:block;color:var(--muted);font-size:14px;font-weight:400}
+.receipt h1 {font-size:clamp(24px,4vw,32px);letter-spacing:-.8px;line-height:1.25;margin:6px 0 12px;color:var(--ink)}
+.receipt-code {justify-content:flex-start;font-size:14px;letter-spacing:.4px}
+.receipt-code button {font:inherit;font-weight:550;letter-spacing:0;border:none;background:none;color:var(--accent);padding:5px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.receipt-status,#order-lookup .lookup-status-pill {display:inline-flex;background:#fbefdb;color:#815412;font-size:13px;font-weight:600;border-radius:6px;padding:7px 12px}
+:is(.receipt,#order-lookup) .badge-cancelled {color:#5a4141;background:#f4e8e8}
+:is(.receipt,#order-lookup) :is(.badge-completed,.badge-confirmed) {color:#26674a;background:#e4f4e9}
+.receipt-note {background:#edf5ef;color:#245c40;border-radius:8px;padding:14px 20px;margin:0 0 20px}
+.receipt-grid {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:20px}
+.receipt-grid>* {min-width:0}
+.receipt section,#order-lookup .lookup-result-card {background:white;border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:16px;box-shadow:0 2px 5px #34251004}
+.receipt h2 {font-size:19px;letter-spacing:-.35px;margin:0 0 18px;color:var(--ink)}
+.receipt section p {margin:6px 0 0}
+.receipt-row {padding:14px 0;border-block-start:1px solid var(--line)}
+.receipt-row>strong,.receipt-total strong,#order-lookup .lookup-items-list strong {white-space:nowrap}
+.receipt dl {display:grid;grid-template-columns:auto 1fr;gap:10px;margin:0;padding:16px 0;border-top:1px solid var(--line)}
+.receipt dd {text-align:right;margin:0;font-weight:550}
+.receipt-total,#order-lookup .lookup-total-row {border-top:1px solid var(--line);padding-top:16px;font-weight:600;flex-wrap:wrap}
+.receipt-total strong,#order-lookup .lookup-total-row strong {color:var(--accent);font-size:20px}
+.receipt-history {list-style:none;padding:0;margin:14px 0 18px}
+.receipt-history li {position:relative;padding:8px 0 8px 17px;flex-wrap:wrap;gap:4px;font-weight:600;font-size:14px}
+.receipt-history li:before {content:"";position:absolute;width:8px;height:8px;left:0;top:14px;background:#c8c9ca;border-radius:50%}
+.receipt-history li:first-child:before {background:#ae2027}
+.receipt-history time {font-size:13px}
+.receipt-method {border-top:1px solid var(--line);padding-top:15px}
+.receipt .vietqr-live-box img {max-width:100%;height:auto}
+.receipt-actions {display:grid;gap:10px}
+.receipt-actions a,.account-dashboard .order-card-actions .btn-reorder {display:block;text-align:center;padding:12px;border:1px solid #d6d7d8;border-radius:7px;background:white;color:#24272e;font-weight:600;text-decoration:none}
+.receipt-actions a:first-child,.account-dashboard .order-card-actions .btn-reorder {color:white;background:#ae2027;border-color:#ae2027}
+.receipt-actions a:hover,.account-dashboard .order-card-actions .btn-reorder:hover {color:white;background:#941a20}
+#order-lookup {scroll-margin-top:180px}
+#guestLookupResult {scroll-margin-block:140px 145px}
+.receipt-actions a {scroll-margin-bottom:100px}
+#order-lookup .lookup-result-card {padding:18px;margin:18px 0 0;overflow-wrap:anywhere;background:#fcfbf9}
+#order-lookup .lookup-meta {line-height:1.6;font-size:14px;margin:10px 0;color:var(--muted)}
+#order-lookup .lookup-items-list {font-size:14px;border-block:1px solid var(--line);padding:14px 0}
+#order-lookup .lookup-items-list li {gap:12px}
+#order-lookup .lookup-total-row {font-size:14px}
+@media(max-width:800px){
+ .receipt-grid {display:block}
+ .receipt section,#order-lookup .lookup-result-card {padding:16px}
+ .receipt-head {align-items:flex-start;gap:6px}
+ .receipt {font-size:14px;margin-top:16px}
+ .receipt-row {align-items:flex-start}
+ .account-dashboard .order-card-actions {flex-wrap:wrap}
+ .account-dashboard .order-meta-info {overflow-wrap:anywhere;min-width:0}
+}

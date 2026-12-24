@@ -42,35 +42,35 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
     <div class="cart-step-bar" aria-label="Các bước đặt hàng">
         <a href="/cart" class="cart-step-item <?= !$checkout ? 'active' : 'completed' ?>"<?= !$checkout ? ' aria-current="step"' : '' ?>>
             <span class="step-num"><?= $checkout ? '✓' : '1' ?></span>
-            <span class="step-text">Giỏ Hàng (<span id="step-bar-count"><?= $totalItems ?></span> sản phẩm)</span>
+            <span class="step-text">Giỏ hàng (<span id="step-bar-count"><?= $totalItems ?></span> sản phẩm)</span>
         </a>
         <span class="step-arrow" aria-hidden="true">&rarr;</span>
         <a href="/checkout" class="cart-step-item <?= $checkout ? 'active' : '' ?>"<?= $checkout ? ' aria-current="step"' : '' ?>>
             <span class="step-num">2</span>
-            <span class="step-text">Đặt Hàng &amp; Thanh Toán</span>
+            <span class="step-text">Thanh toán</span>
         </a>
         <span class="step-arrow" aria-hidden="true">&rarr;</span>
         <span class="cart-step-item">
             <span class="step-num">3</span>
-            <span class="step-text">Hoàn Tất Đơn</span>
+            <span class="step-text">Hoàn tất</span>
         </span>
     </div>
 
     <?php if (!$lines): ?>
         <div class="cart-empty-card">
             <div class="empty-cart-icon-wrap">
-                <span class="empty-icon">🛒</span>
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-10H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
             </div>
-            <h2 class="cart-empty-title">Giỏ Hàng Của Bạn Đang Trống</h2>
-            <p class="empty-subtext">Bạn chưa thêm cuốn sách nào vào giỏ hàng. Hãy khám phá hàng trăm tựa sách hay cùng ưu đãi Freeship từ 250.000 ₫!</p>
+            <h2 class="cart-empty-title">Giỏ hàng đang trống</h2>
+            <p class="empty-subtext">Chọn sách để xem giá và phí giao hàng tại đây.</p>
             <?php if (!empty($_GET['voucher'])): ?>
                 <div class="empty-voucher-alert">
-                    <span>🎉 Đã ghi nhớ mã ưu đãi: <code><?= $e($_GET['voucher']) ?></code>. Chọn sách ngay để áp dụng tại bước thanh toán!</span>
+                    <span>Đã ghi nhớ mã ưu đãi: <code><?= $e($_GET['voucher']) ?></code>. Chọn sách ngay để áp dụng tại bước thanh toán!</span>
                 </div>
             <?php endif; ?>
             <div class="empty-actions">
-                <a href="/books" class="btn-browse-books">Khám Phá Sách Ngay &rarr;</a>
-                <a href="/account" class="btn-empty-vouchers"><?= !empty($email) ? 'Xem Kho Voucher &rarr;' : 'Tra Cứu Đơn Hàng &rarr;' ?></a>
+                <a href="/books" class="btn-browse-books">Khám phá sách</a>
+                <a href="/account" class="btn-empty-vouchers"><?= !empty($email) ? 'Xem mã giảm giá' : 'Tra cứu đơn hàng' ?></a>
             </div>
         </div>
     <?php else: ?>
@@ -79,13 +79,13 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
                 <?php if ($freeshipRemaining > 0): ?>
                     <span class="freeship-icon">🚚</span>
                     <span class="freeship-text">
-                        Mua thêm <strong id="freeship-remaining-text"><?= $money($freeshipRemaining) ?></strong> để được <strong>MIỄN PHÍ GIAO HÀNG</strong> toàn quốc!
+                        Mua thêm <strong id="freeship-remaining-text"><?= $money($freeshipRemaining) ?></strong> để được <strong>miễn phí vận chuyển</strong>.
                     </span>
                     <a href="/books" class="freeship-add-btn" id="freeship-add-btn">+ Chọn thêm sách</a>
                 <?php else: ?>
                     <span class="freeship-icon success">🎉</span>
                     <span class="freeship-text success">
-                        Chúc mừng! Đơn hàng của bạn đã đủ điều kiện <strong>MIỄN PHÍ GIAO HÀNG TOÀN QUỐC</strong> (Freeship 250k)!
+                        Đơn hàng được miễn phí vận chuyển.
                     </span>
                 <?php endif; ?>
             </div>
@@ -94,12 +94,24 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
             </div>
         </div>
 
+        <div class="cart-main-grid">
+            <div class="cart-col-left">
+                <?php if (!$checkout): ?>
+                    <?php require __DIR__ . '/partials/basket-cart-items.php'; ?>
+                <?php else: ?>
+                    <?php require __DIR__ . '/partials/basket-checkout-form.php'; ?>
+                <?php endif; ?>
+            </div>
+            <div class="cart-col-right">
+                <?php require __DIR__ . '/partials/basket-summary.php'; ?>
+            </div>
+        </div>
         <?php if (!$checkout && $freeshipRemaining > 0 && !empty($freeshipSuggestions)): ?>
             <section class="freeship-booster-card" aria-label="Gợi ý mua thêm để đủ Freeship">
                 <div class="freeship-booster-head">
                     <div>
-                        <strong>💡 Thêm 1 cuốn vừa vặn để nhận Freeship 250k</strong>
-                        <span>Còn thiếu <b><?= $money($freeshipRemaining) ?></b> — gợi ý sách sẵn kho phù hợp:</span>
+                        <strong>Có thể bạn quan tâm</strong>
+                        <span>Sách đang có sẵn</span>
                     </div>
                     <a href="/books?collection=under-50k" class="freeship-booster-more">Xem thêm giá tốt →</a>
                 </div>
@@ -130,17 +142,5 @@ $defaultVoucher = $purchase['input']['voucherCode'] ?? ($_GET['voucher'] ?? '');
             </section>
         <?php endif; ?>
 
-        <div class="cart-main-grid">
-            <div class="cart-col-left">
-                <?php if (!$checkout): ?>
-                    <?php require __DIR__ . '/partials/basket-cart-items.php'; ?>
-                <?php else: ?>
-                    <?php require __DIR__ . '/partials/basket-checkout-form.php'; ?>
-                <?php endif; ?>
-            </div>
-            <div class="cart-col-right">
-                <?php require __DIR__ . '/partials/basket-summary.php'; ?>
-            </div>
-        </div>
     <?php endif; ?>
 </div>

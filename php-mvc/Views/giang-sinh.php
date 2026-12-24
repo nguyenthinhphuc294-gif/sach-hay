@@ -403,9 +403,9 @@ $heroSparkles = [
             <div class="sh-gs__mid-copy">
                 <span class="sh-gs__mid-kicker">✨ HỘI SÁCH GIÁNG SINH PHÚC THỊNH 2026</span>
                 <h3>Trao Sách Tri Thức — Đón Lễ An Lành</h3>
-                <p>Nhập ngay mã thật <strong>SACHHAY20K</strong> hoặc <strong>GIAM30</strong> ở giỏ hàng &amp; miễn phí giao hàng cho đơn từ 250.000đ.</p>
+                <p>Nhập ngay mã thật <strong>SACH10K</strong> hoặc <strong>GIAM30</strong> ở giỏ hàng &amp; miễn phí giao hàng cho đơn từ 250.000đ.</p>
                 <div class="sh-gs__mid-actions">
-                    <button type="button" class="sh-gs__mid-btn is-gold" data-copy-code="SACHHAY20K">Lấy mã SACHHAY20K</button>
+                    <button type="button" class="sh-gs__mid-btn is-gold" data-copy-code="SACH10K">Lấy mã SACH10K</button>
                     <a href="/books?sort=sale" class="sh-gs__mid-btn is-outline">Săn sách giảm tới <?= (int) $maxDiscount ?>% →</a>
                 </div>
             </div>

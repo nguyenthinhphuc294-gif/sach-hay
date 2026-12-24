@@ -62,12 +62,15 @@ $docTitle = ($isStandaloneView && !$isAdminView) ? $title : ($title . ' | Sách 
     <?php endforeach; ?>
     <?php if (!empty($allowSpeculationRules)): ?>
     <script type="speculationrules" nonce="<?= $e($cspNonce ?? '') ?>">
-    {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/toa-nha","/mo-hinh","/cafe","/manga","/giang-sinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout*","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
+    {"prerender":[{"where":{"and":[{"href_matches":["/","/books","/toa-nha","/mo-hinh","/manga","/giang-sinh","/books/*","/danh-muc/*","/about"]},{"not":{"href_matches":["/cart","/checkout*","/account*","/orders*","/admin*","/api/*"]}}]},"eagerness":"moderate"}]}
     </script>
     <?php endif; ?>
     <?php foreach (($pageStyles ?? []) as $st): ?>
     <link rel="stylesheet" href="<?= $e($st['href']) ?>"<?= !empty($st['media']) ? ' media="' . $e($st['media']) . '"' : '' ?>>
     <?php endforeach; ?>
+    <?php if (!$isStandaloneView && $view !== 'admin-login'): ?>
+    <link rel="stylesheet" href="/css/storefront-polish.css?v=2">
+    <?php endif; ?>
     <?php foreach (($pageScripts ?? []) as $sc): ?>
     <script src="<?= $e($sc) ?>" defer></script>
     <?php endforeach; ?>
@@ -130,8 +133,7 @@ $docTitle = ($isStandaloneView && !$isAdminView) ? $title : ($title . ' | Sách 
                     ?><a href="<?= $e($catUrl) ?>"><?= $e($label === 'Văn Phòng Phẩm' ? 'Dụng Cụ Học Tập · Văn Phòng Phẩm' : $label) ?></a><?php endforeach; ?>
                     <a href="/mo-hinh" class="cat-menu-model">🤖 Khu Mô Hình Anime &amp; Gundam Chính Hãng</a>
                     <a href="/danh-muc/van-phong-pham" class="cat-menu-model">✏️ Khu Bán Dụng Cụ Học Tập</a>
-                    <a href="/cafe" class="cat-menu-model">☕ Thực Đơn Café, Trà Sữa &amp; Bánh Ngọt</a>
-                    <a href="/toa-nha" class="cat-menu-model">🏛️ Tòa Nhà Sách 6 Tầng · Thực Tế (GSAP)</a>
+                    <a href="/toa-nha" class="cat-menu-model">🏛️ Tòa Nhà Sách 5 Tầng</a>
                     <a href="/manga" class="cat-menu-model">⚡ Vũ Trụ Anime Lab (9 Thế Giới)</a>
                     <a href="/manga/conan" class="cat-menu-model">🔍 Thám Tử Lừng Danh Conan</a>
                     <a href="/manga/doraemon" class="cat-menu-model">🔔 Doraemon &amp; Cánh Cửa Thần Kỳ</a>
@@ -146,10 +148,9 @@ $docTitle = ($isStandaloneView && !$isAdminView) ? $title : ($title . ' | Sách 
             <nav class="nav-links" aria-label="Danh mục">
                 <a href="/"<?= ($home ?? false) ? ' aria-current="page"' : '' ?>>🏠 Trang Chủ</a>
                 <a href="/books"<?= ($view === 'books' && !($home ?? false) && empty($isModelSection) && !($category ?? '') && ($sort ?? '') !== 'sale') ? ' aria-current="page"' : '' ?>>📚 Tất Cả Sách</a>
-                <a href="/toa-nha" class="nav-model-link"<?= $view === 'flagship-building' ? ' aria-current="page"' : '' ?>>🏛️ Tòa Nhà 6 Tầng</a>
+                <a href="/toa-nha" class="nav-model-link"<?= $view === 'flagship-building' ? ' aria-current="page"' : '' ?>>🏛️ Tòa Nhà 5 Tầng</a>
                 <a href="/mo-hinh"<?= !empty($isModelSection) ? ' aria-current="page"' : '' ?>>🤖 Mô Hình</a>
                 <a href="/danh-muc/van-phong-pham"<?= ($category ?? '') === 'Văn Phòng Phẩm' ? ' aria-current="page"' : '' ?>>✏️ Học Cụ</a>
-                <a href="/cafe"<?= $view === 'cafe-category' ? ' aria-current="page"' : '' ?>>☕ Café</a>
                 <a href="/hoi-sach-online?fhs_campaign=homepageicon" class="nav-model-link"<?= $view === 'hoi-sach-online' ? ' aria-current="page"' : '' ?>>🎪 Hội Sách</a>
                 <a href="/manga"<?= ($view === 'manga-world' || str_starts_with($view, 'anime-')) ? ' aria-current="page"' : '' ?>>🏴‍☠️ Manga</a>
                 <a href="/books?sort=sale"<?= ($view === 'books' && ($sort ?? '') === 'sale') ? ' aria-current="page"' : '' ?>>⚡ Flash Sale</a>

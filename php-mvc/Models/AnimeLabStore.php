@@ -147,8 +147,7 @@ final class AnimeLabStore
              FROM books
              WHERE active = 1
                AND json_extract(catalog, '$.categoryName') = 'Manga - Comic'
-             ORDER BY id ASC
-             LIMIT 600"
+             ORDER BY id ASC"
         )->fetchAll();
 
         $allBooks = [];
@@ -217,15 +216,33 @@ final class AnimeLabStore
             }
             if ($bList !== []) {
                 usort($bList, [MangaWorldStore::class, 'compareVolumes']);
-                $seriesShelves[] = $def + ['books' => $bList];
+                $split = ['doraemon'=>['Truyện Dài','Doraemon · Truyện ngắn','Doraemon · Truyện dài','doraemon-long'],
+                          'dragon-ball'=>['Dragon Ball Super','Dragon Ball · 7 Viên Ngọc Rồng','Dragon Ball Super','dragon-ball-super']][$def['key']] ?? null;
+                if (!$split) {
+                    $seriesShelves[] = $def + ['books' => $bList];
+                    continue;
+                }
+                foreach ([0,1] as $part) {
+                    $group = array_values(array_filter($bList, static fn($b) => (int)(mb_stripos($b['title'], $split[0]) !== false) === $part));
+                    if (!$group) continue;
+                    $seriesShelves[] = array_replace($def, ['books'=>$group, 'title'=>$split[$part+1],
+                        'key'=>$part ? $split[3] : $def['key']]);
+                }
             }
         }
 
-        $otherBooks = [];
+        $extra = [];
         foreach ($allBooks as $b) {
-            if (!isset($assignedIds[$b['id']])) {
-                $otherBooks[] = $b;
-            }
+            if (isset($assignedIds[$b['id']])) continue;
+            $name = trim(preg_replace('/\s*(?:[-–—:]\s*)?tập\s*\d+.*$/iu', '', $b['title']));
+            if (str_starts_with($name, 'Slam Dunk')) $name = 'Slam Dunk';
+            $key = 'series-' . substr(sha1(mb_strtolower($name)), 0, 12);
+            $extra[$key] ??= ['key'=>$key, 'title'=>$name, 'publisher'=>$b['author'], 'worldUrl'=>null, 'books'=>[]];
+            $extra[$key]['books'][] = $b;
+        }
+        foreach ($extra as $shelf) {
+            usort($shelf['books'], [MangaWorldStore::class, 'compareVolumes']);
+            $seriesShelves[] = $shelf;
         }
 
         // Trong từng trang con: ngăn kéo "Mua Truyện NXB" CHỈ chứa đúng tập của bộ truyện đó (0 pha tạp)
@@ -274,7 +291,6 @@ final class AnimeLabStore
         return [
             'animeScenes' => $scenes,
             'animeSeriesShelves' => $seriesShelves,
-            'animeOtherBooks' => $otherBooks,
             'animeBooks' => $allBooks,
             'animeHudPayload' => $hudPayload,
         ];

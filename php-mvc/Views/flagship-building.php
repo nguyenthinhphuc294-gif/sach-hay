@@ -1,7 +1,6 @@
 <?php
 $bp = is_array($buildingPayload ?? null) ? $buildingPayload : [];
 $floors = is_array($bp['floors'] ?? null) ? $bp['floors'] : [];
-$cafePairings = is_array($bp['cafePairings'] ?? null) ? $bp['cafePairings'] : [];
 $totalSkus = (int) ($bp['totalSkus'] ?? 0);
 $totalUnits = (int) ($bp['totalUnits'] ?? 0);
 $figureCount = (int) ($bp['figureCount'] ?? 45);
@@ -28,7 +27,7 @@ $payloadJson = json_encode(
                     </svg>
                 </span>
                 <span class="ptb-brand__text">
-                    <small>TÒA NHÀ FLAGSHIP 6 TẦNG</small>
+                    <small>TÒA NHÀ FLAGSHIP 5 TẦNG</small>
                     <strong>NHÀ SÁCH PHÚC THỊNH</strong>
                 </span>
             </a>
@@ -37,7 +36,6 @@ $payloadJson = json_encode(
                 <a href="/books" class="ptb-chip-link">Kho sách</a>
                 <a href="#ptb-floor-4" class="ptb-chip-link ptb-chip-link--accent" data-ptb-jump="#ptb-floor-4">Mô Hình (<?= $figureCount ?>)</a>
                 <a href="#ptb-floor-5" class="ptb-chip-link ptb-chip-link--accent" data-ptb-jump="#ptb-floor-5">Dụng Cụ Học Tập</a>
-                <a href="/cafe" class="ptb-chip-link ptb-chip-link--accent">☕ Café &amp; Bánh Ngọt</a>
                 <a href="/manga" class="ptb-chip-link">Manga</a>
             </nav>
         </div>
@@ -53,7 +51,7 @@ $payloadJson = json_encode(
         <div class="ptb-topbar__right">
             <button type="button" class="ptb-tool-btn" data-ptb-open-cutaway aria-haspopup="dialog" aria-controls="ptb-cutaway-modal">
                 <span aria-hidden="true">🏛️</span>
-                <span>Mặt cắt 6 tầng</span>
+                <span>Mặt cắt 5 tầng</span>
             </button>
             <button type="button" class="ptb-tool-btn" data-ptb-lighting-toggle aria-pressed="false" title="Chuyển chế độ ánh sáng Ban ngày / Hoàng hôn ấm 2700K">
                 <span data-ptb-lighting-icon aria-hidden="true">☀️</span>
@@ -126,28 +124,28 @@ $payloadJson = json_encode(
             <!-- Thẻ giới thiệu kiến trúc đặt gọn trước quảng trường, tự mở lối khi cuộn chuột -->
             <div class="ptb-facade-hero" data-ptb-facade-copy>
                 <div class="ptb-facade-card">
-                    <p class="ptb-kicker">KIẾN TRÚC THỰC TẾ 6 TẦNG 4K · CUỘN MƯỢT NHƯ BƠ GSAP &amp; LENIS</p>
+                    <p class="ptb-kicker">KHÁM PHÁ NHÀ SÁCH 5 TẦNG</p>
                     <h1>Tòa Nhà Sách Phúc Thịnh</h1>
                     <p class="ptb-facade-lead">
-                        Cuộn chuột lướt qua đại sảnh kính khung đồng và đi thang máy tham quan đủ 6 tầng: Văn học, Kinh tế, Manga, Tủ Kính Mô Hình Anime &amp; Gundam, Khu Bán Dụng Cụ Học Tập Pegboard và Vườn Kính Café Sách.
+                        Chọn tầng để khám phá văn học, kinh tế, manga, mô hình và dụng cụ học tập.
                     </p>
 
                     <div class="ptb-metrics" role="list" aria-label="Thông số tòa nhà">
                         <div class="ptb-metric" role="listitem">
-                            <strong>06 Tầng</strong>
+                            <strong>05 Tầng</strong>
                             <small>Sách · Mô hình · Học cụ</small>
                         </div>
                         <div class="ptb-metric" role="listitem">
-                            <strong>18 Điểm Chạm</strong>
-                            <small>Kệ sách · Mô hình · Café 6F</small>
+                            <strong><?= array_sum(array_map(static fn($floor) => count($floor["hotspots"] ?? []), $floors)) ?> điểm chạm</strong>
+                            <small>Kệ sách · Mô hình · Học cụ</small>
                         </div>
                         <div class="ptb-metric" role="listitem">
                             <strong><?= number_format($totalSkus, 0, ',', '.') ?> Mã Hàng</strong>
                             <small><?= number_format($totalUnits, 0, ',', '.') ?> sản phẩm sẵn kho</small>
                         </div>
                         <div class="ptb-metric" role="listitem">
-                            <strong>+22.5 m</strong>
-                            <small>Vườn kính sân thượng</small>
+                            <strong>+18 m</strong>
+                            <small>Tầng 5 · Học cụ</small>
                         </div>
                     </div>
 
@@ -198,9 +196,6 @@ $payloadJson = json_encode(
                     </div>
                 </div>
 
-                <?php if ($fNum === 6): ?>
-                    <?php require __DIR__ . '/partials/cafe-6f-topbar.php'; ?>
-                <?php endif; ?>
 
                 <!-- Khung cửa sổ toàn cảnh không gian thật với 3 lớp Parallax + Điểm chạm trên kệ gỗ -->
                 <div class="ptb-stage-wrap">
@@ -302,8 +297,8 @@ $payloadJson = json_encode(
                                 <b><?= $hIdx + 1 ?></b> <?= $e($hs['zone']) ?>
                             </button>
                         <?php endforeach; ?>
-                        <a href="<?= $e($fNum === 6 ? '/cafe' : $fl['categoryUrl']) ?>" class="ptb-zone-cat-link">
-                            <?= $e($fNum === 6 ? '☕ Mở Danh Mục Café →' : ($fl['categoryCta'] . ' →')) ?>
+                        <a href="<?= $e($fl['categoryUrl']) ?>" class="ptb-zone-cat-link">
+                            <?= $e($fl['categoryCta'] . " →") ?>
                         </a>
                     </div>
 
@@ -335,7 +330,7 @@ $payloadJson = json_encode(
     <footer class="ptb-footer">
         <div class="ptb-footer__inner">
             <div>
-                <p class="ptb-kicker">NHÀ SÁCH PHÚC THỊNH · TÒA NHÀ TRẢI NGHIỆM 6 TẦNG</p>
+                <p class="ptb-kicker">NHÀ SÁCH PHÚC THỊNH · TÒA NHÀ TRẢI NGHIỆM 5 TẦNG</p>
                 <h2>Đã chọn xong sách, mô hình &amp; dụng cụ học tập ưng ý?</h2>
                 <p>Toàn bộ giỏ hàng được đồng bộ tức thì với hệ thống thanh toán VietQR, ví Voucher Hội Sách Online và tra cứu đơn hàng trực tuyến.</p>
             </div>
@@ -353,7 +348,7 @@ $payloadJson = json_encode(
             <header class="ptb-modal__head">
                 <div>
                     <small>BẢN VẼ MẶT CẮT ĐỨNG &amp; THANG MÁY KÍNH TOÀN CẢNH</small>
-                    <h2 id="ptb-cutaway-title">Mặt Cắt Kiến Trúc 6 Tầng — Nhà Sách Phúc Thịnh</h2>
+                    <h2 id="ptb-cutaway-title">Mặt Cắt Kiến Trúc 5 Tầng — Nhà Sách Phúc Thịnh</h2>
                 </div>
                 <button type="button" class="ptb-modal__close" data-ptb-close-cutaway aria-label="Đóng sơ đồ mặt cắt">Đóng ×</button>
             </header>
@@ -461,7 +456,6 @@ $payloadJson = json_encode(
         </div>
     </div>
 
-    <?php require __DIR__ . '/partials/cafe-6f-modals.php'; ?>
 </div>
 
 <script id="sachhay-building-data" type="application/json" nonce="<?= $e($cspNonce ?? '') ?>"><?= $payloadJson ?></script>

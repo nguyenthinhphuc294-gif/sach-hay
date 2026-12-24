@@ -51,21 +51,7 @@ final class CheckoutPage
 
         $bookIds = array_column($items, 'bookId');
         $booksById = [];
-        $pureBookIds = [];
-        $hasCafeItems = false;
-        $onlyCafeItems = ($bookIds !== []);
-        foreach ($bookIds as $bid) {
-            if (CafeMenuStore::isCafeCartKey((string) $bid)) {
-                $cafeRow = CafeMenuStore::resolveCartVariantAsBookRow($this->db, (string) $bid);
-                if ($cafeRow !== null) {
-                    $booksById[(string) $bid] = $cafeRow;
-                    $hasCafeItems = true;
-                }
-            } else {
-                $pureBookIds[] = (string) $bid;
-                $onlyCafeItems = false;
-            }
-        }
+        $pureBookIds = array_map('strval', $bookIds);
         if ($pureBookIds !== []) {
             $placeholders = implode(',', array_fill(0, count($pureBookIds), '?'));
             foreach ($this->db->run("SELECT * FROM books WHERE active=1 AND id IN ($placeholders)", $pureBookIds)->fetchAll() as $bRow) {
@@ -116,8 +102,8 @@ final class CheckoutPage
             'bankAvailable' => Orders::bank() !== null,
             'vouchers' => $vouchers,
             'freeshipSuggestions' => $freeshipSuggestions,
-            'hasCafeItems' => $hasCafeItems,
-            'onlyCafeItems' => $onlyCafeItems,
+            'hasCafeItems' => false,
+            'onlyCafeItems' => false,
             'customerName' => $profile['name'] ?: ($_SESSION['customer_name'] ?? null),
             'customerPhone' => $profile['phone'] ?: ($_SESSION['customer_phone'] ?? null),
             'customerProvince' => $profile['province'] ?: ($_SESSION['customer_province'] ?? null),
@@ -134,40 +120,18 @@ final class CheckoutPage
         if (!$record) {
             $this->controller->redirectTo('/account', 'Bạn có thể tra cứu đơn hàng vừa đặt tại đây.');
         }
-        $this->controller->renderView('checkout-success', 'Đặt hàng thành công #' . ($record['order']['orderCode'] ?? ''), [
-            'orderRecord' => $record,
+        $justPlaced = ($_SESSION['receipt_code'] ?? null) === $code && ($record['order']['status'] ?? '') === 'pending';
+        if (($_SESSION['receipt_code'] ?? null) === $code) unset($_SESSION['receipt_code']);
+        $this->controller->renderView('checkout-success', ($justPlaced ? 'Đặt hàng thành công ' : 'Chi tiết đơn hàng ') . ($record['order']['orderCode'] ?? ''), [
+            'orderRecord' => $record, 'justPlaced' => $justPlaced,
         ]);
     }
 
     public function submitCart(array $data): never
     {
         $action = (string) ($data['action'] ?? '');
-        if ($action === 'add_cafe') {
-            $variant = CafeMenuStore::createOrResolveCartVariant($this->db, $data);
-            $cKey = $variant['cartKey'];
-            $addQty = $variant['quantity'];
-            if (!isset($_SESSION['cart'][$cKey]) && count($_SESSION['cart'] ?? []) >= 30) {
-                Http::invalid('Giỏ hàng tối đa 30 dòng sản phẩm.');
-            }
-            $nextQty = min(99, (int) ($_SESSION['cart'][$cKey] ?? 0) + $addQty);
-            $_SESSION['cart'][$cKey] = $nextQty;
-            if (isset($_SESSION['selected_items']) && !in_array($cKey, $_SESSION['selected_items'], true)) {
-                $_SESSION['selected_items'][] = $cKey;
-            }
-            unset($_SESSION['purchase']);
-            $totalUnits = array_sum(array_map('intval', $_SESSION['cart'] ?? []));
-            $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
-                || str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
-            if ($isAjax) {
-                Http::json([
-                    'success' => true,
-                    'cartKey' => $cKey,
-                    'unitPrice' => $variant['unitPrice'],
-                    'cartCount' => $totalUnits,
-                    'message' => 'Đã thêm "' . $variant['baseTitle'] . '" (' . $variant['optionSummary'] . ') vào giỏ!',
-                ]);
-            }
-            $this->controller->redirectTo('/cart', 'Đã thêm món Café Tầng 6 vào giỏ hàng.');
+        if ($action === 'add_cafe' || CafeMenuStore::isCafeCartKey((string) ($data['book'] ?? ''))) {
+            throw new ApiError(410, 'ITEM_REMOVED', 'Sản phẩm đã ngừng bán.');
         }
 
         if ($action === 'add_batch') {
@@ -343,6 +307,7 @@ final class CheckoutPage
         ]);
         $_SESSION['recent_orders'] = array_slice($_SESSION['recent_orders'], 0, 5);
 
+        $_SESSION['receipt_code'] = $orderCode;
         $this->controller->redirectTo('/checkout/success?code=' . rawurlencode($orderCode), 'Đặt hàng thành công!');
     }
 }

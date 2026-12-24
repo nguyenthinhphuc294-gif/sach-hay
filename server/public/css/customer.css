@@ -1,0 +1,94 @@
+/* Customer area. Keep these styles separate from the admin login. */
+.customer-access,.account-dashboard {
+    --ink:#24272e; --muted:#616975; --line:#e4e3df; --accent:#ae2027;
+    color:var(--ink); max-width:1120px; margin:22px auto 56px;
+}
+.customer-access {display:grid; grid-template-columns:1.08fr 1fr; gap:28px; align-items:start; max-width:980px}
+.customer-access .auth-wrapper {margin:0!important; padding:0; width:100%; max-width:none; min-width:0; display:block}
+.customer-access .auth-card,.account-dashboard :is(.account-main-content,.profile-hero-card,.account-sidebar-nav,.account-stats-grid) {
+    background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 2px 5px #34251004;
+}
+.customer-access .auth-card {width:100%; max-width:none; overflow:hidden}
+.customer-access .auth-header {background:white; color:var(--ink); text-align:left; padding:28px 28px 20px}
+.customer-access .auth-header h1 {color:var(--ink); font-size:24px; letter-spacing:-.6px}
+.customer-access .auth-header p {color:var(--muted); margin:6px 0 0; font-size:14px}
+.customer-access .auth-body {padding:24px 28px}
+.customer-access .auth-tabs {background:white; padding:0 28px; gap:18px}
+.customer-access .auth-tab {background:white; border-radius:0; font-size:15px; color:var(--muted); font-weight:600}
+.customer-access .auth-tab.active {background:white; color:var(--accent); box-shadow:inset 0 -2px var(--accent)}
+.customer-access #order-lookup .form-row-2 {display:grid; grid-template-columns:1fr}
+.customer-access #order-lookup .auth-card {border-top:3px solid #333b42}
+.customer-access #order-lookup .auth-body {padding-top:30px}
+.customer-access #order-lookup button {background:#303740; color:white; border:0; border-radius:7px}
+.customer-access .auth-btn-primary,.account-dashboard .btn-save-profile,.account-dashboard .btn-edit-profile {
+    background:var(--accent); color:white; border:0; border-radius:7px; box-shadow:none; font-weight:600;
+}
+:is(.customer-access,.account-dashboard) :is(button,input,select,textarea) {font-family:inherit}
+:is(.customer-access,.account-dashboard) :is(input:not([type=checkbox]),select,textarea) {border-radius:7px; border-color:#cfd3d7; background:white; color:var(--ink); font-size:15px}
+:is(.customer-access,.account-dashboard) button:focus-visible {outline:2px solid #305983;outline-offset:2px}
+.account-dashboard .profile-hero-card {padding:22px 26px; margin:0; color:var(--ink); border-radius:12px 12px 0 0}
+.account-dashboard .profile-hero-card::before,.account-dashboard .profile-hero-card::after,.account-dashboard .sidebar-title,.account-dashboard .stat-sub,.account-dashboard .level-crown {display:none}
+.account-dashboard .profile-avatar {width:56px;height:56px;border-radius:50%;color:#922328;background:#f9e9e7;border:0;box-shadow:none;font-size:23px}
+.account-dashboard .profile-title {color:var(--ink);font-size:22px;letter-spacing:-.5px}
+.account-dashboard .profile-email,.account-dashboard .profile-email span {color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.account-dashboard .profile-hero-actions button {padding:10px 15px;min-height:40px;font-size:14px;box-shadow:none;border-radius:7px}
+.account-dashboard .btn-logout {background:white;color:var(--ink);border:1px solid #d6d7d8}
+.account-dashboard .account-stats-grid {gap:0;border-radius:0 0 12px 12px;margin:0 0 22px;border-top:0;overflow:hidden;grid-template-columns:repeat(4,minmax(0,1fr))}
+.account-dashboard .account-stats-grid .stat-card {background:white;box-shadow:none;border:0;border-right:1px solid var(--line);border-radius:0;transform:none;padding:17px 25px;min-width:0;text-align:left}
+.account-dashboard .stat-card--btn:hover {background:#faf8f5}
+.account-dashboard .stat-card .stat-label {color:var(--muted);font-size:13px;text-transform:none;letter-spacing:0;font-weight:500}
+.account-dashboard .stat-card .stat-value {font-size:19px;color:var(--ink);font-weight:650}
+.account-dashboard .account-portal-layout {grid-template-columns:224px minmax(0,1fr);gap:20px}
+.account-portal-layout>* {min-width:0;max-width:100%;box-sizing:border-box}
+.account-dashboard .account-sidebar-nav {padding:8px}
+.account-dashboard .portal-nav-item {color:#41454c;font-size:14px;font-weight:500;padding:13px 12px;border:0;border-radius:7px}
+.account-dashboard .portal-nav-item.active {background:#fbefed;color:var(--accent);font-weight:650;border:0}
+.account-dashboard .nav-badge {background:transparent;color:inherit}
+.account-dashboard .account-main-content {padding:26px}
+.account-dashboard .tab-pane-header {display:block;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.account-dashboard .tab-pane-header h2 {font-size:21px;letter-spacing:-.4px;margin:0 0 4px}
+.account-dashboard .muted {font-size:14px;color:var(--muted)}
+.account-dashboard :is(.order-filter-bar,.voucher-filter-bar){display:flex;gap:6px;flex-wrap:wrap;overflow:visible}
+.account-dashboard :is(.filter-chip,.vfilter-chip){color:#515860;background:white;border:1px solid var(--line);font-size:13px;font-weight:500;border-radius:7px;padding:8px 11px}
+.account-dashboard :is(.filter-chip,.vfilter-chip).active {background:#303740;color:white;border-color:#303740}
+.account-dashboard :is(.order-ticket-card,.address-card,.membership-level-card,.perk-card,.voucher-ticket-card){background:white;border:1px solid var(--line);border-radius:9px;box-shadow:none;color:var(--ink);min-width:0}
+.account-dashboard :is(.order-card-header,.address-card-header,.membership-level-card) {background:#faf9f6;color:var(--ink)}
+.account-dashboard .level-badge-header :is(h3,p),.account-dashboard .level-progress-labels {color:var(--ink)}
+.account-dashboard .level-progress-fill {background:var(--accent)}
+.account-dashboard .standard-portal-form {max-width:690px}
+.account-dashboard .order-meta-info,.account-dashboard .order-card-header,.account-dashboard .order-card-footer {flex-wrap:wrap;gap:10px}
+.account-dashboard .order-item-row .item-name {overflow-wrap:anywhere;min-width:0}
+#ptab-vouchers .vouchers-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ptab-vouchers .voucher-ticket-left {background:#f8f6f1;color:#352b26;border-right:1px dashed #dbd3c8;flex:0 0 32%;min-width:0;padding:10px}
+#ptab-vouchers .voucher-ticket-left>* {color:inherit}
+#ptab-vouchers .voucher-ticket-right {min-width:0;padding:14px}
+#ptab-vouchers .voucher-title code {background:none;border:0;color:#262626;overflow-wrap:anywhere;padding:0;white-space:normal}
+#ptab-vouchers .btn-apply-voucher {background:#fff;border:1px solid #c72128;color:#b91c24;border-radius:6px;padding:7px 12px}
+#more-codes[hidden],.account-dashboard [hidden] {display:none!important}
+@media(max-width:960px){
+ .account-dashboard .account-portal-layout {grid-template-columns:minmax(0,1fr);gap:12px}
+ .account-dashboard .account-sidebar-nav {position:static}
+ .account-dashboard .portal-nav-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .account-dashboard .portal-nav-item {white-space:normal;justify-content:center;text-align:center;font-size:13px;padding:10px 3px}
+ .account-dashboard .nav-badge {display:none}
+ .account-dashboard .account-main-content {padding:16px}
+}
+@media(max-width:760px){
+ .customer-access,#ptab-vouchers .vouchers-grid,.account-dashboard .membership-perks-grid {grid-template-columns:1fr}
+ .customer-access .auth-body,.customer-access .auth-header {padding:20px}
+ .account-dashboard .profile-hero-card {display:grid;grid-template-columns:minmax(0,1fr);padding:16px;text-align:left}
+ .account-dashboard .profile-main-meta {flex-direction:row;justify-content:start;min-width:0}
+ .account-dashboard .profile-info {min-width:0;text-align:left}
+ .account-dashboard .profile-title {font-size:18px}
+ .account-dashboard .profile-email {display:block;white-space:normal}
+ .account-dashboard .profile-avatar {width:44px;height:44px}
+ .account-dashboard .profile-hero-actions {display:flex;flex-direction:row;justify-content:start}
+ .account-dashboard .profile-hero-actions button {padding:9px 12px}
+ .account-dashboard .account-stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .account-dashboard .account-stats-grid .stat-card {padding:12px 16px;border-bottom:1px solid var(--line)}
+ .account-dashboard .stat-card .stat-value {font-size:16px}
+ .account-dashboard .portal-nav-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ptab-vouchers .voucher-amount {font-size:14px}
+ #ptab-vouchers .voucher-title code {font-size:12px}
+ .customer-access input,.account-dashboard input {max-width:100%;min-width:0}
+}

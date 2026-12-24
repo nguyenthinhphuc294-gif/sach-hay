@@ -15,7 +15,7 @@ $defaultWard = $purchase['input']['ward'] ?? ($customerWard ?? 'Phước Tân');
         <div class="form-section-card">
             <div class="fsec-header">
                 <span class="fsec-num">1</span>
-                <h2>Thông Tin Người Nhận Hàng</h2>
+                <h2>Thông tin người nhận</h2>
             </div>
             <div class="form-row-2">
                 <div class="form-field">
@@ -23,12 +23,12 @@ $defaultWard = $purchase['input']['ward'] ?? ($customerWard ?? 'Phước Tân');
                     <input id="co-name" name="customerName" required maxlength="100" autocomplete="name" value="<?= $e($defaultName) ?>" placeholder="Ví dụ: Nguyễn Văn A">
                 </div>
                 <div class="form-field">
-                    <label for="co-phone">Số điện thoại liên hệ <span class="required">*</span></label>
+                    <label for="co-phone">Số điện thoại <span class="required">*</span></label>
                     <input id="co-phone" name="phone" type="tel" required pattern="0[0-9]{9}" autocomplete="tel" title="Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0" value="<?= $e($defaultPhone) ?>" placeholder="Ví dụ: 0912345678 (10 số)">
                 </div>
             </div>
             <div class="form-field">
-                <label for="co-email">Địa chỉ Email nhận mã đơn &amp; tra cứu <span class="required">*</span></label>
+                <label for="co-email">Email nhận mã đơn <span class="required">*</span></label>
                 <input id="co-email" name="email" type="email" required autocomplete="email" value="<?= $e($defaultEmail) ?>" placeholder="email@gmail.com để nhận thông tin đơn">
             </div>
         </div>
@@ -42,7 +42,7 @@ $defaultWard = $purchase['input']['ward'] ?? ($customerWard ?? 'Phước Tân');
             <div class="fsec-header">
                 <span class="fsec-num cafe-fsec-num">☕</span>
                 <div>
-                    <h2>Hình Thức Phục Vụ Thực Đơn Café Tầng 6</h2>
+                    <h2>Cách nhận món</h2>
                     <p class="cafe-fsec-sub">Đơn hàng có bánh ngọt / đồ uống từ Vườn Kính &amp; Café Sách (6F)</p>
                 </div>
             </div>
@@ -77,7 +77,7 @@ $defaultWard = $purchase['input']['ward'] ?? ($customerWard ?? 'Phước Tân');
         <div class="form-section-card" id="checkout-address-section">
             <div class="fsec-header">
                 <span class="fsec-num">2</span>
-                <h2>Địa Chỉ Giao Hàng Tận Nơi</h2>
+                <h2>Địa chỉ giao hàng</h2>
             </div>
             <div class="form-row-3">
                 <div class="form-field">
@@ -103,7 +103,7 @@ $defaultWard = $purchase['input']['ward'] ?? ($customerWard ?? 'Phước Tân');
         <div class="form-section-card">
             <div class="fsec-header">
                 <span class="fsec-num">3</span>
-                <h2>Phương Thức Thanh Toán</h2>
+                <h2>Phương thức thanh toán</h2>
             </div>
             <div class="payment-methods-grid">
                 <?php
@@ -113,19 +113,19 @@ $defaultWard = $purchase['input']['ward'] ?? ($customerWard ?? 'Phước Tân');
                 }
                 $methods = [
                     'COD' => [
-                        'title' => 'Thanh toán tiền mặt khi nhận hàng (COD)',
-                        'desc' => 'Nhận sách tận nơi, kiểm tra ngoại quan sách rồi mới thanh toán tiền mặt cho bưu tá.',
+                        'title' => 'Trả tiền khi nhận hàng',
+                        'desc' => 'Thanh toán tiền mặt cho người giao hàng.',
                         'icon' => '💵',
                     ],
                     'BANK_TRANSFER' => [
-                        'title' => 'Chuyển khoản VietQR tức thì (Tự động xác nhận)',
-                        'desc' => 'Quét mã VietQR qua ứng dụng ngân hàng bất kỳ, hệ thống đối soát tự động sau vài giây.',
+                        'title' => 'Chuyển khoản qua VietQR',
+                        'desc' => 'Quét mã bằng ứng dụng ngân hàng sau khi đặt đơn.',
                         'icon' => '🏦',
                         'available' => $bankAvailable,
                     ],
                     'STORE_PICKUP' => [
-                        'title' => 'Nhận trực tiếp tại Nhà sách Sách Hay (Biên Hòa)',
-                        'desc' => 'Miễn phí vận chuyển 100%, sách được giữ sẵn tại quầy phục vụ của nhà sách.',
+                        'title' => 'Nhận tại nhà sách',
+                        'desc' => 'Nhận tại quầy ở Biên Hòa, không tính phí giao hàng.',
                         'icon' => '🏪',
                     ],
                 ];
@@ -150,7 +150,7 @@ $defaultWard = $purchase['input']['ward'] ?? ($customerWard ?? 'Phước Tân');
         <div class="form-section-card">
             <div class="fsec-header">
                 <span class="fsec-num">4</span>
-                <h2>Ghi Chú Đơn Hàng (Tùy chọn)</h2>
+                <h2>Ghi chú (không bắt buộc)</h2>
             </div>
             <div class="form-field">
                 <label for="co-notes" class="sr-only">Ghi chú đơn hàng (tùy chọn)</label>

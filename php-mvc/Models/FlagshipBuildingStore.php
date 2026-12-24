@@ -2,18 +2,16 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/MangaWorldStore.php';
-require_once __DIR__ . '/CafeMenuStore.php';
 
 final class FlagshipBuildingStore
 {
     /**
-     * Builds the complete 6-Floor data payload for /toa-nha:
+     * Builds the complete 5-Floor data payload for /toa-nha:
      *   1F: Đại Sảnh Văn Học
      *   2F: Thư Viện Kinh Tế & Kỹ Năng
      *   3F: Sảnh Manga & Thiếu Nhi Bản Quyền
      *   4F: Khu Trưng Bày Tủ Kính Mô Hình Anime & Gunpla Chính Hãng (45 SKUs)
      *   5F: Khu Bán Dụng Cụ Học Tập, Văn Phòng Phẩm & Sách Giáo Khoa (47 real stationery + 42 textbooks)
-     *   6F: Nhà Kính Hoàng Hôn Sân Thượng — Ngoại Văn & Barista Cà Phê Sách
      *
      * Uses 1 single SQLite query against real active products with verified cover images.
      *
@@ -230,22 +228,6 @@ final class FlagshipBuildingStore
             'skus' => $f5StnStats['skus'] + $f5EduStats['skus'],
             'units' => $f5StnStats['units'] + $f5EduStats['units'],
         ];
-        $f6Stats = $countCats(['Sách Ngoại Văn']);
-        $cafeMenu = CafeMenuStore::listPublicMenu($db);
-        $cafePlaylist = CafeMenuStore::playlistPayload();
-
-        $cafeByGroup = [];
-        foreach ($cafeMenu as $cmItem) {
-            $cafeByGroup[$cmItem['groupKey']][] = $cmItem;
-        }
-        $hsBaristaItems = array_slice($cafeByGroup['cafe-nuoc'] ?? [], 0, 3);
-        $hsBakeryItems = array_slice($cafeByGroup['banh'] ?? [], 0, 3);
-        $hsSmoothieTeaItems = array_values(array_filter([
-            $cafeByGroup['tra-sua'][0] ?? null,
-            $cafeByGroup['tra-sua'][1] ?? null,
-            $cafeByGroup['sinh-to'][0] ?? null,
-        ]));
-
         $floors = [
             [
                 'num' => 1,
@@ -553,180 +535,8 @@ final class FlagshipBuildingStore
                     ],
                 ],
             ],
-            [
-                'num' => 6,
-                'code' => '6F',
-                'slug' => 'tang-6-vuon-kinh-cafe-sach',
-                'elevation' => '+22.5m',
-                'elevationMeters' => 22.5,
-                'area' => '520 m²',
-                'kelvin' => '2600K · Nhà Kính Hoàng Hôn Sân Thượng & Quầy Đá Travertine Barista 4K',
-                'kicker' => 'TẦNG 6 · VƯỜN KÍNH HOÀNG HÔN, NGOẠI VĂN & CÀ PHÊ SÁCH',
-                'title' => 'Nhà Kính Hoàng Hôn Sân Thượng — Ngoại Văn & Barista Sách',
-                'shortTitle' => 'Vườn Kính & Café Sách',
-                'stockNoun' => 'tựa sách',
-                'unitNoun' => 'cuốn',
-                'subtitle' => 'Điểm cao nhất +22.5m của tòa nhà ở chuẩn 4K (3840×2160): kết cấu vì kèo gỗ sồi và mái kính phóng tầm mắt ra đường chân trời hoàng hôn, kệ sách Ngoại văn thấp dọc vách kính cùng quầy cà phê đá travertine thơm nồng.',
-                'plate' => '/building/plates/floor-5.webp?v=8',
-                'categoryUrl' => '/danh-muc/sach-ngoai-van',
-                'categoryCta' => 'Xem kệ Sách Ngoại Văn',
-                'secondaryUrl' => '/cafe',
-                'secondaryCta' => '☕ Mở Danh Mục Café & Bánh Ngọt →',
-                'cutawayTop' => 10,
-                'cutawayHeight' => 13,
-                'skuCount' => $f6Stats['skus'],
-                'stockUnits' => $f6Stats['units'],
-                'books' => $pick(['Sách Ngoại Văn', 'Văn Học'], 0, 8),
-                'subShelves' => [],
-                'scenes' => [
-                    [
-                        'key' => 'floor-6',
-                        'hotspotId' => 'hs-6a',
-                        'badge' => 'GÓC 1 · TOÀN CẢNH 4K',
-                        'title' => 'Toàn Cảnh Vườn Kính & Kệ Sách',
-                        'plate' => '/building/plates/floor-5.webp?v=8',
-                    ],
-                    [
-                        'key' => 'floor-6-pastry',
-                        'hotspotId' => 'hs-6d',
-                        'badge' => 'HOTSPOT 4 · 4K',
-                        'title' => 'Quầy Bánh Ngọt Tủ Kính',
-                        'plate' => '/building/plates/floor-6-pastry.webp?v=1',
-                    ],
-                    [
-                        'key' => 'floor-6-smoothie',
-                        'hotspotId' => 'hs-6e',
-                        'badge' => 'HOTSPOT 5 · 4K',
-                        'title' => 'Quầy Sinh Tố & Trà Sữa',
-                        'plate' => '/building/plates/floor-6-smoothie.webp?v=1',
-                    ],
-                    [
-                        'key' => 'floor-6-piano',
-                        'hotspotId' => 'hs-6f',
-                        'badge' => 'HOTSPOT 6 · 4K',
-                        'title' => 'Góc Đại Dương Cầm Hoàng Hôn',
-                        'plate' => '/building/plates/floor-6-piano.webp?v=1',
-                    ],
-                ],
-                'hotspots' => [
-                    [
-                        'id' => 'hs-6a',
-                        'x' => 17.5,
-                        'y' => 70.0,
-                        'kind' => 'books',
-                        'scenePlate' => '/building/plates/floor-5.webp?v=8',
-                        'sceneTitle' => 'Vườn Kính & Café Sách',
-                        'galleryKey' => 'floor-6',
-                        'zone' => 'Kệ Sách Khung Kính Hoàng Hôn',
-                        'label' => 'Ấn Bản Ngoại Văn Nguyên Gốc (English Editions)',
-                        'note' => 'Tiểu thuyết và sách kinh doanh tiếng Anh nhập khẩu dành cho độc giả song ngữ.',
-                        'books' => $pick(['Sách Ngoại Văn'], 0, 3),
-                    ],
-                    [
-                        'id' => 'hs-6b',
-                        'x' => 45.0,
-                        'y' => 84.0,
-                        'kind' => 'books',
-                        'scenePlate' => '/building/plates/floor-5.webp?v=8',
-                        'sceneTitle' => 'Vườn Kính & Café Sách',
-                        'galleryKey' => 'floor-6',
-                        'zone' => 'Bàn Gỗ Sồi & Đèn Đồng Đọc Sách',
-                        'label' => 'Góc Đọc Chậm & Thưởng Thức Latte Tầng Thượng',
-                        'note' => 'Những tựa sách giàu chiều sâu lý tưởng để đọc chậm dưới ánh hoàng hôn sân thượng.',
-                        'books' => $pick(['Sách Ngoại Văn', 'Văn Học'], 2, 3),
-                    ],
-                    [
-                        'id' => 'hs-6c',
-                        'x' => 81.0,
-                        'y' => 34.0,
-                        'kind' => 'cafe',
-                        'cafeFilter' => 'cafe-nuoc',
-                        'scenePlate' => '/building/plates/floor-5.webp?v=8',
-                        'sceneTitle' => 'Quầy Đá Travertine Barista',
-                        'galleryKey' => 'floor-6',
-                        'zone' => 'Quầy Đá Travertine Barista',
-                        'label' => 'Cà Phê Muối Biển, Bạc Xỉu Dừa Nướng & Cold Brew 18h',
-                        'note' => 'Hạt Arabica Cầu Đất rang mộc chiết xuất tại chỗ — bấm Chọn món để tùy chỉnh Size, Đường, Đá & Topping.',
-                        'cafeItems' => $hsBaristaItems,
-                        'books' => $pick(['Sách Kinh Tế', 'Tâm Lý - Kỹ Năng'], 1, 2),
-                    ],
-                    [
-                        'id' => 'hs-6d',
-                        'x' => 73.5,
-                        'y' => 74.0,
-                        'kind' => 'cafe',
-                        'cafeFilter' => 'banh',
-                        'scenePlate' => '/building/plates/floor-6-pastry.webp?v=1',
-                        'sceneTitle' => 'Quầy Bánh Ngọt Tủ Kính Hoàng Hôn',
-                        'galleryKey' => 'floor-6-pastry',
-                        'zone' => 'Quầy Bánh Ngọt',
-                        'label' => 'Tủ Kính Bánh Tiramisu, Red Velvet, Cheesecake & Croissant',
-                        'note' => 'Bánh tươi nướng mới mỗi sáng trong tủ kính ấm dưới đèn thả thủy tinh hổ phách — dùng tại tầng 6 hoặc mang đi.',
-                        'cafeItems' => $hsBakeryItems,
-                        'books' => [],
-                    ],
-                    [
-                        'id' => 'hs-6e',
-                        'x' => 61.5,
-                        'y' => 52.0,
-                        'kind' => 'cafe',
-                        'cafeFilter' => 'tra-sua',
-                        'scenePlate' => '/building/plates/floor-6-smoothie.webp?v=1',
-                        'sceneTitle' => 'Quầy Pha Chế Sinh Tố & Trà Sữa',
-                        'galleryKey' => 'floor-6-smoothie',
-                        'zone' => 'Quầy Pha Chế Sinh Tố & Trà Sữa',
-                        'label' => 'Trà Sữa Uji Matcha, Ô Long Hoàng Kim & Sinh Tố Trái Cây Tươi',
-                        'note' => 'Barista xay sinh tố xoài, dâu, bơ tươi và ủ trà sữa trân châu ngay trên quầy đá travertine ấm đèn.',
-                        'cafeItems' => $hsSmoothieTeaItems,
-                        'books' => [],
-                    ],
-                    [
-                        'id' => 'hs-6f',
-                        'x' => 38.5,
-                        'y' => 58.0,
-                        'kind' => 'books',
-                        'scenePlate' => '/building/plates/floor-6-piano.webp?v=1',
-                        'sceneTitle' => 'Góc Đại Dương Cầm Hoàng Hôn',
-                        'galleryKey' => 'floor-6-piano',
-                        'zone' => 'Góc Đại Dương Cầm Hoàng Hôn',
-                        'label' => 'Không Gian Đọc Sách Cạnh Đại Dương Cầm & Vách Kính Hoàng Hôn',
-                        'note' => 'Góc ngồi tĩnh lặng cạnh cây đại dương cầm đen nhìn ra đường chân trời chiều tà +22.5m.',
-                        'books' => $pick(['Văn Học', 'Sách Ngoại Văn'], 0, 3),
-                    ],
-                ],
-            ],
         ];
 
-        $cafePairings = [
-            [
-                'id' => 'espresso-strategy',
-                'drink' => '☕ Double Espresso Arabica Cầu Đất',
-                'mood' => 'Tỉnh táo sáng sớm · Tư duy chiến lược & tài chính',
-                'aroma' => 'Hương sô-cô-la đắng dịu, hậu vị caramel ấm — hợp nhất với sách quản trị và đầu tư thực chiến.',
-                'books' => $pick(['Sách Kinh Tế'], 0, 2),
-            ],
-            [
-                'id' => 'latte-literature',
-                'drink' => '🥛 Oatmilk Vanilla Latte Hoàng Hôn',
-                'mood' => 'Chiều buông thư thái · Tiểu thuyết & tản văn sâu lắng',
-                'aroma' => 'Bọt sữa yến mạch mịn như nhung dưới nắng chiều 2500K — đồng hành hoàn hảo cùng văn chương kinh điển.',
-                'books' => $pick(['Văn Học'], 1, 2),
-            ],
-            [
-                'id' => 'coldbrew-english',
-                'drink' => '🍊 Cold Brew Cam Vàng & Quế Hồi',
-                'mood' => 'Sáng tạo đa ngôn ngữ · Đọc nguyên bản tiếng Anh',
-                'aroma' => 'Vị thanh mát ủ lạnh 18 giờ kích thích khả năng tập trung sâu khi đọc ấn bản Ngoại văn.',
-                'books' => $pick(['Sách Ngoại Văn'], 0, 2),
-            ],
-            [
-                'id' => 'matcha-manga',
-                'drink' => '🍵 Uji Matcha Kem Muối Biển',
-                'mood' => 'Cuối tuần sảng khoái · Phiêu lưu Manga & sưu tầm Mô hình',
-                'aroma' => 'Trà xanh Uji Nhật Bản tươi mát gợi mở tinh thần khám phá thế giới Manga và sưu tầm mô hình.',
-                'books' => $pick(['Manga - Comic', 'Mô Hình - Đồ Chơi'], 0, 2),
-            ],
-        ];
 
         return [
             'buildingPayload' => [
@@ -736,81 +546,11 @@ final class FlagshipBuildingStore
                 'totalUnits' => $totalPhysicalUnits,
                 'figureCount' => $f4Stats['skus'],
                 'stationeryCount' => $f5StnStats['skus'],
-                'maxElevationMeters' => 22.5,
+                'maxElevationMeters' => 18.0,
                 'facadePlate' => '/building/plates/facade.webp?v=8',
                 'facadeRoiPlate' => '/building/plates/facade-roi.webp?v=8',
                 'cutawayPlate' => '/building/plates/cutaway.webp?v=8',
                 'floors' => $floors,
-                'cafePairings' => $cafePairings,
-                'cafeMenu' => $cafeMenu,
-                'cafeCredits' => CafeMenuImageCurator::publicAttributions($cafeMenu),
-                'cafeGroups' => CafeMenuStore::GROUPS,
-                'cafePlaylist' => $cafePlaylist,
-                'floor6Books' => $pick(['Sách Ngoại Văn', 'Văn Học'], 0, 6),
-            ],
-        ];
-    }
-
-    /**
-     * Dữ liệu trang Danh mục riêng /cafe (Thực đơn Café, Trà Sữa & Bánh Ngọt).
-     *
-     * @return array<string,mixed>
-     */
-    public static function buildCafeCategory(Database $db, int $cartCount, string $csrf, string $initialGroup = 'all'): array
-    {
-        require_once __DIR__ . '/CafeMenuStore.php';
-        require_once __DIR__ . '/CafeMenuImageCurator.php';
-
-        $cafeMenu = CafeMenuStore::listPublicMenu($db);
-        $cafePlaylist = CafeMenuStore::playlistPayload();
-        $groups = CafeMenuStore::GROUPS;
-        if ($initialGroup !== 'all' && !isset($groups[$initialGroup])) {
-            $initialGroup = 'all';
-        }
-
-        $bookRows = $db->run(
-            "SELECT id, title, price, stock, cover_path, catalog
-             FROM books
-             WHERE active = 1 AND stock > 0 AND NOT id LIKE 'cafe-%'
-             ORDER BY sold_count DESC, id ASC
-             LIMIT 30"
-        )->fetchAll();
-
-        $floor6Books = [];
-        foreach ($bookRows as $r) {
-            $meta = json_decode((string) ($r['catalog'] ?? '{}'), true);
-            $catName = is_array($meta) ? (string) ($meta['categoryName'] ?? '') : '';
-            if (!in_array($catName, ['Sách Ngoại Văn', 'Văn Học', 'Tâm Lý - Kỹ Năng'], true)) {
-                continue;
-            }
-            $floor6Books[] = [
-                'id' => (string) $r['id'],
-                'title' => (string) $r['title'],
-                'author' => is_array($meta) ? (string) ($meta['author'] ?? 'Ấn bản tuyển chọn') : 'Ấn bản tuyển chọn',
-                'publisher' => is_array($meta) ? (string) ($meta['publisher'] ?? 'NXB Chính Hãng') : 'NXB Chính Hãng',
-                'price' => (int) $r['price'],
-                'originalPrice' => is_array($meta) ? (int) ($meta['originalPrice'] ?? $r['price']) : (int) $r['price'],
-                'stock' => (int) $r['stock'],
-                'cover' => (string) ($r['cover_path'] ?: '/cover-placeholder.svg'),
-                'categoryName' => $catName,
-                'url' => '/books/' . rawurlencode((string) $r['id']),
-            ];
-            if (count($floor6Books) >= 8) {
-                break;
-            }
-        }
-
-        return [
-            'initialGroup' => $initialGroup,
-            'buildingPayload' => [
-                'csrf' => $csrf,
-                'cartCount' => $cartCount,
-                'initialGroup' => $initialGroup,
-                'cafeMenu' => $cafeMenu,
-                'cafeCredits' => CafeMenuImageCurator::publicAttributions($cafeMenu),
-                'cafeGroups' => $groups,
-                'cafePlaylist' => $cafePlaylist,
-                'floor6Books' => $floor6Books,
             ],
         ];
     }

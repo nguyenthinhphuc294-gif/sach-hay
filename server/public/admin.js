@@ -141,7 +141,8 @@
     };
 
     window.jumpToPendingOrders = function () {
-        window.location.href = '/admin?order_status=pending#orders';
+        const mode = document.querySelector('#adminOrdersFilterForm [name="demo"]')?.value || 'off';
+        window.location.href = '/admin?demo=' + mode + '&order_status=pending#orders';
     };
 
     window.restockBook = function (bookData) {
