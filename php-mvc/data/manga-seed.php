@@ -26,7 +26,7 @@ function addMangaEditions(Database $db): void
             break;
         }
     }
-    foreach (glob(__DIR__.'/../server/public/covers/manga/*.webp') as $file) {
+    foreach (glob(__DIR__.'/../../server/public/covers/manga/*.webp') as $file) {
         if (!preg_match('/^(.+)-v(\d+)\.webp$/', basename($file), $m)) continue;
         $slug = $m[1];
         $v = (int)$m[2];

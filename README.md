@@ -2,7 +2,21 @@
 
 Nhà sách trực tuyến viết bằng PHP MVC và SQLite. Khách có thể tìm sách, xem thông tin từng cuốn, thêm vào giỏ và đặt hàng. Quản trị viên quản lý sách, tồn kho và đơn hàng tại trang quản trị.
 
-**[Tải bản mới nhất cho Windows (.zip)](https://github.com/nguyenthinhphuc294-gif/sach-hay/archive/refs/heads/ui/storefront-mobile.zip)** · [Xem mã nguồn mới nhất](https://github.com/nguyenthinhphuc294-gif/sach-hay/tree/ui/storefront-mobile)
+**[Tải bản báo cáo cho Windows (.zip)](https://github.com/nguyenthinhphuc294-gif/sach-hay/archive/refs/heads/report/php-mvc.zip)** · [Xem mã nguồn báo cáo](https://github.com/nguyenthinhphuc294-gif/sach-hay/tree/report/php-mvc)
+
+## Kiến trúc và nội dung báo cáo
+
+Dự án dùng **PHP thuần theo mô hình MVC**, lưu dữ liệu bằng SQLite qua PDO.
+[Xem sơ đồ, mã nguồn từng lớp và các điểm cần cải thiện](docs/MVC.md).
+
+| Phần trình bày | Cách minh họa |
+| --- | --- |
+| Danh mục | Mở `/books`, tìm theo tên, lọc danh mục rồi xem chi tiết sách. |
+| Mua hàng | Thêm sách vào giỏ, thay đổi số lượng và xem tổng tiền trước khi xác nhận. |
+| Khách hàng | Mở `/account` để xem hồ sơ, ưu đãi và lịch sử đơn sau khi đăng nhập. |
+| Quản trị | Mở `/admin` để xem tồn kho, lọc đơn và đối chiếu doanh thu. |
+
+**Lưu ý khi demo** — Khi bảng đơn hàng trống và chưa chọn chế độ, trang quản trị tự dùng dữ liệu minh họa. Đường dẫn `/admin?demo=revenue` cũng bật chế độ này. Xem [điều kiện trong AdminPage](php-mvc/Controllers/Pages/AdminPage.php#L35-L40). Dữ liệu mẫu ban đầu nằm tại [php-mvc/data](php-mvc/data). Các script Python tạo dữ liệu có thể ghi đè dữ liệu cục bộ. Không cần chạy chúng để mở web.
 
 ## Mở web trên Windows
 
@@ -26,7 +40,7 @@ Nếu quên mật khẩu, chạy lại tệp đặt mật khẩu trên máy đan
 Cài Git và PHP 8.3 trở lên với PDO SQLite, mbstring, session và GD hỗ trợ JPEG, PNG, WebP. Kiểm tra các phần mở rộng bằng lệnh `php -m`.
 
 ~~~sh
-git clone --branch ui/storefront-mobile https://github.com/nguyenthinhphuc294-gif/sach-hay.git
+git clone --branch report/php-mvc https://github.com/nguyenthinhphuc294-gif/sach-hay.git
 cd sach-hay
 php scripts/set-admin-password.php
 php -S 127.0.0.1:8787 -t server/public php-mvc/dev-router.php

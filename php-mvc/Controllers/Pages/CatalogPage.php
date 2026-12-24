@@ -176,7 +176,7 @@ final class CatalogPage
             "SELECT code, kind, value, minimum, cap FROM vouchers WHERE active=1 ORDER BY CASE WHEN kind='shipping' THEN 1 WHEN kind='percentage' THEN 2 ELSE 3 END, value DESC LIMIT 4"
         )->fetchAll();
 
-        $samples = require dirname(__DIR__, 2) . '/book-samples.php';
+        $samples = require dirname(__DIR__, 2) . '/data/book-samples.php';
         $this->controller->renderView('book', $book['title'], [
             'book' => $book,
             'bookSample' => $samples[$book['id']] ?? null,

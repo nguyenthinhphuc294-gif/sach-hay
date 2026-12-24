@@ -7,9 +7,9 @@ import sqlite3
 import random
 import os
 
-DB_FILE = r"C:\Users\PHUC THINH\OneDrive\Tài liệu\ChatGPT\wed\sachhay\php-mvc\storage\sachhay.sqlite"
-META_FILE = r"C:\Users\PHUC THINH\OneDrive\Tài liệu\ChatGPT\wed\sachhay\php-mvc\book-metadata.json"
-DEMO_FILE = r"C:\Users\PHUC THINH\OneDrive\Tài liệu\ChatGPT\wed\sachhay\php-mvc\demo-books.json"
+DB_FILE = os.path.join(os.path.dirname(__file__), "..", "php-mvc", "storage", "sachhay.sqlite")
+META_FILE = os.path.join(os.path.dirname(__file__), "..", "php-mvc", "data", "book-metadata.json")
+DEMO_FILE = os.path.join(os.path.dirname(__file__), "..", "php-mvc", "data", "demo-books.json")
 
 SERIES_CONFIG = [
     {

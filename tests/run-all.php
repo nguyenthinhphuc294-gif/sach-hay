@@ -36,7 +36,7 @@ $suites = [
     'checkout-flow.php',
     'admin-orders-filter.php',
     'admin-assist.php',
-    'cafe-6f.php',
+    'building.php',
     'csp-security-audit.php',
 ];
 

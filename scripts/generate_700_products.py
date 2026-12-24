@@ -457,9 +457,9 @@ def generate_catalog():
     return all_books, metadata, demo_books
 
 if __name__ == "__main__":
-    db_file = r"C:\Users\PHUC THINH\OneDrive\Tài liệu\ChatGPT\wed\sachhay\php-mvc\storage\sachhay.sqlite"
-    meta_file = r"C:\Users\PHUC THINH\OneDrive\Tài liệu\ChatGPT\wed\sachhay\php-mvc\book-metadata.json"
-    demo_file = r"C:\Users\PHUC THINH\OneDrive\Tài liệu\ChatGPT\wed\sachhay\php-mvc\demo-books.json"
+    db_file = os.path.join(os.path.dirname(__file__), "..", "php-mvc", "storage", "sachhay.sqlite")
+    meta_file = os.path.join(os.path.dirname(__file__), "..", "php-mvc", "data", "book-metadata.json")
+    demo_file = os.path.join(os.path.dirname(__file__), "..", "php-mvc", "data", "demo-books.json")
     
     print("Generating 700 products (100 per category across 7 categories)...")
     books, metadata, demo_books = generate_catalog()

@@ -3,7 +3,7 @@ declare(strict_types=1);
 // CLI: reuse bundled covers. Pass explicit book IDs only for approved remote images.
 if (PHP_SAPI !== 'cli') exit;
 $root = dirname(__DIR__);
-$seed = $root . '/php-mvc/demo-books.json';
+$seed = $root . '/php-mvc/data/demo-books.json';
 $storage = $root . '/php-mvc/storage';
 $dbFile = $storage . '/sachhay.sqlite';
 if (!is_file($dbFile)) throw new RuntimeException('Start the local store first.');

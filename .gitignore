@@ -15,3 +15,8 @@ php-mvc/.sachhay-admin.hash*
 .php-*/
 cloudflared-config.yml
 .online-state/
+
+/video/output/
+/video/assets/
+*.sqlite*
+*.clixml

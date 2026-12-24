@@ -97,7 +97,7 @@ final class CafeMenuStore
             return 0;
         }
 
-        $seedFile = dirname(__DIR__) . '/cafe-menu-seed.php';
+        $seedFile = dirname(__DIR__) . '/data/cafe-menu-seed.php';
         if (!is_file($seedFile)) {
             return 0;
         }
@@ -259,7 +259,7 @@ final class CafeMenuStore
      */
     public static function playlistPayload(): array
     {
-        $file = dirname(__DIR__) . '/cafe-playlist.php';
+        $file = dirname(__DIR__) . '/data/cafe-playlist.php';
         $tracks = is_file($file) ? (require $file) : [];
         if (!is_array($tracks)) {
             return [];

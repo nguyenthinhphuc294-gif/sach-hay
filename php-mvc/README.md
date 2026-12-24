@@ -13,7 +13,7 @@ Khi chạy lệnh đầu tiên, nhập mật khẩu quản trị của bạn r�
 <http://127.0.0.1:8787/> để mua thử hoặc <http://127.0.0.1:8787/admin> để
 đăng nhập bằng tài khoản `admin`. PHP tạo cơ sở dữ liệu
 `php-mvc/storage/sachhay.sqlite` khi nhận yêu cầu đầu tiên. Dữ liệu mẫu
-nằm trong `php-mvc/demo-books.json`.
+nằm trong `php-mvc/data/demo-books.json`.
 
 ## Triển khai trên VPS Linux hoặc cPanel
 

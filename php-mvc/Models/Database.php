@@ -42,12 +42,12 @@ final class Database extends PDO
                 }
                 $version = (int) $this->one('SELECT version FROM schema_ready')['version'];
                 if ($version < 2) {
-                    $details = json_decode(file_get_contents(dirname(__DIR__) . '/book-metadata.json'), true, 64, JSON_THROW_ON_ERROR);
+                    $details = json_decode(file_get_contents(dirname(__DIR__) . '/data/book-metadata.json'), true, 64, JSON_THROW_ON_ERROR);
                     foreach ($details as $id => $book) {
                         $this->run('UPDATE books SET catalog=? WHERE id=? AND catalog IS NULL',
                             [json_encode($book, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),$id]);
                     }
-                    require_once dirname(__DIR__) . '/manga-seed.php';
+                    require_once dirname(__DIR__) . '/data/manga-seed.php';
                     addMangaEditions($this);
                     $this->exec('UPDATE schema_ready SET version=2');
                 }
@@ -107,7 +107,7 @@ final class Database extends PDO
 
     private function seedChristmasDecorItems(): void
     {
-        $seedFile = dirname(__DIR__) . '/christmas-decor-seed.php';
+        $seedFile = dirname(__DIR__) . '/data/christmas-decor-seed.php';
         if (!is_file($seedFile)) {
             return;
         }
@@ -205,7 +205,7 @@ final class Database extends PDO
     private function install(): void
     {
         $this->exec(file_get_contents(dirname(__DIR__) . '/schema.sql'));
-        $seed = dirname(__DIR__) . '/demo-books.json';
+        $seed = dirname(__DIR__) . '/data/demo-books.json';
         $books = json_decode(file_get_contents($seed), true, 512, JSON_THROW_ON_ERROR);
         foreach ($books as $book) {
             $this->run('INSERT INTO books(id,title,price,stock,sold_count,cover_path) VALUES(?,?,?,?,?,?)', [
