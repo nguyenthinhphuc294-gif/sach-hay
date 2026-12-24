@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" fill="none">
+  <rect width="800" height="800" rx="48" fill="#fbf3e8"/>
+  <rect x="36" y="36" width="728" height="728" rx="36" stroke="#e4cdb7" stroke-width="4" stroke-dasharray="14 14"/>
+  <circle cx="400" cy="340" r="118" fill="#f3e2ce"/>
+  <g stroke="#8c583a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M316 320h140v66a70 70 0 0 1-140 0v-66Z" fill="#fffaf3"/>
+    <path d="M456 334h26a26 26 0 0 1 0 52h-26"/>
+    <path d="M300 434h176"/>
+    <path d="M356 286c0-16 14-20 14-36M396 286c0-16 14-20 14-36" stroke="#c92127"/>
+  </g>
+  <text x="400" y="534" text-anchor="middle" fill="#6e4b3a" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700">Đang cập nhật ảnh</text>
+  <text x="400" y="576" text-anchor="middle" fill="#9c7a66" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500">Vườn Kính &amp; Café Sách · Tầng 6F</text>
+</svg>

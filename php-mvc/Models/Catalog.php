@@ -908,7 +908,7 @@ final class Catalog
         $rows = $this->db->run(
             "SELECT id,title,price,stock,sold_count,cover_path,catalog FROM books
              WHERE active=1 AND stock>0$notIn AND price BETWEEN ? AND ?
-             ORDER BY CASE WHEN price>=? THEN 0 ELSE 1 END, abs(price-?) ASC, sold_count DESC LIMIT ?",
+             ORDER BY CASE WHEN cover_path LIKE '/%' THEN 0 ELSE 1 END, CASE WHEN price>=? THEN 0 ELSE 1 END, abs(price-?) ASC, sold_count DESC LIMIT ?",
             [...$cleanEx, $minP, $maxP, $remaining, $remaining, $limit]
         )->fetchAll();
         if (count($rows) < $limit) {
@@ -916,7 +916,7 @@ final class Catalog
             $seenSql = $seen !== [] ? (' AND id NOT IN (' . implode(',', array_fill(0, count($seen), '?')) . ')') : '';
             $extra = $this->db->run(
                 "SELECT id,title,price,stock,sold_count,cover_path,catalog FROM books
-                 WHERE active=1 AND stock>0$seenSql ORDER BY abs(price-?) ASC, price ASC, sold_count DESC LIMIT ?",
+                 WHERE active=1 AND stock>0$seenSql ORDER BY CASE WHEN cover_path LIKE '/%' THEN 0 ELSE 1 END, abs(price-?) ASC, price ASC, sold_count DESC LIMIT ?",
                 [...$seen, $remaining, $limit - count($rows)]
             )->fetchAll();
             $rows = array_merge($rows, $extra);

@@ -489,6 +489,11 @@
         document.getElementById('hintCoverEdit').style.display = 'none';
         document.getElementById('fileCoverInput').required = true;
         document.getElementById('imgPreviewCover').src = PLACEHOLDER_COVER;
+        const catHint = document.getElementById('aiCategoryHint');
+        if (catHint) {
+            catHint.hidden = true;
+            catHint.textContent = '';
+        }
         openAdminModal(document.getElementById('bookModalDialog'));
     };
 
@@ -513,6 +518,11 @@
         document.getElementById('hintCoverEdit').style.display = 'inline';
         document.getElementById('fileCoverInput').required = false;
         document.getElementById('imgPreviewCover').src = b.coverImage || PLACEHOLDER_COVER;
+        const catHint = document.getElementById('aiCategoryHint');
+        if (catHint) {
+            catHint.hidden = true;
+            catHint.textContent = '';
+        }
 
         openAdminModal(document.getElementById('bookModalDialog'));
     };
@@ -1011,8 +1021,14 @@
             case 'run-ai-brief':
                 runAdminAiBrief(actionBtn);
                 break;
+            case 'run-ai-anomaly':
+                runAdminAiAnomaly(actionBtn);
+                break;
             case 'ai-write-desc':
                 runAdminAiWriteDescription(actionBtn);
+                break;
+            case 'ai-suggest-cat':
+                runAdminAiSuggestCategory(actionBtn);
                 break;
         }
     });
@@ -1119,6 +1135,132 @@
             if (btn) {
                 btn.disabled = false;
                 btn.textContent = orig || '✨ AI Tự Viết Mô Tả Chuẩn SEO';
+            }
+        }
+    }
+
+    async function runAdminAiAnomaly(btn) {
+        const out = document.getElementById('admAiBriefOutput');
+        if (!out || (btn && btn.disabled)) return;
+        const origLabel = btn ? btn.textContent : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Đang quét đơn hàng...';
+        }
+        out.hidden = false;
+        out.textContent = 'Đang đối chiếu nội bộ 200 đơn gần nhất theo tần suất đặt, tỷ lệ hủy/COD và giá trị bất thường...';
+        try {
+            const res = await fetch('/api/admin/ai-assist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-SachHay-Request': '1'
+                },
+                body: JSON.stringify({ task: 'anomaly_orders' })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || data.error || 'Không thể quét đơn bất thường.');
+            out.textContent = '';
+            const summary = document.createElement('div');
+            summary.className = 'adm-ai-anomaly-summary';
+            summary.textContent = data.reply || 'Hoàn tất rà soát đơn hàng.';
+            out.append(summary);
+
+            const items = Array.isArray(data.anomalies) ? data.anomalies : [];
+            if (items.length > 0) {
+                const list = document.createElement('ul');
+                list.className = 'adm-ai-anomaly-list';
+                items.slice(0, 15).forEach((item) => {
+                    const li = document.createElement('li');
+                    const codeStrong = document.createElement('strong');
+                    codeStrong.textContent = '#' + String(item.orderCode || '—');
+                    const totalFmt = new Intl.NumberFormat('vi-VN').format(Number(item.total || 0)) + ' ₫';
+                    const meta = document.createTextNode(
+                        ' • ' + totalFmt +
+                        ' (' + String(item.payment_method || 'COD') + ' / ' + String(item.status || 'pending') + ') — ' +
+                        String(item.signal || 'Cần kiểm tra')
+                    );
+                    li.append(codeStrong, meta);
+                    list.append(li);
+                });
+                out.append(list);
+                if (items.length > 15) {
+                    const moreNote = document.createElement('div');
+                    moreNote.className = 'adm-ai-cat-hint';
+                    moreNote.textContent = `Đang hiển thị 15 / ${items.length} đơn cần kiểm tra đầu tiên.`;
+                    out.append(moreNote);
+                }
+            }
+        } catch (err) {
+            out.textContent = err.message || 'Không thể quét đơn bất thường lúc này.';
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = origLabel || '🚨 Quét đơn bất thường';
+            }
+        }
+    }
+
+    async function runAdminAiSuggestCategory(btn) {
+        const titleEl = document.getElementById('inputTitle');
+        const authorEl = document.getElementById('inputAuthor');
+        const catEl = document.getElementById('inputCategory');
+        const descEl = document.getElementById('inputDescription');
+        const hintEl = document.getElementById('aiCategoryHint');
+        if (!titleEl || !catEl || (btn && btn.disabled)) return;
+
+        const title = (titleEl.value || '').trim();
+        const author = (authorEl?.value || '').trim();
+        const notes = (descEl?.value || '').trim();
+        const reqBookId = document.getElementById('fieldBookId')?.value || '';
+        const modalEl = document.getElementById('bookModalDialog');
+        if (!title && !author && !notes) {
+            titleEl.focus();
+            alert('Vui lòng nhập Tên sách hoặc Tác giả để AI gợi ý danh mục.');
+            return;
+        }
+
+        const orig = btn ? btn.textContent : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '✨ Đang phân loại...';
+        }
+        try {
+            const res = await fetch('/api/admin/ai-assist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-SachHay-Request': '1'
+                },
+                body: JSON.stringify({
+                    task: 'suggest_category',
+                    title,
+                    author,
+                    notes
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || data.error || 'Không thể gợi ý danh mục.');
+            const sameBook = (document.getElementById('fieldBookId')?.value || '') === reqBookId
+                && (titleEl.value || '').trim() === title
+                && (!modalEl || !modalEl.matches('dialog') || modalEl.open);
+            if (!sameBook) return;
+            if (data.category) {
+                catEl.value = String(data.category).trim();
+            }
+            if (hintEl) {
+                const tags = Array.isArray(data.tags) ? data.tags.map((t) => '#' + String(t)).join(' ') : '';
+                hintEl.textContent = [data.reply || '', tags ? 'Thẻ: ' + tags : ''].filter(Boolean).join(' • ');
+                hintEl.hidden = hintEl.textContent === '';
+            }
+        } catch (err) {
+            alert(err.message || 'Không thể gợi ý danh mục lúc này.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = orig || '✨ Gợi ý danh mục';
             }
         }
     }

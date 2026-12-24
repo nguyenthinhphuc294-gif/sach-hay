@@ -22,6 +22,8 @@ final class StoreController
             if (($_SERVER['HTTP_X_SACHHAY_REQUEST'] ?? '') !== '1')
                 throw new ApiError(403, 'INVALID_REQUEST', 'Yêu cầu không hợp lệ.');
             if (!Accounts::adminAuthorized()) throw new ApiError(401, 'ADMIN_REQUIRED', 'Vui lòng đăng nhập lại trang quản trị.');
+            Http::verifySameOriginIfPresent();
+            (new Accounts($this->db))->limit('admin-catalog', 60, 120);
             if ($method === 'DELETE') {
                 $catalog->remove($id);
                 Http::json(null, 204);

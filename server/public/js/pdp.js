@@ -163,6 +163,23 @@
             openModal(sampleModal, actionEl, '.pdp-sample-close');
         } else if (action === 'close-sample-reader') {
             closeModal(sampleModal);
+        } else if (action === 'sample-font-step') {
+            const page = document.getElementById('sampleReaderPage');
+            if (!page) return;
+            const size = Number(page.dataset.size || 16) + Number(actionEl.dataset.step || 0);
+            page.dataset.size = String(Math.max(14, Math.min(21, size)));
+        } else if (action === 'sample-theme') {
+            const body = sampleModal?.querySelector('.pdp-sample-body');
+            if (!body) return;
+            sampleModal.querySelectorAll('[data-action="sample-theme"]').forEach(button => {
+                body.classList.toggle('theme-' + button.dataset.theme, button === actionEl);
+                button.setAttribute('aria-pressed', String(button === actionEl));
+            });
+        } else if (action === 'sample-summary') {
+            closeModal(sampleModal);
+            const summary = document.querySelector('[data-action="pdp-ai-mode"][data-ai-mode="summary"]');
+            summary?.focus();
+            summary?.click();
         } else if (action === 'sample-add-cart') {
             closeModal(sampleModal);
             document.getElementById('pdpAddCartForm')?.requestSubmit();

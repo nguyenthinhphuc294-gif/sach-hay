@@ -57,7 +57,7 @@ final class PageController
         $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
         $_SESSION['owner_key'] ??= bin2hex(random_bytes(32));
 
-        $isPrivatePage = in_array($path, ['/cart', '/checkout', '/checkout/success', '/account', '/orders', '/admin'], true)
+        $isPrivatePage = in_array($path, ['/cart', '/gio-hang', '/checkout', '/thanh-toan', '/checkout/success', '/account', '/orders', '/admin'], true)
             || str_starts_with($path, '/admin/');
         header($isPrivatePage ? 'Cache-Control: private, no-store' : 'Cache-Control: private, no-cache');
 
@@ -72,6 +72,9 @@ final class PageController
             }
             $this->show($path);
         } catch (ApiError $error) {
+            if ($error->status === 404) {
+                $this->abortNotFound();
+            }
             http_response_code($error->status);
             $back = in_array($path, ['/cart', '/checkout', '/admin', '/admin/menu-images', '/account'], true)
                 ? $path
@@ -220,6 +223,14 @@ final class PageController
                 return;
             case '/wishlist':
                 $catalogPage->showWishlist();
+                return;
+            case '/gio-hang':
+                $qs = $_GET ? ('?' . http_build_query($_GET)) : '';
+                header('Location: /cart' . $qs, true, 302);
+                return;
+            case '/thanh-toan':
+                $qs = $_GET ? ('?' . http_build_query($_GET)) : '';
+                header('Location: /checkout' . $qs, true, 302);
                 return;
             case '/cart':
             case '/checkout':
@@ -415,18 +426,20 @@ final class PageController
         $showSidePromo = in_array($view, ['books', 'about'], true) && !$isHome;
 
         $styles = [
-            ['href' => '/css/tokens.css?v=5'],
-            ['href' => '/css/base.css?v=9'],
+            ['href' => '/css/tokens.css?v=6'],
+            ['href' => '/css/base.css?v=13'],
             ['href' => '/css/components.css?v=8'],
         ];
-        $scripts = ['/js/core.js?v=8'];
+        $scripts = ['/js/core.js?v=10'];
 
         if (in_array($view, ['checkout-success', 'account'], true)) {
             $styles[] = ['href' => '/css/order-receipt.css?v=1'];
         }
         if (!$isHome && in_array($view, ['books','book'], true)) $styles[] = ['href'=>'/css/shelf.css?v=1'];
-        if ($isHome) {
-            $styles[] = ['href' => '/css/home.css?v=16'];
+        if ($view === '404') {
+            $styles[] = ['href' => '/css/404.css?v=1'];
+        } elseif ($isHome) {
+            $styles[] = ['href' => '/css/home.css?v=19'];
             $styles[] = ['href' => '/css/fahasa-festival.css?v=3'];
             $scripts[] = '/js/home.js?v=7';
             $scripts[] = '/js/fahasa-festival.js?v=1';
@@ -437,12 +450,12 @@ final class PageController
                 $scripts[] = '/js/catalog.js?v=7';
             }
         } elseif ($view === 'book') {
-            $styles[] = ['href' => '/css/pdp.css?v=8'];
-            $scripts[] = '/js/pdp.js?v=5';
+            $styles[] = ['href' => '/css/pdp.css?v=9'];
+            $scripts[] = '/js/pdp.js?v=6';
         } elseif ($view === 'basket' || $view === 'checkout-success') {
-            $styles[] = ['href' => '/css/checkout.css?v=5'];
+            $styles[] = ['href' => '/css/checkout.css?v=6'];
             if ($view === 'basket') $styles[] = ['href' => '/css/basket-clean.css?v=1'];
-            $scripts[] = '/js/checkout.js?v=6';
+            $scripts[] = '/js/checkout.js?v=7';
         } elseif ($view === 'account' || $view === 'admin-login') {
             $styles[] = ['href' => '/css/account.css?v=4'];
             if ($view === 'account') $styles[] = ['href' => '/css/customer.css?v=1'];
@@ -745,6 +758,29 @@ final class PageController
 
     public function abortNotFound(): never
     {
-        throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy trang.');
+        $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $quickCategories = [];
+        $popularBooks = [];
+        try {
+            foreach (array_slice($this->catalog->categories(false), 0, 8) as $catName) {
+                $quickCategories[] = [
+                    'label' => (string) $catName,
+                    'url' => Catalog::categoryUrl((string) $catName),
+                ];
+            }
+            $popularBooks = array_slice(
+                $this->catalog->browse('', '', 'popular', 1, ['perPage' => 4], false)['books'] ?? [],
+                0,
+                4
+            );
+        } catch (\Throwable) {
+        }
+        http_response_code(404);
+        $this->renderView('404', 'Không tìm thấy trang', [
+            'requestPath' => $requestPath,
+            'quickCategories' => $quickCategories,
+            'popularBooks' => $popularBooks,
+        ]);
+        exit;
     }
 }

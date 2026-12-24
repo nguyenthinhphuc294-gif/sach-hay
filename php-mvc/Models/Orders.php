@@ -322,7 +322,7 @@ final class Orders
             return null;
         }
         $authorized = ($customerId !== null && $row['customer_id'] === $customerId)
-            || ($ownerKey !== '' && hash_equals((string) $row['owner_key'], $ownerKey));
+            || ($row['customer_id'] === null && $ownerKey !== '' && hash_equals((string) $row['owner_key'], $ownerKey));
         if (!$authorized) {
             return null;
         }

@@ -1007,6 +1007,9 @@ PROMPT . "\n" . ($candLines !== [] ? implode("\n", $candLines) : '(trống)');
      */
     public function adminAssist(string $task, array $input): array
     {
+        if ($task === 'suggest_category') return $this->suggestCategory($input);
+        if ($task === 'anomaly_orders') return $this->scanOrders();
+
         if ($task === 'write_description') {
             $title = trim(mb_substr((string) ($input['title'] ?? ''), 0, 200, 'UTF-8'));
             if ($title === '') {
@@ -1050,7 +1053,7 @@ PROMPT . "\n" . ($candLines !== [] ? implode("\n", $candLines) : '(trống)');
                     SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) AS active_books,
                     SUM(CASE WHEN active=1 AND stock <= 0 THEN 1 ELSE 0 END) AS out_of_stock,
                     SUM(CASE WHEN active=1 AND stock > 0 AND stock <= 5 THEN 1 ELSE 0 END) AS low_stock,
-                    SUM(CASE WHEN active=1 AND discount_percent > 0 THEN 1 ELSE 0 END) AS on_sale
+                    SUM(CASE WHEN active=1 AND CAST(json_extract(catalog, '$.originalPrice') AS REAL) > price THEN 1 ELSE 0 END) AS on_sale
                  FROM books"
             ) ?: [];
 
@@ -1062,17 +1065,19 @@ PROMPT . "\n" . ($candLines !== [] ? implode("\n", $candLines) : '(trống)');
                     SUM(CASE WHEN status = 'confirmed' OR status = 'shipping' THEN 1 ELSE 0 END) AS active_fulfillment,
                     SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_orders,
                     SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_orders
-                 FROM orders"
+                 FROM (SELECT total, COALESCE(json_extract(payload, '$.order.status'), 'pending') AS status FROM orders)"
             ) ?: [];
 
             $lowStockRows = $this->db->run(
-                "SELECT title, stock, sold_count, category FROM books WHERE active=1 AND stock <= 5 ORDER BY stock ASC, sold_count DESC LIMIT 6"
+                "SELECT title, stock, sold_count, json_extract(catalog, '$.categoryName') AS category FROM books WHERE active=1 AND stock <= 5 ORDER BY stock ASC, sold_count DESC LIMIT 6"
             )->fetchAll();
             $topSellers = $this->db->run(
-                "SELECT title, price, stock, sold_count, discount_percent, category FROM books WHERE active=1 ORDER BY sold_count DESC LIMIT 6"
+                "SELECT title, price, stock, sold_count,
+                        CASE WHEN original > price THEN ROUND(100.0 * (original - price) / original) ELSE 0 END AS discount_percent
+                 FROM (SELECT *, CAST(json_extract(catalog, '$.originalPrice') AS REAL) AS original FROM books) WHERE active=1 ORDER BY sold_count DESC LIMIT 6"
             )->fetchAll();
             $catBreakdown = $this->db->run(
-                "SELECT COALESCE(NULLIF(TRIM(category),''), 'Khác') AS cat, COUNT(*) AS cnt, SUM(stock) AS sum_stock, SUM(sold_count) AS sum_sold
+                "SELECT COALESCE(NULLIF(TRIM(json_extract(catalog, '$.categoryName')),''), 'Khác') AS cat, COUNT(*) AS cnt, SUM(stock) AS sum_stock, SUM(sold_count) AS sum_sold
                  FROM books WHERE active=1 GROUP BY cat ORDER BY sum_sold DESC LIMIT 8"
             )->fetchAll();
 
@@ -1132,6 +1137,85 @@ PROMPT;
         }
 
         Http::invalid('Tác vụ AI quản trị không hợp lệ.');
+    }
+
+    private function suggestCategory(array $input): array
+    {
+        $rules = [
+            'Trang Trí Giáng Sinh' => ['giang sinh|noel|christmas|cay thong', 'Giáng sinh', 'Trang trí', 'Lễ hội'],
+            'Mô Hình - Đồ Chơi' => ['mo hinh|do choi|lego|figure|gundam', 'Đồ chơi', 'Sưu tầm', 'Giải trí'],
+            'Văn Phòng Phẩm' => ['van phong pham|but bi|but chi|so tay|tay gom|thuoc ke', 'Văn phòng phẩm', 'Học tập', 'Công việc'],
+            'Manga - Comic' => ['manga|comic|truyen tranh|conan|doraemon|one piece|oda|fujiko|naruto', 'Truyện tranh', 'Minh họa', 'Giải trí'],
+            'Sách Giáo Khoa' => ['giao khoa|sgk|lop [0-9]+|on thi|bai tap', 'Giáo khoa', 'Học tập', 'Ôn luyện'],
+            'Sách Thiếu Nhi' => ['thieu nhi|tre em|cho be|mam non|co tich|nhi dong', 'Thiếu nhi', 'Đọc cùng bé', 'Gia đình'],
+            'Sách Ngoại Văn' => ['ngoai van|english|tieng anh|ielts|toeic|song ngu|foreign', 'Ngoại văn', 'Ngôn ngữ', 'Văn hóa'],
+            'Sách Kinh Tế' => ['kinh te|kinh doanh|dau tu|tai chinh|marketing|quan tri|khoi nghiep|kotler|chung khoan', 'Kinh tế', 'Kinh doanh', 'Thị trường'],
+            'Tâm Lý - Kỹ Năng' => ['tam ly|ky nang|thoi quen|self help|dac nhan tam|carnegie|phat trien ban than|giao tiep', 'Tâm lý', 'Kỹ năng', 'Phát triển bản thân'],
+            'Văn Học' => ['van hoc|tieu thuyet|truyen ngan|tho|nguyen nhat anh', 'Văn học', 'Tác phẩm', 'Đọc sách'],
+        ];
+        $category = 'Văn Học';
+        foreach (['title', 'author', 'notes'] as $field) {
+            $text = self::normalize((string) ($input[$field] ?? ''));
+            foreach ($rules as $name => [$pattern]) {
+                if (preg_match("/\\b($pattern)\\b/", $text)) {
+                    $category = $name;
+                    break 2;
+                }
+            }
+        }
+        $tags = array_slice($rules[$category], 1);
+        return ['task'=>'suggest_category', 'provider'=>'local-catalog', 'category'=>$category,
+            'tags'=>$tags, 'reply'=>"Gợi ý danh mục $category. Thẻ gợi ý gồm " . implode(', ', $tags) . '.'];
+    }
+
+    private function scanOrders(): array
+    {
+        // Chỉ đối chiếu nội bộ. Không chuyển hàng dữ liệu gốc cho nhà cung cấp AI.
+        $rows = $this->db->run("SELECT order_code, total, payment_method, owner_key,
+            unixepoch(created_at) AS ts, json_extract(payload, '$.order.phone') AS phone,
+            COALESCE(json_extract(payload, '$.order.status'), 'pending') AS status
+            FROM orders ORDER BY created_at DESC, id DESC LIMIT 200")->fetchAll();
+        $count = count($rows);
+        $mean = array_sum(array_column($rows, 'total')) / max(1, $count);
+        $groups = [];
+        foreach ($rows as $i => $row) {
+            foreach (['phone', 'owner_key'] as $key) {
+                if ((string) $row[$key] !== '') $groups[$key . ':' . $row[$key]][] = $i;
+            }
+        }
+        $flags = [];
+        foreach ($groups as $ids) {
+            $n = count($ids);
+            if ($n < 2) continue;
+            $cancelled = $cod = 0;
+            foreach ($ids as $i) {
+                $cancelled += (int) ($rows[$i]['status'] === 'cancelled');
+                $cod += (int) ($rows[$i]['payment_method'] === 'COD');
+                foreach ($ids as $j) {
+                    if ($i !== $j && isset($rows[$i]['ts'], $rows[$j]['ts'])
+                        && abs($rows[$i]['ts'] - $rows[$j]['ts']) <= 900) {
+                        $flags[$i]['Nhiều đơn trong 15 phút'] = true;
+                        break;
+                    }
+                }
+            }
+            foreach ($ids as $i) {
+                if ($n >= 3 && $cancelled * 2 >= $n && $rows[$i]['status'] === 'cancelled')
+                    $flags[$i]['Tỷ lệ hủy từ 50%'] = true;
+                if ($n >= 5 && $cod >= .9 * $n && $rows[$i]['payment_method'] === 'COD')
+                    $flags[$i]['Tỷ lệ COD từ 90%'] = true;
+            }
+        }
+        $anomalies = [];
+        foreach ($rows as $i => $row) {
+            if ($row['total'] > 3 * $mean) $flags[$i]['Tổng đơn vượt 3 lần trung bình'] = true;
+            if (!isset($flags[$i])) continue;
+            $anomalies[] = ['orderCode'=>$row['order_code'], 'total'=>(int) $row['total'],
+                'payment_method'=>$row['payment_method'], 'status'=>$row['status'],
+                'signal'=>implode(', ', array_keys($flags[$i]))];
+        }
+        return ['task'=>'anomaly_orders', 'provider'=>'local-catalog', 'checkedCount'=>$count,
+            'anomalies'=>$anomalies, 'reply'=>"Đã quét $count đơn gần nhất. Có " . count($anomalies) . ' đơn cần kiểm tra.'];
     }
 
     /**

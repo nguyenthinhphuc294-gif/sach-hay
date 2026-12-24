@@ -486,13 +486,46 @@ $revItems = $reviewsData['items'] ?? [];
             </div>
             <button type="button" class="pdp-sample-close" data-action="close-sample-reader" aria-label="Đóng khung xem chi tiết">&times;</button>
         </div>
-        <div class="pdp-sample-body">
-            <div class="pdp-sample-page">
+        <div class="pdp-sample-toolbar" role="group" aria-label="Cỡ chữ và màu giấy">
+            <button type="button" data-action="sample-font-step" data-step="-1" aria-label="Giảm cỡ chữ">A−</button>
+            <button type="button" data-action="sample-font-step" data-step="1" aria-label="Tăng cỡ chữ">A+</button>
+            <?php foreach (['light' => 'Sáng', 'sepia' => 'Giấy ngà', 'dark' => 'Tối'] as $theme => $label): ?>
+                <button type="button" data-action="sample-theme" data-theme="<?= $theme ?>" aria-pressed="<?= $theme === 'light' ? 'true' : 'false' ?>"><?= $label ?></button>
+            <?php endforeach; ?>
+        </div>
+        <div class="pdp-sample-body theme-light">
+            <div class="pdp-sample-page" id="sampleReaderPage" data-size="16">
                 <h3><?= $isNonBook ? 'Mô tả sản phẩm' : 'Giới thiệu &amp; Tóm tắt nội dung' ?></h3>
                 <?php if ($description !== ''): ?>
                     <p><?= nl2br($e($description)) ?></p>
                 <?php else: ?>
                     <p><strong><?= $e($book['title']) ?></strong> là sản phẩm chính hãng được tuyển chọn bởi Nhà sách Sách Hay.</p>
+                <?php endif; ?>
+                <?php if (!$isNonBook):
+                    $points = $bookSample['toc'] ?? match (true) {
+                        preg_match('/manga|comic|truyện tranh/iu', $category) === 1 => ['Nhân vật trung tâm', 'Diễn biến qua từng khung tranh', 'Nút thắt của tập truyện'],
+                        preg_match('/văn học|tiểu thuyết|truyện/iu', $category) === 1 => ['Bối cảnh câu chuyện', 'Lựa chọn của nhân vật', 'Góc nhìn của người kể'],
+                        default => ['Chủ đề thuộc lĩnh vực ' . ($category ?: 'của cuốn sách'), 'Cách tác giả triển khai ý chính', 'Liên hệ với trải nghiệm của bạn'],
+                    };
+                ?>
+                    <hr class="pdp-sample-divider">
+                    <h3>Mục lục / Điểm nhấn chính</h3>
+                    <ul>
+                        <?php foreach ($points as $point): ?><li><?= $e($point) ?></li><?php endforeach; ?>
+                    </ul>
+                    <h3>Trích đoạn đọc thử</h3>
+                    <?php if (!empty($bookSample['excerpt'])): ?>
+                        <h4><?= $e($bookSample['chapterTitle']) ?></h4>
+                        <small>Tiêu đề và đoạn minh họa được biên soạn riêng, không trích nguyên văn sách.</small>
+                        <?php foreach ($bookSample['excerpt'] as $paragraph): ?>
+                            <p><?= $e($paragraph) ?></p>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <aside class="pdp-sample-ask">
+                            <p>Bạn muốn biết “<?= $e($book['title']) ?>” viết về điều gì? Trong lúc chờ bản đọc thử, hãy xem tóm tắt nhanh.</p>
+                            <button type="button" data-action="sample-summary">Hỏi nhanh Trợ lý AI</button>
+                        </aside>
+                    <?php endif; ?>
                 <?php endif; ?>
                 <hr class="pdp-sample-divider">
                 <h4><?= $isNonBook ? 'Thông số sản phẩm chính hãng' : 'Thông số ấn phẩm chính hãng' ?></h4>

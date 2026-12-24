@@ -89,9 +89,14 @@
                 <h3 class="adm-card-title">Cố vấn AI phân tích doanh thu, đơn hàng &amp; kế hoạch nhập kho</h3>
                 <p class="adm-card-subtitle">Tổng hợp tức thì dữ liệu SQLite thời gian thực và đề xuất 3 việc ưu tiên trong ngày cho quản trị viên</p>
             </div>
-            <button type="button" class="btn-primary-red adm-ai-run-btn" id="btnAdminAiBrief" data-admin-action="run-ai-brief">
-                <span>✨ Phân tích dữ liệu ngay</span>
-            </button>
+            <div class="adm-ai-actions">
+                <button type="button" class="btn-primary-red adm-ai-run-btn" id="btnAdminAiBrief" data-admin-action="run-ai-brief">
+                    <span>✨ Phân tích dữ liệu ngay</span>
+                </button>
+                <button type="button" class="btn-secondary adm-ai-run-btn" id="btnAdminAiAnomaly" data-admin-action="run-ai-anomaly">
+                    <span>🚨 Quét đơn bất thường</span>
+                </button>
+            </div>
         </div>
         <div class="adm-ai-brief-body" id="admAiBriefOutput" aria-live="polite" hidden></div>
     </div>
